@@ -7,7 +7,7 @@ Plain static HTML. No build step and no framework. One page, one stylesheet.
 ```
 index.html    the entire site (single page)
 style.css     hand-written stylesheet
-assets/       logo, favicon, Open Graph card
+assets/       logo, favicon, Open Graph card, book cover
 robots.txt    crawler policy
 sitemap.xml   one URL, the homepage
 CNAME         genial-labs.com
@@ -37,8 +37,8 @@ a new top-level file that belongs on the site, add it to the `Assemble site` ste
 | Newsletter | [buttondown.com/kalia](https://buttondown.com/kalia) |
 | Analytics | Plausible, per-site script `/js/pa-r79QP5jHw7O4InoilgaQ0.js` (no `data-domain` — the domain is baked into the file) |
 
-The booking URL appears four times (header, hero, mid-page CTA, contact section) with
-different `utm_content` values. If you rebuild the appointment schedule in Google Calendar
-the short link changes — update all four together.
+The booking URL appears five times (header, hero, mid-page CTA, workshops, contact section)
+with different `utm_content` values. If you rebuild the appointment schedule in Google
+Calendar the short link changes — update all five together.
 
 See `NOTES.md` for outstanding content work.

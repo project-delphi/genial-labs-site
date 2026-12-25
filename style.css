@@ -75,6 +75,7 @@ code {
     background: var(--bg-raised);
     padding: 0.1em 0.35em;
     border-radius: 4px;
+    overflow-wrap: anywhere;
 }
 
 :focus-visible {
@@ -192,9 +193,11 @@ section > h2 {
 }
 
 .hero h1 {
-    font-size: clamp(2.5rem, 8vw, 4.25rem);
+    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    line-height: 1.1;
     letter-spacing: -0.025em;
     margin: 0 0 1.5rem;
+    max-width: 18em;
 }
 
 .positioning {
@@ -318,6 +321,8 @@ section > h2 {
     padding: 1.75rem;
 }
 
+.work-card-wide { grid-column: 1 / -1; }
+
 .work-card h3 {
     font-size: 1.2rem;
     margin: 0 0 0.4rem;
@@ -382,6 +387,48 @@ section > h2 {
 .mid-cta h2 { font-size: clamp(1.4rem, 3vw, 1.75rem); }
 .mid-cta p { margin-left: auto; margin-right: auto; }
 .mid-cta .cta-row { justify-content: center; margin-top: 1.75rem; }
+
+.testimonial { margin: 0 auto 3rem; max-width: 44rem; }
+.testimonial blockquote { margin: 0; }
+.testimonial blockquote p {
+    color: var(--heading);
+    font-size: clamp(1.1rem, 2.4vw, 1.3rem);
+    line-height: 1.55;
+    margin-block: 0;
+    text-wrap: pretty;
+}
+.testimonial figcaption {
+    color: var(--text-muted);
+    font-size: 0.925rem;
+    margin-top: 1rem;
+}
+.testimonial strong { color: var(--text); }
+
+/* ================================ BOOK ================================= */
+
+.book {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    align-items: start;
+    gap: 2rem;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+}
+.book-cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+.book h3 { font-size: 1.35rem; margin: 0 0 0.4rem; }
+.book p { margin: 0 0 1rem; }
+.book .cta-row { margin: 1.5rem 0 0; }
+.book .links { margin: 1.25rem 0 0; }
+
+#courses ~ .cta-row { margin-top: 1.5rem; }
 
 /* ============================== POST LIST ============================== */
 
@@ -525,17 +572,27 @@ textarea { resize: vertical; }
 /* The previous sheet used `max-width: 1000px AND orientation: portrait`, which
    meant a phone in landscape never got the stacked layout. Width alone. */
 @media (max-width: 40rem) {
-    .site-header {
-        justify-content: center;
-        text-align: center;
-    }
+    /* Two compact rows: name and booking button, then the section links. The
+       header is sticky, so every row here is taken from the reading area.
+       `display: contents` lets the button sit beside the wordmark. */
+    .site-header { gap: 0.5rem 0.75rem; padding-block: 0.6rem; }
+    .site-header nav { display: contents; }
+    .site-header nav a { font-size: 0.875rem; order: 3; }
+    .site-header nav a.btn { order: 1; }
+    .site-header::after { content: ""; flex-basis: 100%; order: 2; }
 
-    .site-header nav {
-        justify-content: center;
-        gap: 0.35rem 1rem;
-    }
+    .work-card { padding: 1.25rem; }
+
+    .book { grid-template-columns: 1fr; padding: 1.25rem; gap: 1.25rem; }
+    .book-cover { width: 9rem; }
 
     .post-list time { flex-basis: 100%; }
 
     .cta-row .btn { flex: 1 1 auto; text-align: center; }
+}
+
+/* Keeps the six section links on one row at 320px. */
+@media (max-width: 22rem) {
+    .site-header { column-gap: 0.4rem; }
+    .site-header nav a { font-size: 0.8rem; }
 }
