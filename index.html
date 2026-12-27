@@ -23,8 +23,23 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="icon" type="image/png" href="./assets/favicon.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- This site used to be one page. Old links such as genial-labs.com/#contact are
+         sent on to the page that now holds that section. -->
+    <script>
+        (function () {
+            var moved = {
+                book: '/courses/', courses: '/courses/#courses',
+                writing: '/writing/', talks: '/writing/#talks', newsletter: '/writing/#newsletter',
+                about: '/about/', contact: '/contact/'
+            };
+            var id = location.hash.slice(1);
+            if (Object.prototype.hasOwnProperty.call(moved, id)) location.replace(moved[id]);
+            else if (id.indexOf('work-') === 0) location.replace('/work/#' + id);
+        })();
+    </script>
 
     <!-- Plausible: no cookies, no personal data, so no consent banner is required.
          Outbound-link tracking (the booking link) is toggled on in the Plausible
@@ -41,16 +56,16 @@
 
     <header class="site-header">
         <a class="wordmark" href="/">
-            <img src="./assets/favicon.png" alt="" width="36" height="36">
+            <img src="/assets/favicon.png" alt="" width="36" height="36">
             <span>Genial&nbsp;Labs</span>
         </a>
         <nav aria-label="Primary">
-            <a href="#services">Services</a>
-            <a href="#work">Work</a>
-            <a href="#book">Book</a>
-            <a href="#writing">Writing</a>
-            <a href="#talks">Talks</a>
-            <a href="#about">About</a>
+            <a href="/services/">Services</a>
+            <a href="/work/">Work</a>
+            <a href="/courses/">Courses</a>
+            <a href="/writing/">Writing</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
             <a class="btn btn-small" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=nav">Book a call</a>
         </nav>
     </header>
@@ -59,30 +74,35 @@
 
         <!-- ============================ HERO ============================ -->
         <section class="hero">
-            <p class="eyebrow">Genial Labs &middot; Ravi Kalia</p>
-            <h1>Machine learning that works, and the evidence that it does</h1>
-            <p class="positioning">
-                I'm Ravi Kalia, an independent consultant. I build LLM agents, retrieval systems
-                and predictive models, and I do the harder half of the job too: the evaluation
-                that tells you whether they actually work.
-            </p>
-            <p class="audience">
-                For teams where being wrong is expensive: scientific and clinical work,
-                regulated data, and anywhere a confident wrong answer costs more than no
-                answer at all.
-            </p>
-            <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=hero">Book a 30-minute call</a>
-                <a class="btn btn-ghost" href="#work">See the work</a>
-            </p>
+            <div class="hero-top">
+                <div>
+                    <p class="eyebrow">Genial Labs &middot; Ravi Kalia</p>
+                    <h1>Machine learning that works, and the evidence that it does</h1>
+                    <p class="positioning">
+                        I'm Ravi Kalia, an independent consultant. I build LLM agents, retrieval systems
+                        and predictive models, and I do the harder half of the job too: the evaluation
+                        that tells you whether they actually work.
+                    </p>
+                    <p class="audience">
+                        For teams where being wrong is expensive: scientific and clinical work,
+                        regulated data, and anywhere a confident wrong answer costs more than no
+                        answer at all.
+                    </p>
+                    <p class="cta-row">
+                        <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=hero">Book a 30-minute call</a>
+                        <a class="btn btn-ghost" href="/work/">See the work</a>
+                    </p>
+                </div>
+                <img class="portrait" src="/assets/ravi-kalia.webp" alt="Ravi Kalia" width="640" height="640" fetchpriority="high">
+            </div>
 
             <ul class="credential-strip">
                 <li>DPhil, Statistical Machine Learning, Oxford &mdash; supervised by <a href="https://en.wikipedia.org/wiki/Brian_D._Ripley">Brian&nbsp;D.&nbsp;Ripley</a></li>
-                <li>AI engineering for <a href="#work-sofi">SoFi</a></li>
+                <li>AI engineering for <a href="/work/#work-sofi">SoFi</a></li>
                 <li><a href="https://www.docker.com/contributors/ravi-kalia/">Docker Captain</a></li>
                 <li>Published in <em>Cell &amp; Gene Therapy Insights</em></li>
                 <li><a href="https://github.com/pyg-team/pytorch_geometric/commits?author=project-delphi">PyTorch Geometric</a> contributor</li>
-                <li>Author of <a href="#book">Prompt, Check, Publish</a></li>
+                <li>Author of <a href="/courses/">Prompt, Check, Publish</a></li>
                 <li>PyCon &amp; PyData speaker</li>
             </ul>
         </section>
@@ -91,353 +111,98 @@
         <section id="services">
             <h2>How I can help</h2>
             <p class="section-intro">
-                Six ways I take on work. Each one links to public work you can check before
-                we speak.
+                Six ways I take on work. Pick the one closest to your problem.
             </p>
 
-            <div class="capability-list">
-                <article class="capability">
-                    <h3>Evaluation and calibration audit</h3>
+            <ul class="offer-list">
+                <li>
+                    <h3><a href="/services/#evaluation">Evaluation and calibration audit</a></h3>
                     <p class="card-meta">2&ndash;3 weeks &middot; fixed scope</p>
                     <p>
-                        The hardest question in an ML project is rarely "can we build it" — it is
-                        "how do we know it is working, and how confident should we be". I take an
-                        existing model or agent and build the apparatus that answers it: an
-                        evaluation suite tied to the decision you are actually making, calibration
-                        of the scores it produces, and a written recommendation you can act on.
-                        My doctorate was on exactly this, and it is the part of the field most AI
-                        consultancies skip.
+                        Find out whether your model or agent is working, and how far to trust the scores it
+                        gives you.
                     </p>
-                    <p class="links"><a href="#work-calibration">See the doctoral work &rarr;</a>
-                        <a href="#work-clustering">See a recent evaluation &rarr;</a></p>
-                </article>
-
-                <article class="capability">
-                    <h3>Agent and retrieval build</h3>
+                </li>
+                <li>
+                    <h3><a href="/services/#agents">Agent and retrieval build</a></h3>
                     <p class="card-meta">6&ndash;12 weeks &middot; hands-on</p>
                     <p>
-                        Agent architectures, context and memory management, and RAG pipelines built
-                        on documents that are messy in the ways real documents are. Evaluation wired
-                        in from the first week rather than bolted on once something has already gone
-                        wrong in production.
+                        Agents and retrieval over documents that are messy in the ways real documents are,
+                        with evaluation from the first week.
                     </p>
-                    <p class="links"><a href="#work-sofi">See the SoFi work &rarr;</a>
-                        <a href="#work-ingestion">See the ingestion work &rarr;</a></p>
-                </article>
-
-                <article class="capability">
-                    <h3>Causal measurement: did it work?</h3>
+                </li>
+                <li>
+                    <h3><a href="/services/#causal">Causal measurement: did it work?</a></h3>
                     <p class="card-meta">Project length varies</p>
                     <p>
-                        The campaign ran and sales rose. Whether one caused the other is a separate
-                        question, and a model that predicts well can still get it wrong. Where you
-                        can run an experiment, I design it. Where you cannot, I choose the method
-                        whose assumptions you can defend. You get the size of the effect, how
-                        uncertain it is, and what would have to be true for the answer to be wrong.
+                        The campaign ran and sales rose. Find out whether one caused the other, by how much,
+                        and how sure you can be.
                     </p>
-                    <p class="links"><a href="#work-causal">See the causal inference work &rarr;</a></p>
-                </article>
-
-                <article class="capability">
-                    <h3>Applied ML for scientific data</h3>
+                </li>
+                <li>
+                    <h3><a href="/services/#scientific">Applied ML for scientific data</a></h3>
                     <p class="card-meta">Project length varies</p>
                     <p>
-                        Gene therapy and proteomics, remote sensing, drug-discovery feature
-                        selection. Domains where the data is expensive, the experiments are slow,
-                        and the model's real job is to decide what to test next.
+                        For gene therapy, proteomics and remote sensing, where experiments are slow and the
+                        model helps decide what to test next.
                     </p>
-                    <p class="links"><a href="#work-gene-therapy">See the gene therapy work &rarr;</a></p>
-                </article>
-
-                <article class="capability">
-                    <h3>Fractional ML lead</h3>
+                </li>
+                <li>
+                    <h3><a href="/services/#fractional">Fractional ML lead</a></h3>
                     <p class="card-meta">Ongoing &middot; part-time</p>
                     <p>
-                        For teams with good engineers and nobody senior who has taken machine
-                        learning to production before. Architecture review, hiring, mentoring, and
-                        the unglamorous work of turning research code into something monitored,
-                        tested and maintainable.
+                        For teams with good engineers and nobody senior who has taken machine learning to
+                        production before.
                     </p>
-                    <p class="links"><a href="#talks">See the talks &rarr;</a></p>
-                </article>
-
-                <article class="capability">
-                    <h3>Team workshops</h3>
+                </li>
+                <li>
+                    <h3><a href="/services/#workshops">Team workshops</a></h3>
                     <p class="card-meta">Half a day to five days &middot; hands-on</p>
                     <p>
-                        Training for teams that want to do this themselves: causal inference and
-                        growth marketing, Bayesian inference, language models, reinforcement
-                        learning, and reproducible reporting with AI coding agents. The materials
-                        are public, so you can judge them before you book.
+                        Training for teams that want to do this themselves. The materials are public, so you
+                        can judge them before you book.
                     </p>
-                    <p class="links"><a href="#courses">See the courses &rarr;</a></p>
-                </article>
-            </div>
+                </li>
+            </ul>
         </section>
 
         <!-- ========================= SELECTED WORK ======================= -->
         <section id="work">
             <h2>Selected work</h2>
             <p class="section-intro">
-                Client work first, then research and open source. Apart from the client work,
-                everything here links to something you can read or run.
+                Client work, peer-reviewed science and independent research. The
+                <a href="/work/">full list</a> sets out the problem and the approach for each.
             </p>
 
-            <div class="work-grid">
-
-                <article class="work-card work-card-wide" id="work-sofi">
-                    <h3>LLM applications for regulatory work</h3>
-                    <p class="card-meta">SoFi (Social Finance, Inc.) &middot; AI engineering consulting &middot; 2025</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            Regulatory work in finance is repetitive, and errors are expensive. A wrong
-                            answer that looks finished does more damage than a crash.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Built applications that use large language models to take over repetitive
-                            regulatory work.
-                        </dd>
-                        <dt>Feedback</dt>
-                        <dd>Feedback on the engagement was positive: strong, high-impact engineering.</dd>
-                    </dl>
-                </article>
-
-                <article class="work-card" id="work-gene-therapy">
-                    <h3>Machine learning for gene therapy</h3>
-                    <p class="card-meta">Kriya Therapeutics &middot; Senior Machine Learning Scientist &middot; 2021&ndash;2023</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            Designing recombinant AAV vectors means searching a combinatorial
-                            sequence space that is far too large to assay exhaustively in the lab.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Generative models applied to the biomolecular engineering of gene
-                            therapies: folding proteins and designing capsids, optimising promoters,
-                            miniaturising ITRs, and engineering for antibody avoidance — so that
-                            wet-lab budget goes to the variants most likely to work.
-                        </dd>
-                        <dt>Outcome</dt>
-                        <dd>
-                            The methods were written up and peer reviewed: Rabinowitz &amp; Kalia,
-                            &ldquo;Fine tuning AAV: machine learning the capsid&rdquo;,
-                            <em>Cell &amp; Gene Therapy Insights</em> 2023; 9(4), 785&ndash;798.
-                        </dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://www.insights.bio/cell-and-gene-therapy-insights/journal/article/2885/Fine-tuning-AAV-machine-learning-the-capsid">Read the paper</a>
-                        <a href="https://doi.org/10.18609/cgti.2023.099">DOI</a>
-                        <a href="https://project-delphi.github.io/gene-therapy-talk/">Talk: ML in Gene Therapy</a>
-                    </p>
-                </article>
-
-                <article class="work-card" id="work-clustering">
-                    <h3>Do clustering features need clustering?</h3>
-                    <p class="card-meta">Independent research &middot; 2026 &middot; paper, Python package and interactive site</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            A linear model can only draw straight boundaries. A common fix is to
-                            cluster the data first and feed the model the clusters. That adds cost
-                            and moving parts, so does the clustering earn its place?
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Tested 24 methods on 30 datasets, including bank marketing, insurance
-                            claims, bankruptcy and credit default. The five main comparisons used 22
-                            datasets that played no part in developing the method, under a rule
-                            fixed before the final results were complete.
-                        </dd>
-                        <dt>Outcome</dt>
-                        <dd>
-                            It does not. Reference points picked at random beat k&#8209;means on 17 of the
-                            22 datasets, tied on 2 and lost on 3. The gain is small, but there is no
-                            clustering to run. An established kernel method did better still, and one
-                            check is still open. The write-up reports both.
-                        </dd>
-                        <dt>Use it</dt>
-                        <dd><code>pip install classification-by-clustering</code></dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://project-delphi.github.io/classification-by-clustering/">Read the findings</a>
-                        <a href="https://project-delphi.github.io/classification-by-clustering/tour/">Interactive tour</a>
-                        <a href="https://project-delphi.github.io/classification-by-clustering/paper/stacked-clustering-journal.pdf">Short paper (PDF)</a>
-                        <a href="https://pypi.org/project/classification-by-clustering/">PyPI</a>
-                        <a href="https://github.com/project-delphi/classification-by-clustering">Code</a>
-                    </p>
-                </article>
-
-                <article class="work-card" id="work-causal">
-                    <h3>Causal inference, classical and Bayesian</h3>
-                    <p class="card-meta">Interactive deck &middot; with Jhonier Rangel &middot; 2026 &middot; English and Spanish</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            Patients who got the treatment did better. Did the treatment cause that,
-                            or were they different to begin with? The same question sits behind every
-                            campaign, price change and product launch.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            One route from question to estimate, covering randomised experiments,
-                            causal graphs, difference-in-differences, instrumental variables,
-                            synthetic control and Bayesian models, with live simulations and code in
-                            R and Python.
-                        </dd>
-                        <dt>Example</dt>
-                        <dd>
-                            Among 700 kidney-stone patients, one treatment looked better overall, 83%
-                            success against 78%. It was worse for small stones and worse for large
-                            ones. The other treatment had been given the harder cases.
-                        </dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://project-delphi.github.io/inferencia-causal/index.en.html">Open the deck</a>
-                        <a href="https://project-delphi.github.io/inferencia-causal/" hreflang="es" lang="es">En español</a>
-                        <a href="https://project-delphi.github.io/ml-blog/posts/kidney-stones-causal-inference/">The short version</a>
-                        <a href="https://project-delphi.github.io/ml-for-growth-marketing/day-3.html">Applied to marketing</a>
-                    </p>
-                </article>
-
-                <article class="work-card" id="work-calibration">
-                    <h3>Ordinal classification and calibrated probabilities</h3>
-                    <p class="card-meta">Doctoral thesis &middot; Department of Statistics, University of Oxford &middot; supervised by Brian D. Ripley &middot; 2011</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            Many prediction problems have <em>ordered</em> outcomes, and the useful
-                            output is not a label but a calibrated probability. Standard classifiers
-                            give neither.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Developed RankingSVM, an ordinal classifier using thermometer encoding
-                            to capture non-linearity through support vector machines; paired it with
-                            Bayesian proportional-odds logistic regression to estimate probabilities
-                            consistent with observed market prices.
-                        </dd>
-                        <dt>Evaluation</dt>
-                        <dd>
-                            Introduced a non-parametric method for comparing ordinal classifiers by
-                            treating evaluation as a betting problem — a model's predictive quality
-                            is measured by what a stochastic-programming gambling strategy built on
-                            it would actually earn. Proper scoring in the most literal sense.
-                        </dd>
-                        <dt>Outcome</dt>
-                        <dd>
-                            A thesis, three accompanying papers, and the evaluation method I still
-                            use to decide whether a client's model is good enough to act on.
-                        </dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://github.com/project-delphi/doctoral-thesis">Thesis (PDF)</a>
-                        <a href="https://github.com/project-delphi/rankingSVM-algorithm">RankingSVM paper</a>
-                        <a href="https://github.com/project-delphi/comparing-classifiers">Comparing classifiers</a>
-                        <a href="https://github.com/project-delphi/ordinal-classification-survey">Survey</a>
-                    </p>
-                </article>
-
-                <article class="work-card" id="work-ingestion">
-                    <h3>Document ingestion for retrieval systems</h3>
-                    <p class="card-meta">Open-source tooling</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            Retrieval systems rarely fail at the embedding step. They fail earlier,
-                            on the unglamorous work of getting real Word and PDF documents into
-                            clean, correctly segmented text.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Built and released two pieces of that layer: a Word document parser
-                            producing structured JSON, and a classifier that labels extracted PDF
-                            text chunks by type so downstream chunking can respect document
-                            structure instead of splitting on character counts.
-                        </dd>
-                        <dt>Stack</dt>
-                        <dd>Python, <code>unstructured</code>, scikit-learn</dd>
-                        <dt>Outcome</dt>
-                        <dd>
-                            Both released as standalone open-source tools, so the ingestion layer is
-                            something I bring to an engagement rather than something a client pays
-                            to have rebuilt.
-                        </dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://github.com/project-delphi/word_file_parser">word_file_parser</a>
-                        <a href="https://github.com/project-delphi/classify-pdf-text-chunks">classify-pdf-text-chunks</a>
-                    </p>
-                </article>
-
-                <article class="work-card">
-                    <h3>Natural language to SQL</h3>
-                    <p class="card-meta">Ritual.co &middot; 2019&ndash;2020</p>
-                    <dl>
-                        <dt>Problem</dt>
-                        <dd>
-                            People who need answers from a database mostly cannot write SQL, and the
-                            queries that matter are rarely the simple ones.
-                        </dd>
-                        <dt>Approach</dt>
-                        <dd>
-                            Proposed and prototyped semantic parsing of natural language into complex
-                            SQL, working from the then-current research literature — the problem the
-                            whole industry now reaches for an LLM to solve, approached before there
-                            was one to reach for.
-                        </dd>
-                        <dt>Outcome</dt>
-                        <dd>
-                            A working demo the engineering team could try, and an internal machine
-                            learning meet-up series that brought the wider group up to speed on the
-                            field.
-                        </dd>
-                    </dl>
-                    <p class="links">
-                        <a href="https://github.com/project-delphi/semantic-parsing-to-sql">Experiment code</a>
-                        <a href="https://project-delphi.github.io/">PyCon 2019 lightning talk</a>
-                    </p>
-                </article>
-
-            </div>
-
-            <h3 class="subhead">Also</h3>
-            <ul class="post-list also-list">
+            <ul class="offer-list proof-list">
                 <li>
-                    <strong>Drinking-water risk across Colombia</strong>
-                    <span>
-                        An atlas of 1,122 municipalities and areas from 2010 to 2023. It groups
-                        places by water, sanitation and local context, and shows where the reporting
-                        is missing. One analysis, published as a dashboard, a report and slides.
-                    </span>
-                    <a href="https://project-delphi.github.io/water-quality/">Explore the atlas</a>
-                    <a href="https://github.com/project-delphi/water-quality">Code</a>
+                    <h3><a href="/work/#work-sofi">LLM applications for regulatory work</a></h3>
+                    <p class="card-meta">SoFi (Social Finance, Inc.) &middot; 2025</p>
+                    <p>
+                        Applications that use large language models to take over repetitive regulatory
+                        work, where a wrong answer that looks finished does more damage than a crash.
+                    </p>
                 </li>
                 <li>
-                    <strong>Object detection in satellite imagery</strong>
-                    <span>
-                        An object detector over multispectral LANDSAT scenes, locating sargassum
-                        rafts on open water so Caribbean coastal operators get warning before a
-                        bloom lands.
-                    </span>
-                    <a href="https://github.com/project-delphi/object-detector">Code and notebooks</a>
+                    <h3><a href="/work/#work-gene-therapy">Machine learning for gene therapy</a></h3>
+                    <p class="card-meta">Kriya Therapeutics &middot; 2021&ndash;2023</p>
+                    <p>
+                        Generative models for designing AAV vectors, so that wet-lab budget goes to the
+                        variants most likely to work. Written up and peer reviewed.
+                    </p>
                 </li>
                 <li>
-                    <strong>Anomaly detection without labels</strong>
-                    <span>
-                        Isolation forests and random cut forests compared on unlabelled, heavily
-                        imbalanced data, including the streaming case where the model has to update
-                        as the definition of normal moves.
-                    </span>
-                    <a href="https://github.com/project-delphi/anomaly_detection">Code</a>
-                    <a href="https://github.com/project-delphi/feature-selection">Feature selection experiments</a>
+                    <h3><a href="/work/#work-clustering">Do clustering features need clustering?</a></h3>
+                    <p class="card-meta">Independent research &middot; 2026</p>
+                    <p>
+                        24 methods on 30 datasets, to see whether a common modelling step earns its
+                        place. It does not, and the write-up says what did better still.
+                    </p>
                 </li>
             </ul>
         </section>
 
-        <!-- ========================= MID-PAGE CTA ======================== -->
+        <!-- ============================= CTA ============================= -->
         <section class="mid-cta">
             <!-- Verbatim from Dan Goldberg's LinkedIn recommendation, 27 January 2021.
                  [&hellip;] marks the cut. Do not reword. -->
@@ -461,284 +226,30 @@
             </p>
             <p class="cta-row">
                 <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=midpage">Book a 30-minute call</a>
-                <a class="btn btn-ghost" href="#contact">Write to me instead</a>
+                <a class="btn btn-ghost" href="/contact/">Write to me instead</a>
             </p>
         </section>
 
-        <!-- ======================= BOOK AND COURSES ====================== -->
-        <section id="book">
-            <h2>Free book and courses</h2>
+        <!-- ======================== NOT READY YET ======================== -->
+        <section>
+            <h2>Not ready to talk yet?</h2>
             <p class="section-intro">
                 How I work, written down. Everything here is free to read, with no sign-up.
             </p>
-
-            <article class="book">
-                <a class="book-cover" href="https://project-delphi.github.io/quarto-workshop/ebook/" tabindex="-1" aria-hidden="true">
-                    <img src="./assets/prompt-check-publish-cover.webp" alt="" width="240" height="384" loading="lazy" decoding="async">
-                </a>
-                <div>
-                    <h3>Prompt, Check, Publish</h3>
-                    <p class="card-meta">Reproducible data publishing with Quarto and AI coding agents &middot; 2026</p>
-                    <p>
-                        For anyone who publishes numbers that change. Let an AI agent write the code,
-                        check its work against the data, then rebuild every format from one source:
-                        web page, PDF, Word, slides and dashboard.
-                    </p>
-                    <p>
-                        It is built around two projects on real data: a visitor guide to London and
-                        an analysis of drinking-water risk in Colombia.
-                    </p>
-                    <p class="cta-row">
-                        <a class="btn" href="https://project-delphi.github.io/quarto-workshop/ebook/">Get the free book</a>
-                        <a class="btn btn-ghost" href="https://project-delphi.github.io/quarto-workshop/book/">Read it online</a>
-                    </p>
-                    <p class="links">
-                        <a href="https://books.apple.com/us/book/prompt-check-publish/id6835827715">Apple Books</a>
-                        <a href="https://project-delphi.github.io/quarto-workshop/">Workshop slides</a>
-                    </p>
-                </div>
-            </article>
-
-            <h3 class="subhead" id="courses">Courses</h3>
             <ul class="post-list also-list">
                 <li>
-                    <strong><a href="https://project-delphi.github.io/ml-for-growth-marketing/">Machine Learning for Growth Marketing</a></strong>
-                    <span>What a customer is worth, whether the marketing caused the sale, and where the next dollar should go. Five days.</span>
+                    <strong><a href="/courses/">Free book and courses</a></strong>
+                    <span>Prompt, Check, Publish: reproducible data publishing with AI coding agents. Plus five public courses.</span>
                 </li>
                 <li>
-                    <strong><a href="https://project-delphi.github.io/nlp-llms/">From Traditional NLP to Modern LLMs</a></strong>
-                    <span>From counting words to attention, alignment, retrieval and agents, building each step yourself. Five days.</span>
+                    <strong><a href="/writing/">Writing and talks</a></strong>
+                    <span>More than 250 posts on machine learning, agents, statistics and the tooling around them.</span>
                 </li>
                 <li>
-                    <strong><a href="https://project-delphi.github.io/bayesian-inference-workshop/">Bayesian Inference from Scratch</a></strong>
-                    <span>Variational inference, Hamiltonian Monte Carlo and a small probabilistic programming language, built in JAX. Five days.</span>
-                </li>
-                <li>
-                    <strong><a href="https://project-delphi.github.io/practical-rl/">Practical Reinforcement Learning</a></strong>
-                    <span>Bandits, deep RL, policy optimisation and learning from logged data, from first principles. Five days.</span>
-                </li>
-                <li>
-                    <strong><a href="https://project-delphi.github.io/tensors-workshop/">Tensors for Machine Learning</a></strong>
-                    <span>Reshaping, solving and factorising tensors on real images, audio and city data. One day, in English and Spanish.</span>
+                    <strong><a href="/about/">About me</a></strong>
+                    <span>Where I have worked, what I studied, and the kind of problem I most want to hear about.</span>
                 </li>
             </ul>
-            <p class="fallback">
-                Some course labs are still being tested. Those course sites list what has been run,
-                and where.
-            </p>
-            <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=workshops">Ask about a team workshop</a>
-            </p>
-        </section>
-
-        <!-- =========================== WRITING =========================== -->
-        <section id="writing">
-            <h2>Selected writing</h2>
-            <p class="section-intro">
-                I write at <em>Synthetic Musings</em> — more than 250 posts on machine learning,
-                agents, statistics and the tooling around them. A sample, by subject.
-            </p>
-
-            <h3 class="subhead">Evaluation and calibration</h3>
-            <ul class="post-list themed">
-                <li><a href="https://project-delphi.github.io/ml-blog/series/calibrated-decisions/">Calibrated Decisions: a three-part series</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/prompt-evaluation-pipelines/">How Prompt Evaluation Pipelines Work</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/reporting-metric-improvements/">Reporting Model Improvements: Points, Percentages and Error Reduction</a></li>
-            </ul>
-
-            <h3 class="subhead">Causality and explanation</h3>
-            <ul class="post-list themed">
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/practical-causal-inference/">Practical Causal Inference: The Models That Matter</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/explainability-vs-causality/">Explainability Is Not Causality</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/explainability-localization/">Explainability Is a Localization Problem</a></li>
-            </ul>
-
-            <h3 class="subhead">Agents, memory and context</h3>
-            <ul class="post-list themed">
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/llm-agent-memory/">Your LLM Has No Memory. Everything Else Is Engineering.</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/llm-agents-from-first-principles/">LLM Agents from First Principles</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/code-review-at-agent-speed/">Code Review at Agent Speed</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/swarms-in-worktrees/">Swarms in Worktrees: How Claude Code Agents Work in Parallel</a></li>
-            </ul>
-
-            <h3 class="subhead">The field and its tools</h3>
-            <ul class="post-list themed">
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/tabular-foundation-models/">Tabular Foundation Models: How They Learn and When They Fail</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/intelligence-for-novel-problems/">Built for Problems It Has Never Seen</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/open-source-tts-history/">From Formants to Foundation Models</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/nvidia-buys-the-pyg-team/">Nvidia Bought the Team Behind the Library I Contribute To</a></li>
-                <li><a href="https://project-delphi.github.io/ml-blog/posts/brian-ripley-rousseeuw-prize/">The Professor Who Let Us Break R First</a></li>
-            </ul>
-
-            <p class="links">
-                <a href="https://project-delphi.github.io/ml-blog/">All writing &rarr;</a>
-                <a href="https://project-delphi.github.io/ml-blog/index.xml">RSS feed</a>
-            </p>
-        </section>
-
-        <!-- ==================== TALKS, PAPERS, OPEN SOURCE ==================== -->
-        <section id="talks">
-            <h2>Talks, papers and open source</h2>
-
-            <h3 class="subhead">Talks you can watch or read now</h3>
-            <ul class="post-list themed">
-                <li><a href="https://project-delphi.github.io/inferencia-causal/index.en.html">Classical and Bayesian Causal Inference</a>, with Jhonier Rangel</li>
-                <li><a href="https://project-delphi.github.io/gene-therapy-talk/">ML in Gene Therapy: rAAV capsid, promoter and ITR engineering</a></li>
-                <li><a href="https://project-delphi.github.io/ai-past-present-future-talk/">AI: Past, Present and Future</a></li>
-                <li><a href="https://project-delphi.github.io/variational-autoencoders/">Autoencoders and Variational Autoencoders</a></li>
-                <li><a href="https://project-delphi.github.io/first-job-in-industry/">Getting Your First Job in Industry</a></li>
-            </ul>
-
-            <h3 class="subhead">Conference and academic talks</h3>
-            <ul class="post-list plain">
-                <li><time datetime="2019-11">Nov 2019</time> <span>Natural Language to Complex SQL within Grasp &mdash; <em>PyCon, Toronto</em></span></li>
-                <li><time datetime="2019-09">Sep 2019</time> <span>ML in Production &mdash; <em>PyData, Montreal</em></span></li>
-                <li><time datetime="2019-08">Aug 2019</time> <span>Machine Learning Supervising TDD &mdash; <em>Software Crafters, Montreal</em></span></li>
-                <li><time datetime="2019-05">May 2019</time> <span>Anomaly Detection using Clustering &mdash; <em>National Polytechnic Institute, Mexico City</em></span></li>
-                <li><time datetime="2019-04">Apr 2019</time> <span>Introduction to Machine Learning &mdash; <em>Google Developer Group, Mexico City</em></span></li>
-                <li><time datetime="2016-10">Oct 2016</time> <span>Assessing Predictive Probabilities &mdash; <em>University of Victoria</em></span></li>
-                <li><time datetime="2012-04">Apr 2012</time> <span>Markov Decision Processes &mdash; <em>Queen's University, Ontario</em></span></li>
-            </ul>
-
-            <h3 class="subhead">Open source</h3>
-            <p>
-                Author of
-                <a href="https://pypi.org/project/classification-by-clustering/">classification-by-clustering</a>,
-                scikit-learn estimators for classification and regression. Merged contributions to
-                <a href="https://github.com/pyg-team/pytorch_geometric/commits?author=project-delphi">PyTorch Geometric</a>
-                (device-handling test decorators, packaging, documentation) and
-                <a href="https://github.com/arogozhnikov/einops/commits?author=project-delphi">einops</a>.
-            </p>
-        </section>
-
-        <!-- ============================ ABOUT ============================ -->
-        <section id="about">
-            <h2>About</h2>
-
-            <p>
-                I am Ravi Kalia. I read Applied Statistical Computing at Oxford before staying on for
-                a doctorate in statistical machine learning there, supervised by
-                <a href="https://en.wikipedia.org/wiki/Brian_D._Ripley">Brian D. Ripley</a>. The work
-                was on ordinal classification and on the awkward question of how you tell whether a
-                probabilistic model is any good — a strange but useful preparation for two decades of
-                applied machine learning.
-            </p>
-
-            <h3 class="subhead">Where I've worked</h3>
-            <ul class="post-list plain">
-                <li><time datetime="2020">2020 &ndash; now</time> <span>Founder and independent consultant &mdash; <em>Genial Labs</em></span></li>
-                <li><time datetime="2025">2025 &ndash; 2026</time> <span><a href="https://www.docker.com/contributors/ravi-kalia/">Docker Captain</a> &mdash; <em>Docker, Inc</em></span></li>
-                <li><time datetime="2025">2025</time> <span>AI engineering consulting &mdash; <em>SoFi (Social Finance, Inc.)</em></span></li>
-                <li><time datetime="2024">2024 &ndash; 2025</time> <span>Guest lecturer &mdash; <em>UNAM, Mexico City</em></span></li>
-                <li><time datetime="2021">2021 &ndash; 2023</time> <span>Senior Machine Learning Scientist &mdash; <em>Kriya Therapeutics</em></span></li>
-                <li><time datetime="2020">2020 &ndash; 2021</time> <span>Principal Data Engineer &mdash; <em>Knowledgize</em></span></li>
-                <li><time datetime="2019">2019 &ndash; 2020</time> <span>Machine learning and data engineering &mdash; <em>Ritual.co</em></span></li>
-            </ul>
-
-            <p>
-                Across those roles the work has spanned gene therapy and proteomics, remote sensing,
-                financial modelling and document-heavy NLP. I have spoken on machine learning at
-                PyCon, PyData, Google Developer Group and several universities across four
-                countries, and I write regularly at <a href="https://project-delphi.github.io/ml-blog/">Synthetic
-                Musings</a>.
-            </p>
-
-            <p>
-                What holds my attention right now: agent memory and context management, which I
-                think is where most of the real engineering in LLM systems currently sits;
-                explainability treated as a localization problem rather than a feature-attribution
-                one; and the perennial question of calibration — how much of a model's confidence
-                you should actually believe.
-            </p>
-
-            <p>
-                I take on a small number of engagements at a time, usually some mix of hands-on
-                build work and advisory. If you have a problem where the modelling is genuinely
-                uncertain — where it is not obvious whether the thing can be built, or how you
-                would know if it worked — that is the kind of work I most want to hear about.
-            </p>
-
-            <p class="links">
-                <a href="https://project-delphi.github.io/">Personal site</a>
-                <a href="https://github.com/project-delphi">GitHub</a>
-                <a href="https://www.linkedin.com/in/ravi-kalia-phd">LinkedIn</a>
-            </p>
-        </section>
-
-        <!-- ========================= WORK TOGETHER ======================== -->
-        <section id="contact">
-            <h2>Work together</h2>
-            <p class="section-intro">
-                Two ways in, and neither is better than the other. Put half an hour in my calendar,
-                or write first and tell me what you are up against — the form goes straight to my
-                inbox.
-            </p>
-
-            <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=contact">Book a 30-minute call</a>
-            </p>
-
-            <form class="contact-form" action="https://formspree.io/f/xeajqklq" method="POST">
-                <!-- Formspree control fields. _subject sets the email subject line so enquiries
-                     are identifiable in the inbox; _gotcha is a honeypot — real people never see
-                     it, bots fill it in, and Formspree silently discards those submissions. -->
-                <input type="hidden" name="_subject" value="New enquiry from genial-labs.com">
-                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-                <div class="field">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" name="name" autocomplete="name" required>
-                </div>
-                <div class="field">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" required>
-                </div>
-                <div class="field">
-                    <label for="company">Company <span class="optional">(optional)</span></label>
-                    <input type="text" id="company" name="company" autocomplete="organization">
-                </div>
-                <div class="field">
-                    <label for="timeline">Where are you with it?</label>
-                    <select id="timeline" name="timeline">
-                        <option value="Exploring — no timeline yet">Exploring — no timeline yet</option>
-                        <option value="Starting within a quarter">Starting within a quarter</option>
-                        <option value="Ready to start now">Ready to start now</option>
-                        <option value="Something is already broken">Something is already broken</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="message">What are you working on?</label>
-                    <textarea id="message" name="message" rows="5" required></textarea>
-                </div>
-                <button class="btn" type="submit">Send</button>
-            </form>
-
-            <p class="fallback">
-                Or email me directly at
-                <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>.
-            </p>
-        </section>
-
-        <!-- ========================== NEWSLETTER ========================= -->
-        <section id="newsletter" class="newsletter">
-            <h2>Occasional notes by email</h2>
-            <p>
-                New writing on machine learning and agent systems, plus the occasional note on
-                consulting availability. No schedule, no marketing, unsubscribe in one click.
-            </p>
-
-            <!-- Buttondown newsletter: https://buttondown.com/kalia
-                 Uses the buttondown.com endpoint directly — buttondown.email still works but
-                 costs an extra redirect hop. Plain HTML form: no script tag, no iframe. -->
-            <form class="subscribe-form"
-                action="https://buttondown.com/api/emails/embed-subscribe/kalia"
-                method="post" target="_blank">
-                <label for="bd-email">Email address</label>
-                <div class="subscribe-row">
-                    <input type="email" id="bd-email" name="email" placeholder="you@company.com" required>
-                    <button class="btn" type="submit">Subscribe</button>
-                </div>
-            </form>
         </section>
 
     </main>
@@ -748,10 +259,11 @@
             <strong>Genial Labs</strong> &mdash; machine learning consulting by Ravi Kalia.
         </p>
         <p class="links">
+            <a href="/contact/">Contact</a>
             <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>
+            <a href="/writing/#newsletter">Notes by email</a>
             <a href="https://github.com/project-delphi">GitHub</a>
             <a href="https://www.linkedin.com/in/ravi-kalia-phd">LinkedIn</a>
-            <a href="https://project-delphi.github.io/ml-blog/">Writing</a>
         </p>
     </footer>
 
@@ -763,7 +275,8 @@
                 "@type": "Person",
                 "@id": "https://genial-labs.com/#ravi-kalia",
                 "name": "Ravi Kalia",
-                "url": "https://genial-labs.com/",
+                "url": "https://genial-labs.com/about/",
+                "image": "https://genial-labs.com/assets/ravi-kalia.webp",
                 "jobTitle": "Machine Learning Consultant",
                 "email": "mailto:ravi@genial-labs.com",
                 "alumniOf": {
@@ -806,29 +319,6 @@
                     "Machine learning training and workshops",
                     "Fractional machine learning leadership"
                 ]
-            },
-            {
-                "@type": "Book",
-                "name": "Prompt, Check, Publish",
-                "alternativeHeadline": "Reproducible Data Publishing with Quarto and AI Coding Agents",
-                "author": { "@id": "https://genial-labs.com/#ravi-kalia" },
-                "url": "https://project-delphi.github.io/quarto-workshop/ebook/",
-                "sameAs": "https://books.apple.com/us/book/prompt-check-publish/id6835827715",
-                "image": "https://genial-labs.com/assets/prompt-check-publish-cover.webp",
-                "bookFormat": "https://schema.org/EBook",
-                "datePublished": "2026-11-12",
-                "inLanguage": "en-GB",
-                "isAccessibleForFree": true
-            },
-            {
-                "@type": "SoftwareSourceCode",
-                "name": "classification-by-clustering",
-                "description": "Scikit-learn estimators for classification and regression by stacked clustering, with reproducible research code.",
-                "author": { "@id": "https://genial-labs.com/#ravi-kalia" },
-                "url": "https://pypi.org/project/classification-by-clustering/",
-                "codeRepository": "https://github.com/project-delphi/classification-by-clustering",
-                "programmingLanguage": "Python",
-                "license": "https://opensource.org/license/mit"
             }
         ]
     }

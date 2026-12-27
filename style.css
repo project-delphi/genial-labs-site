@@ -140,6 +140,14 @@ code {
     font-weight: 550;
 }
 .site-header nav a:hover { color: var(--accent-hover); }
+/* The page you are on. */
+.site-header nav a[aria-current="page"] {
+    color: var(--heading);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+}
 .site-header nav a.btn { color: #04202e; }
 
 /* =============================== LAYOUT ================================ */
@@ -162,6 +170,14 @@ section > h2 {
     margin: 0 0 0.75rem;
 }
 
+/* The title of every page but the home page, whose h1 is in the hero. */
+section > h1,
+.about-top h1 {
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    letter-spacing: -0.02em;
+    margin: 0 0 0.75rem;
+}
+
 .section-intro {
     color: var(--text-muted);
     margin: 0 0 2.5rem;
@@ -179,8 +195,30 @@ section > h2 {
 /* ================================ HERO ================================= */
 
 .hero {
-    padding-top: clamp(3.5rem, 9vw, 7rem);
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
     padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+/* Words on the left, photo on the right; the photo drops above the words on a
+   narrow screen. */
+.hero-top,
+.about-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 27vw, 18.5rem);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+}
+.about-top {
+    grid-template-columns: minmax(0, 1fr) clamp(11rem, 22vw, 15rem);
+    align-items: start;
+}
+
+.portrait {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }
 
 .eyebrow {
@@ -193,10 +231,10 @@ section > h2 {
 }
 
 .hero h1 {
-    font-size: clamp(2.1rem, 6vw, 3.5rem);
+    font-size: clamp(2.1rem, 5vw, 3rem);
     line-height: 1.1;
     letter-spacing: -0.025em;
-    margin: 0 0 1.5rem;
+    margin: 0 0 1.25rem;
     max-width: 18em;
 }
 
@@ -323,7 +361,7 @@ section > h2 {
 
 .work-card-wide { grid-column: 1 / -1; }
 
-.work-card h3 {
+.work-card h2 {
     font-size: 1.2rem;
     margin: 0 0 0.4rem;
 }
@@ -369,7 +407,7 @@ section > h2 {
     gap: 2.25rem 3rem;
 }
 
-.capability h3 {
+.capability h2 {
     font-size: 1.1rem;
     margin: 0 0 0.6rem;
     padding-top: 1rem;
@@ -381,11 +419,32 @@ section > h2 {
 .capability .card-meta { margin: 0 0 0.75rem; }
 .capability .links { margin-top: 0.5rem; }
 
+/* The short version on the home page: one line for each service and each piece of
+   work, with the heading as the link to the full entry. */
+.offer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 2rem 2.25rem;
+}
+.offer-list li {
+    border-top: 2px solid var(--accent);
+    padding-top: 0.9rem;
+}
+.offer-list h3 { font-size: 1.1rem; margin: 0 0 0.35rem; }
+.offer-list h3 a { text-decoration: none; }
+.offer-list h3 a:hover { text-decoration: underline; }
+.offer-list p { font-size: 0.965rem; margin: 0; }
+.offer-list .card-meta { font-size: 0.875rem; margin: 0 0 0.6rem; }
+.proof-list li { border-top-color: var(--border); }
+
 /* ============================= MID-PAGE CTA ============================ */
 
 .mid-cta { text-align: center; }
 .mid-cta h2 { font-size: clamp(1.4rem, 3vw, 1.75rem); }
-.mid-cta p { margin-left: auto; margin-right: auto; }
+.mid-cta p { margin-left: auto; margin-right: auto; text-wrap: balance; }
 .mid-cta .cta-row { justify-content: center; margin-top: 1.75rem; }
 
 .testimonial { margin: 0 auto 3rem; max-width: 44rem; }
@@ -423,7 +482,7 @@ section > h2 {
     border: 1px solid var(--border);
     border-radius: 4px;
 }
-.book h3 { font-size: 1.35rem; margin: 0 0 0.4rem; }
+.book h2 { font-size: 1.35rem; margin: 0 0 0.4rem; }
 .book p { margin: 0 0 1rem; }
 .book .cta-row { margin: 1.5rem 0 0; }
 .book .links { margin: 1.25rem 0 0; }
@@ -575,11 +634,16 @@ textarea { resize: vertical; }
     /* Two compact rows: name and booking button, then the section links. The
        header is sticky, so every row here is taken from the reading area.
        `display: contents` lets the button sit beside the wordmark. */
-    .site-header { gap: 0.5rem 0.75rem; padding-block: 0.6rem; }
+    .site-header { gap: 0.5rem; padding-block: 0.6rem; }
     .site-header nav { display: contents; }
-    .site-header nav a { font-size: 0.875rem; order: 3; }
+    .site-header nav a { font-size: 0.85rem; order: 3; }
     .site-header nav a.btn { order: 1; }
     .site-header::after { content: ""; flex-basis: 100%; order: 2; }
+
+    .hero-top,
+    .about-top { grid-template-columns: 1fr; gap: 1.5rem; }
+    .hero-top .portrait,
+    .about-top .portrait { width: 6.5rem; order: -1; }
 
     .work-card { padding: 1.25rem; }
 
@@ -593,6 +657,6 @@ textarea { resize: vertical; }
 
 /* Keeps the six section links on one row at 320px. */
 @media (max-width: 22rem) {
-    .site-header { column-gap: 0.4rem; }
-    .site-header nav a { font-size: 0.8rem; }
+    .site-header { column-gap: 0.35rem; }
+    .site-header nav a { font-size: 0.76rem; }
 }
