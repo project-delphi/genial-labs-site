@@ -659,9 +659,10 @@ textarea { resize: vertical; }
 }
 
 /* Between a phone and a laptop the links and the button need a tighter gap to stay on
-   one row beside the name. If they wrap, the header covers the headings that links
-   point to: scroll-padding-top allows for one row. */
+   one row beside the name. The extra scroll padding keeps linked headings clear of the
+   header if a wider system font makes it wrap all the same. */
 @media (min-width: 40.01rem) and (max-width: 52rem) {
+    html { scroll-padding-top: 7rem; }
     .site-header { column-gap: 0.5rem; }
     .site-header nav { column-gap: clamp(0.45rem, 3.5vw - 1rem, 0.9rem); }
     .site-header nav a { font-size: 0.86rem; }

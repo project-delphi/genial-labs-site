@@ -39,8 +39,8 @@ python3 -m http.server 8000
 `.github/workflows/static.yml` runs on every push to `main`. It copies the site files
 into `_site/` and publishes that directory to GitHub Pages — deliberately **not** the
 repository root, so `README.md`, `NOTES.md` and `.gitignore` are never served. If you add
-a new top-level file or page folder, add it to the `Assemble site` step and to
-`sitemap.xml`, or it will not be published.
+a new top-level file or page folder, add it to the `Assemble site` step, or it will not be
+published. Add a new page to `sitemap.xml` as well, so that search engines find it.
 
 ## External services
 
@@ -53,7 +53,7 @@ a new top-level file or page folder, add it to the `Assemble site` step and to
 
 The booking URL is in the header of every page and once or twice in the body, with a
 `utm_content` value that names the spot: `nav`, `hero`, `midpage`, `services`, `work`,
-`workshops`, `about`, `contact`. If you rebuild the appointment schedule in Google Calendar
+`workshops`, `writing`, `about`, `contact`. If you rebuild the appointment schedule in Google Calendar
 the short link changes. `grep -rn calendar.app.google --include=index.html .` lists every
 copy.
 
