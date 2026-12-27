@@ -27,17 +27,24 @@
     <link rel="stylesheet" href="/style.css">
 
     <!-- This site used to be one page. Old links such as genial-labs.com/#contact are
-         sent on to the page that now holds that section. -->
+         sent on to the page that now holds that section, with any utm_ tags kept. It also
+         listens for a change of hash, which does not reload the page. -->
     <script>
         (function () {
             var moved = {
-                book: '/courses/', courses: '/courses/#courses',
-                writing: '/writing/', talks: '/writing/#talks', newsletter: '/writing/#newsletter',
-                about: '/about/', contact: '/contact/'
+                book: ['/courses/', ''], courses: ['/courses/', '#courses'],
+                writing: ['/writing/', ''], talks: ['/writing/', '#talks'],
+                newsletter: ['/writing/', '#newsletter'],
+                about: ['/about/', ''], contact: ['/contact/', '']
             };
-            var id = location.hash.slice(1);
-            if (Object.prototype.hasOwnProperty.call(moved, id)) location.replace(moved[id]);
-            else if (id.indexOf('work-') === 0) location.replace('/work/#' + id);
+            function sendOn() {
+                var id = location.hash.slice(1), to;
+                if (Object.prototype.hasOwnProperty.call(moved, id)) to = moved[id];
+                else if (id.indexOf('work-') === 0) to = ['/work/', '#' + id];
+                if (to) location.replace(to[0] + location.search + to[1]);
+            }
+            sendOn();
+            addEventListener('hashchange', sendOn);
         })();
     </script>
 
@@ -171,7 +178,7 @@
             <h2>Selected work</h2>
             <p class="section-intro">
                 Client work, peer-reviewed science and independent research. The
-                <a href="/work/">full list</a> sets out the problem and the approach for each.
+                <a href="/work/">work page</a> has the detail, and more projects.
             </p>
 
             <ul class="offer-list proof-list">
@@ -196,7 +203,7 @@
                     <p class="card-meta">Independent research &middot; 2026</p>
                     <p>
                         24 methods on 30 datasets, to see whether a common modelling step earns its
-                        place. It does not, and the write-up says what did better still.
+                        place. So far the answer is no, and one check is still open.
                     </p>
                 </li>
             </ul>

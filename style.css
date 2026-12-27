@@ -631,6 +631,9 @@ textarea { resize: vertical; }
 /* The previous sheet used `max-width: 1000px AND orientation: portrait`, which
    meant a phone in landscape never got the stacked layout. Width alone. */
 @media (max-width: 40rem) {
+    /* The two-row header below is taller than the one-row header on a laptop. */
+    html { scroll-padding-top: 7rem; }
+
     /* Two compact rows: name and booking button, then the section links. The
        header is sticky, so every row here is taken from the reading area.
        `display: contents` lets the button sit beside the wordmark. */
@@ -653,6 +656,15 @@ textarea { resize: vertical; }
     .post-list time { flex-basis: 100%; }
 
     .cta-row .btn { flex: 1 1 auto; text-align: center; }
+}
+
+/* Between a phone and a laptop the links and the button need a tighter gap to stay on
+   one row beside the name. If they wrap, the header covers the headings that links
+   point to: scroll-padding-top allows for one row. */
+@media (min-width: 40.01rem) and (max-width: 52rem) {
+    .site-header { column-gap: 0.5rem; }
+    .site-header nav { column-gap: clamp(0.45rem, 3.5vw - 1rem, 0.9rem); }
+    .site-header nav a { font-size: 0.86rem; }
 }
 
 /* Keeps the six section links on one row at 320px. */
