@@ -15,7 +15,7 @@ An outcome with a number and the stack would strengthen it.
 
 ### 2. Testimonials
 
-One quote is in the mid-page CTA, word for word from LinkedIn. For more, copy the
+One quote is on the home page, word for word from LinkedIn. For more, copy the
 `.testimonial` figure. Needed per quote: the exact words, name, role, and permission.
 
 ### 3. Availability and location
@@ -33,7 +33,7 @@ title — the profile has no experience entry for Ritual. Send the real title.
 
 ### 5. Do the offer names match how you sell?
 
-`index.html` now names six engagements: evaluation & calibration audit, agent & retrieval
+`services/index.html` names six engagements, with a one-line version of each on the home page: evaluation & calibration audit, agent & retrieval
 build, causal measurement, applied ML for scientific data, fractional ML lead, team
 workshops. Causal measurement and workshops were added in December 2026 and confirmed
 by Ravi. Durations are
@@ -48,6 +48,23 @@ Left out of the hero because there is no verified start year. Give one and it go
 
 Now in the compact "Also" list rather than a full card, because it claims no result. If
 there is detection performance, or it was used operationally, it earns a card back.
+
+---
+
+## Why the site is several pages (December 2026)
+
+- **What the site is for.** In Hinge's 2014 survey of 1,028 buyers of professional services,
+  80.8% check a provider by looking at the website. In its 2018 study 59.5% look for a provider
+  by asking their network, 18.2% by searching online. So most visitors have probably
+  already heard the name and are checking it.
+- **What that means for the pages.** The home page has to answer who, what, proof and how
+  to get in touch without a click to another page. The other pages hold the detail, and each has an
+  address that a referrer can send or a search can find.
+- **How strong the evidence is.** We found no controlled test of one page against several
+  for a consultancy. Tests of real photos mostly favour them, but the tests are small, old
+  and run by vendors of testing software. Treat both changes as sensible, not proven.
+- Sources: [Beyond Referrals, 2014](https://kevin.lexblog.com/wp-content/uploads/sites/111/2014/02/HIN-BeyondReferrals-Report-021314-1.pdf),
+  [Inside the Buyer's Brain, 2018](https://hingemarketing.com/wp-content/uploads/2018/09/Research-2018-IBB-SecondEdition-ExSumm.pdf).
 
 ---
 
@@ -71,23 +88,23 @@ there is detection performance, or it was used operationally, it earns a card ba
   first submission on a new form before it starts delivering. Submit the live form once,
   confirm the email, and this line can go. The `mailto:` fallback works regardless.
 - **Analytics are not recording (found 2026-12-25).** The per-site script in `index.html`,
-  `https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js`, returns 404, so nothing is being
-  counted. Check in Plausible whether the trial or subscription lapsed or the site was
-  removed. If it issues a new script URL, replace the one in `index.html` and the README.
+  `https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js`, returns 404 (still so on
+  2026-12-27), so nothing is being counted. Check in Plausible whether the trial or subscription lapsed or the site was
+  removed. If it issues a new script URL, replace the one in all seven pages and the README.
   Then switch on outbound-link tracking in the site settings and mark the booking link as a
   goal.
 - **The clustering card depends on a check that is still open.** The research site says some
   classification models will be refitted, and that a verdict could change. When that is done,
   recheck "17 of the 22, tied on 2 and lost on 3" and the kernel-method sentence in
-  `index.html`.
+  `work/index.html`, and the short version on the home page.
 - **Course readiness.** The growth marketing, NLP and RL course sites say they are not yet
   ready to teach. Ravi confirmed they stay listed. The page says some labs are still being tested; remove that line when all
   three are cleared.
 - **The blog is on the wrong domain.** 250+ posts at `project-delphi.github.io` give all
   their topical authority to a domain that is not yours. Moving them to
   `genial-labs.com/writing` is the biggest inbound-search lever available, but it needs a
-  static site generator and therefore a build step. Out of scope while the site is one
-  hand-written page.
+  static site generator and therefore a build step. Out of scope while the site is a few
+  hand-written pages.
 - **Favicon** is re-exported square at 96×96 from `assets/brain_logo.png`:
   `sips -z 96 96 ./assets/brain_logo.png --out ./assets/favicon.png` (lowercase `-z`
   takes height then width).

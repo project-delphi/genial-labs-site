@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Selected work: SoFi, gene therapy, causal inference | Genial Labs</title>
+    <meta name="description"
+        content="Machine learning work by Ravi Kalia: LLM applications for SoFi, generative models for gene therapy, causal inference, calibration research and open-source tools.">
+    <link rel="canonical" href="https://genial-labs.com/work/">
+    <meta name="theme-color" content="#011d2b">
+
+    <meta property="og:title" content="Selected work: SoFi, gene therapy, causal inference | Genial Labs">
+    <meta property="og:description"
+        content="LLM applications for SoFi, generative models for gene therapy, causal inference, calibration research and open-source tools.">
+    <meta property="og:image" content="https://genial-labs.com/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Genial Labs — machine learning consulting by Ravi Kalia">
+    <meta property="og:url" content="https://genial-labs.com/work/">
+    <meta property="og:site_name" content="Genial Labs">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Plausible: no cookies, no personal data, so no consent banner is required.
+         Outbound-link tracking (the booking link) is toggled on in the Plausible
+         site settings rather than in the script URL. -->
+    <script async src="https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js"></script>
+    <script>
+        window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
+        plausible.init()
+    </script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <a class="wordmark" href="/">
+            <img src="/assets/favicon.png" alt="" width="36" height="36">
+            <span>Genial&nbsp;Labs</span>
+        </a>
+        <nav aria-label="Primary">
+            <a href="/services/">Services</a>
+            <a href="/work/" aria-current="page">Work</a>
+            <a href="/courses/">Courses</a>
+            <a href="/writing/">Writing</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+            <a class="btn btn-small" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=nav">Book a call</a>
+        </nav>
+    </header>
+
+    <main id="main">
+
+        <section>
+            <h1>Selected work</h1>
+            <p class="section-intro">
+                Client work first, then research and open source. Apart from the client work,
+                everything here links to something you can read or run.
+            </p>
+
+            <div class="work-grid">
+
+                <article class="work-card work-card-wide" id="work-sofi">
+                    <h2>LLM applications for regulatory work</h2>
+                    <p class="card-meta">SoFi (Social Finance, Inc.) &middot; AI engineering consulting &middot; 2025</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            Regulatory work in finance is repetitive, and errors are expensive. A wrong
+                            answer that looks finished does more damage than a crash.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Built applications that use large language models to take over repetitive
+                            regulatory work.
+                        </dd>
+                        <dt>Feedback</dt>
+                        <dd>Feedback on the engagement was positive: strong, high-impact engineering.</dd>
+                    </dl>
+                </article>
+
+                <article class="work-card" id="work-gene-therapy">
+                    <h2>Machine learning for gene therapy</h2>
+                    <p class="card-meta">Kriya Therapeutics &middot; Senior Machine Learning Scientist &middot; 2021&ndash;2023</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            Designing recombinant AAV vectors means searching a combinatorial
+                            sequence space that is far too large to assay exhaustively in the lab.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Generative models applied to the biomolecular engineering of gene
+                            therapies: folding proteins and designing capsids, optimising promoters,
+                            miniaturising ITRs, and engineering for antibody avoidance — so that
+                            wet-lab budget goes to the variants most likely to work.
+                        </dd>
+                        <dt>Outcome</dt>
+                        <dd>
+                            The methods were written up and peer reviewed: Rabinowitz &amp; Kalia,
+                            &ldquo;Fine tuning AAV: machine learning the capsid&rdquo;,
+                            <em>Cell &amp; Gene Therapy Insights</em> 2023; 9(4), 785&ndash;798.
+                        </dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://www.insights.bio/cell-and-gene-therapy-insights/journal/article/2885/Fine-tuning-AAV-machine-learning-the-capsid">Read the paper</a>
+                        <a href="https://doi.org/10.18609/cgti.2023.099">DOI</a>
+                        <a href="https://project-delphi.github.io/gene-therapy-talk/">Talk: ML in Gene Therapy</a>
+                    </p>
+                </article>
+
+                <article class="work-card" id="work-clustering">
+                    <h2>Do clustering features need clustering?</h2>
+                    <p class="card-meta">Independent research &middot; 2026 &middot; paper, Python package and interactive site</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            A linear model can only draw straight boundaries. A common fix is to
+                            cluster the data first and feed the model the clusters. That adds cost
+                            and moving parts, so does the clustering earn its place?
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Tested 24 methods on 30 datasets, including bank marketing, insurance
+                            claims, bankruptcy and credit default. The five main comparisons used 22
+                            datasets that played no part in developing the method, under a rule
+                            fixed before the final results were complete.
+                        </dd>
+                        <dt>Outcome</dt>
+                        <dd>
+                            It does not. Reference points picked at random beat k&#8209;means on 17 of the
+                            22 datasets, tied on 2 and lost on 3. The gain is small, but there is no
+                            clustering to run. An established kernel method did better still, and one
+                            check is still open. The write-up reports both.
+                        </dd>
+                        <dt>Use it</dt>
+                        <dd><code>pip install classification-by-clustering</code></dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://project-delphi.github.io/classification-by-clustering/">Read the findings</a>
+                        <a href="https://project-delphi.github.io/classification-by-clustering/tour/">Interactive tour</a>
+                        <a href="https://project-delphi.github.io/classification-by-clustering/paper/stacked-clustering-journal.pdf">Short paper (PDF)</a>
+                        <a href="https://pypi.org/project/classification-by-clustering/">PyPI</a>
+                        <a href="https://github.com/project-delphi/classification-by-clustering">Code</a>
+                    </p>
+                </article>
+
+                <article class="work-card" id="work-causal">
+                    <h2>Causal inference, classical and Bayesian</h2>
+                    <p class="card-meta">Interactive deck &middot; with Jhonier Rangel &middot; 2026 &middot; English and Spanish</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            Patients who got the treatment did better. Did the treatment cause that,
+                            or were they different to begin with? The same question sits behind every
+                            campaign, price change and product launch.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            One route from question to estimate, covering randomised experiments,
+                            causal graphs, difference-in-differences, instrumental variables,
+                            synthetic control and Bayesian models, with live simulations and code in
+                            R and Python.
+                        </dd>
+                        <dt>Example</dt>
+                        <dd>
+                            Among 700 kidney-stone patients, one treatment looked better overall, 83%
+                            success against 78%. It was worse for small stones and worse for large
+                            ones. The other treatment had been given the harder cases.
+                        </dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://project-delphi.github.io/inferencia-causal/index.en.html">Open the deck</a>
+                        <a href="https://project-delphi.github.io/inferencia-causal/" hreflang="es" lang="es">En español</a>
+                        <a href="https://project-delphi.github.io/ml-blog/posts/kidney-stones-causal-inference/">The short version</a>
+                        <a href="https://project-delphi.github.io/ml-for-growth-marketing/day-3.html">Applied to marketing</a>
+                    </p>
+                </article>
+
+                <article class="work-card" id="work-calibration">
+                    <h2>Ordinal classification and calibrated probabilities</h2>
+                    <p class="card-meta">Doctoral thesis &middot; Department of Statistics, University of Oxford &middot; supervised by Brian D. Ripley &middot; 2011</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            Many prediction problems have <em>ordered</em> outcomes, and the useful
+                            output is not a label but a calibrated probability. Standard classifiers
+                            give neither.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Developed RankingSVM, an ordinal classifier using thermometer encoding
+                            to capture non-linearity through support vector machines; paired it with
+                            Bayesian proportional-odds logistic regression to estimate probabilities
+                            consistent with observed market prices.
+                        </dd>
+                        <dt>Evaluation</dt>
+                        <dd>
+                            Introduced a non-parametric method for comparing ordinal classifiers by
+                            treating evaluation as a betting problem — a model's predictive quality
+                            is measured by what a stochastic-programming gambling strategy built on
+                            it would actually earn. Proper scoring in the most literal sense.
+                        </dd>
+                        <dt>Outcome</dt>
+                        <dd>
+                            A thesis, three accompanying papers, and the evaluation method I still
+                            use to decide whether a client's model is good enough to act on.
+                        </dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://github.com/project-delphi/doctoral-thesis">Thesis (PDF)</a>
+                        <a href="https://github.com/project-delphi/rankingSVM-algorithm">RankingSVM paper</a>
+                        <a href="https://github.com/project-delphi/comparing-classifiers">Comparing classifiers</a>
+                        <a href="https://github.com/project-delphi/ordinal-classification-survey">Survey</a>
+                    </p>
+                </article>
+
+                <article class="work-card" id="work-ingestion">
+                    <h2>Document ingestion for retrieval systems</h2>
+                    <p class="card-meta">Open-source tooling</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            Retrieval systems rarely fail at the embedding step. They fail earlier,
+                            on the unglamorous work of getting real Word and PDF documents into
+                            clean, correctly segmented text.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Built and released two pieces of that layer: a Word document parser
+                            producing structured JSON, and a classifier that labels extracted PDF
+                            text chunks by type so downstream chunking can respect document
+                            structure instead of splitting on character counts.
+                        </dd>
+                        <dt>Stack</dt>
+                        <dd>Python, <code>unstructured</code>, scikit-learn</dd>
+                        <dt>Outcome</dt>
+                        <dd>
+                            Both released as standalone open-source tools, so the ingestion layer is
+                            something I bring to an engagement rather than something a client pays
+                            to have rebuilt.
+                        </dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://github.com/project-delphi/word_file_parser">word_file_parser</a>
+                        <a href="https://github.com/project-delphi/classify-pdf-text-chunks">classify-pdf-text-chunks</a>
+                    </p>
+                </article>
+
+                <article class="work-card">
+                    <h2>Natural language to SQL</h2>
+                    <p class="card-meta">Ritual.co &middot; 2019&ndash;2020</p>
+                    <dl>
+                        <dt>Problem</dt>
+                        <dd>
+                            People who need answers from a database mostly cannot write SQL, and the
+                            queries that matter are rarely the simple ones.
+                        </dd>
+                        <dt>Approach</dt>
+                        <dd>
+                            Proposed and prototyped semantic parsing of natural language into complex
+                            SQL, working from the then-current research literature — the problem the
+                            whole industry now reaches for an LLM to solve, approached before there
+                            was one to reach for.
+                        </dd>
+                        <dt>Outcome</dt>
+                        <dd>
+                            A working demo the engineering team could try, and an internal machine
+                            learning meet-up series that brought the wider group up to speed on the
+                            field.
+                        </dd>
+                    </dl>
+                    <p class="links">
+                        <a href="https://github.com/project-delphi/semantic-parsing-to-sql">Experiment code</a>
+                        <a href="https://project-delphi.github.io/">PyCon 2019 lightning talk</a>
+                    </p>
+                </article>
+
+            </div>
+
+            <h2 class="subhead">Also</h2>
+            <ul class="post-list also-list">
+                <li>
+                    <strong>Drinking-water risk across Colombia</strong>
+                    <span>
+                        An atlas of 1,122 municipalities and areas from 2010 to 2023. It groups
+                        places by water, sanitation and local context, and shows where the reporting
+                        is missing. One analysis, published as a dashboard, a report and slides.
+                    </span>
+                    <a href="https://project-delphi.github.io/water-quality/">Explore the atlas</a>
+                    <a href="https://github.com/project-delphi/water-quality">Code</a>
+                </li>
+                <li>
+                    <strong>Object detection in satellite imagery</strong>
+                    <span>
+                        An object detector over multispectral LANDSAT scenes, locating sargassum
+                        rafts on open water so Caribbean coastal operators get warning before a
+                        bloom lands.
+                    </span>
+                    <a href="https://github.com/project-delphi/object-detector">Code and notebooks</a>
+                </li>
+                <li>
+                    <strong>Anomaly detection without labels</strong>
+                    <span>
+                        Isolation forests and random cut forests compared on unlabelled, heavily
+                        imbalanced data, including the streaming case where the model has to update
+                        as the definition of normal moves.
+                    </span>
+                    <a href="https://github.com/project-delphi/anomaly_detection">Code</a>
+                    <a href="https://github.com/project-delphi/feature-selection">Feature selection experiments</a>
+                </li>
+            </ul>
+        </section>
+
+        <section class="mid-cta">
+            <h2>Recognise your problem in any of that?</h2>
+            <p>
+                Half an hour is usually enough to tell whether I am the right person for it, and
+                I will say so either way.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=work">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/">Write to me instead</a>
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>
+            <strong>Genial Labs</strong> &mdash; machine learning consulting by Ravi Kalia.
+        </p>
+        <p class="links">
+            <a href="/contact/">Contact</a>
+            <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>
+            <a href="/writing/#newsletter">Notes by email</a>
+            <a href="https://github.com/project-delphi">GitHub</a>
+            <a href="https://www.linkedin.com/in/ravi-kalia-phd">LinkedIn</a>
+        </p>
+    </footer>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "classification-by-clustering",
+        "description": "Scikit-learn estimators for classification and regression by stacked clustering, with reproducible research code.",
+        "author": { "@type": "Person", "@id": "https://genial-labs.com/#ravi-kalia", "name": "Ravi Kalia", "url": "https://genial-labs.com/about/" },
+        "url": "https://pypi.org/project/classification-by-clustering/",
+        "codeRepository": "https://github.com/project-delphi/classification-by-clustering",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/license/mit"
+    }
+    </script>
+
+</body>
+
+</html>
