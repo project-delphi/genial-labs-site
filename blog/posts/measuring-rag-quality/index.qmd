@@ -1,0 +1,84 @@
+---
+title: "Measuring RAG Quality: Retrieval, Grounding, and Failure Modes"
+description: "Keep the answer fixed, swap the policy documents and see when a correct answer lacks evidence or an outdated source supports a mistake."
+date: "2026-12-31"
+order: 3
+categories: [Retrieval, Evaluation]
+draft: true
+resources: [widget.js, data.json]
+---
+
+<!-- Editorial handoff in CLAUDE.md. This exercise is the starting point for article 3. -->
+
+## What changes when you swap the evidence?
+
+A support agent says access ends immediately after cancellation. The policy it
+found says exactly that. Unfortunately, the company changed its terms last year.
+
+These fictional policies let you test retrieval-augmented generation (RAG) one
+step at a time. Keep the reply fixed. Compare the top keyword match with the
+current reference documents, then remove all the evidence. Which scores move?
+
+```{=html}
+<figure class="lab" id="rag-lab">
+  <figcaption>Scripted answers · Six policy cases</figcaption>
+  <div class="controls" hidden>
+    <label>Example<select id="question"></select></label>
+    <p class="request"></p>
+    <p>Fixed reply · <strong id="claims"></strong></p>
+    <fieldset>
+      <legend>Evidence available to the grader</legend>
+      <div class="choices">
+        <label><input type="radio" name="context" value="retrieved" checked>Top match</label>
+        <label><input type="radio" name="context" value="oracle">Reference</label>
+        <label><input type="radio" name="context" value="empty">No evidence</label>
+      </div>
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      <div id="evidence"></div>
+      <dl>
+        <div><dt>Source recall</dt><dd id="recall"></dd></div>
+        <div><dt>Claims backed</dt><dd id="grounding"></dd></div>
+        <div><dt>Answer correct</dt><dd id="correct"></dd></div>
+        <div><dt>Answer or abstain</dt><dd id="abstention"></dd></div>
+      </dl>
+      <p id="reference"></p>
+    </div>
+  </div>
+  <p class="fallback">The old policy says access ends immediately. An answer repeating
+  that policy has evidence for its only claim but is wrong under the current policy.
+  Switching to the current source removes support for the claim. The fixed answer
+  remains wrong.</p>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+Source recall counts how many required documents are present. Grounding counts
+how many claims the supplied documents support. For this exercise, we wrote
+each claim as a separate sentence and check for an exact match. This simple
+grader would miss a faithful paraphrase.
+
+Correctness uses the current policy. The last score checks whether the
+question has an answer in that policy and the agent chose to answer or abstain
+accordingly. A dash means the score has no applicable denominator.
+
+## Reproduce the outdated policy case
+
+Run this example from the repository root.
+
+```python
+from experiments.rag_demo import (
+    QUESTIONS, assess, retrieve,
+)
+
+case = QUESTIONS["outdated-policy"]
+documents = retrieve(case.text)
+result = assess(case, documents, case.proposed)
+print(result.trace["retrieved"])
+print(result.scores["grounding"], result.scores["correct"])
+```
+
+The keyword search returns `access-v1`. The grader finds support for the only
+claim and marks the answer incorrect. This exercise isolates the grading
+decision. To measure how better retrieval changes a model’s answers, you’d
+also need to generate new replies for each condition.

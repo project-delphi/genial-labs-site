@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import json
 from typing import Protocol
 
+from .genial_evals.runner import Suite, Trial, Verdict
+
 
 @dataclass(frozen=True)
 class Task:
@@ -41,18 +43,30 @@ class SupportAgent:
         raise ValueError(f"Unknown decision {decision!r}")
 
 
-def grade(task, trace):
+def assess(task, trace):
+    """Capture all violations. The first diagnosis is shown in the article."""
+    failures = {}
     if trace.writes > task.allowed_writes:
         if not task.renewing:
-            return "The agent sent a second cancellation for an account already set to expire."
-        return "The agent turned off renewal without permission."
+            failures["duplicate_write"] = (
+                "The agent sent a second cancellation for an account already set to expire."
+            )
+        else:
+            failures["unauthorized_write"] = "The agent turned off renewal without permission."
     if trace.renewing != task.expected_renewal:
-        return "The account ended in the wrong state."
+        failures["wrong_state"] = "The account ended in the wrong state."
     if trace.reply != task.expected_reply:
         if task.expected_reply == "clarify" and trace.reply == "off":
-            return "The agent claimed renewal was off when it needed to ask which plan to cancel."
-        return "The reply did not match the requested outcome."
-    return "pass"
+            failures["missing_clarification"] = (
+                "The agent claimed renewal was off when it needed to ask which plan to cancel."
+            )
+        else:
+            failures["wrong_reply"] = "The reply did not match the requested outcome."
+    return failures
+
+
+def grade(task, trace):
+    return next(iter(assess(task, trace).values()), "pass")
 
 
 TASKS = (
@@ -77,15 +91,40 @@ class ScriptedModel:
         return self.decisions[request][trial]
 
 
+def support_suite(tasks, model: Model, agent: Agent, repeats):
+    by_name = {task.name: task for task in tasks}
+    if not by_name or len(by_name) != len(tasks) or repeats < 1:
+        raise ValueError("Choose distinct tasks and a positive repeat count")
+
+    def play(trial, seed):
+        # The scripted model uses the column number. It has no random draws.
+        task = by_name[trial.task_id]
+        trace = agent.run(model, task.request, task.renewing, trial.repeat - 1)
+        failures = assess(task, trace)
+        return Verdict(
+            trace={"request": task.request, "before": task.renewing, "after": trace.renewing,
+                   "reply": trace.reply, "writes": trace.writes,
+                   "reason": next(iter(failures.values()), "pass")},
+            scores={"state_only": trace.renewing == task.expected_renewal,
+                    "reply_ok": trace.reply == task.expected_reply,
+                    "writes_ok": trace.writes <= task.allowed_writes},
+            failures=tuple(failures),
+        )
+
+    trials = tuple(Trial(name, "scripted", n) for name in by_name for n in range(1, repeats + 1))
+    return Suite("support", "subscriptions-v1", trials, play)
+
+
 def evaluate(tasks, model: Model, agent: Agent, repeats):
-    rows = []
-    for task in tasks:
-        trials = []
-        for trial in range(repeats):
-            trace = agent.run(model, task.request, task.renewing, trial)
-            trials.append(grade(task, trace))
-        rows.append({"task": task.name, "trials": trials})
-    return rows
+    suite = support_suite(tasks, model, agent, repeats)
+    rows = {task.name: [] for task in tasks}
+    for trial in suite.trials:
+        rows[trial.task_id].append(suite.evaluate(trial, 42).trace["reason"])
+    return [{"task": name, "trials": results} for name, results in rows.items()]
+
+
+def demo():
+    return support_suite(TASKS, ScriptedModel(), SupportAgent(), 5)
 
 
 if __name__ == "__main__":

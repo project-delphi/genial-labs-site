@@ -6,6 +6,58 @@ const { chromium } = require("playwright");
 const axe = require.resolve("axe-core/axe.min.js");
 const origin = process.argv[2];
 const article = "/blog/posts/evaluate-ai-agents/";
+const harness = "/blog/posts/python-evaluation-harness/";
+const retrieval = "/blog/posts/measuring-rag-quality/";
+
+async function checkGrader(page, exhaustive) {
+    const lab = page.locator("#grader-lab");
+    const verdict = lab.locator("#verdict");
+    assert.equal(await verdict.getAttribute("data-ok"), "true");
+    await lab.getByRole("radio", { name: "Final state only" }).press("ArrowRight");
+    assert.equal(await verdict.getAttribute("data-ok"), "false");
+    assert.match(await lab.locator("#reason").textContent(), /second cancellation/);
+    assert.equal(await lab.locator("#summary").textContent(), "15 of 20 runs pass");
+    if (!exhaustive) return;
+    const fixture = require("../blog/posts/python-evaluation-harness/data.json");
+    for (const [i, task] of fixture.entries()) {
+        await lab.locator("#case").selectOption({ index: i });
+        for (const [j, trial] of task.trials.entries()) {
+            await lab.locator("#repeat").selectOption({ index: j });
+            for (const key of ["state", "full"]) {
+                await lab.locator("input[value=" + key + "]").check();
+                assert.equal(await verdict.getAttribute("data-ok"), String(trial[key]),
+                             task.name + " run " + (j + 1) + " using " + key);
+                assert.equal(await lab.locator("#writes").textContent(), String(trial.writes));
+            }
+        }
+    }
+}
+
+async function checkRetrieval(page, exhaustive) {
+    const lab = page.locator("#rag-lab");
+    const scores = lab.locator("dd");
+    assert.deepEqual(await scores.allTextContents(), ["0 / 1", "1 / 1", "No", "Appropriate"]);
+    await lab.getByRole("radio", { name: "Top match" }).press("ArrowRight");
+    assert.deepEqual(await scores.allTextContents(), ["1 / 1", "0 / 1", "No", "Appropriate"]);
+    assert.match(await lab.locator("#evidence").textContent(), /access-v2/);
+    if (!exhaustive) return;
+    const {cases} = require("../blog/posts/measuring-rag-quality/data.json");
+    for (const [id, example] of Object.entries(cases)) {
+        await lab.locator("#question").selectOption(id);
+        const reply = await lab.locator("#claims").textContent();
+        for (const [variant, details] of Object.entries(example.contexts)) {
+            await lab.locator("input[value=" + variant + "]").check();
+            assert.equal(await lab.locator("#claims").textContent(), reply);
+            const {recall, grounding, correct, abstention_ok} = details.scores;
+            const ratio = (fraction, n) => n ? (fraction * n) + " / " + n : "—";
+            assert.deepEqual(await scores.allTextContents(), [
+                ratio(recall, example.gold.length), ratio(grounding, example.claims.length),
+                correct === null ? "—" : correct ? "Yes" : "No",
+                abstention_ok ? "Appropriate" : "Wrong choice"
+            ]);
+        }
+    }
+}
 
 async function check(browser) {
     const failures = [];
@@ -36,6 +88,7 @@ async function check(browser) {
     assert.equal(page.url(), origin + "/blog/");
     const posts = await page.locator(".article-list a").evaluateAll(items =>
         items.map(item => new URL(item.href).pathname));
+    for (const route of [article, harness, retrieval]) assert(posts.includes(route), route);
     const others = posts.filter(route => route !== article);
     await page.locator('.article-list a[href$="posts/evaluate-ai-agents/"]').click();
     assert.equal(page.url().replace(/index\.html$/, ""), origin + article);
@@ -59,6 +112,7 @@ async function check(browser) {
         for (const route of ["/", "/writing/", "/blog/", ...others, article]) {
             await open(route);
             if (route === article) await page.locator("#attempts").waitFor();
+            if (route === harness || route === retrieval) await page.locator(".lab .controls").waitFor();
             const layout = await page.evaluate(() => ({
                 overflow: document.documentElement.scrollWidth > innerWidth,
                 background: getComputedStyle(document.body).backgroundColor,
@@ -76,7 +130,7 @@ async function check(browser) {
                 await page.evaluate(() => scrollTo(0, 0));
                 const name = route === "/blog/" ? "blog" : route.split("/").at(-2);
                 await page.screenshot({ path: path.join(process.env.QA_SCREENSHOTS, name + width + ".png"),
-                                        fullPage: route === article });
+                                        fullPage: route !== "/blog/" });
             }
             if (width === 320 || width === 1440) {
                 await page.addScriptTag({ path: axe });
@@ -88,6 +142,8 @@ async function check(browser) {
                 });
                 if (issues.length) failures.push({ width, route, issues });
             }
+            if (route === harness) await checkGrader(page, width === 1440);
+            if (route === retrieval) await checkRetrieval(page, width === 1440);
         }
         const slider = page.getByRole("slider");
         const scores = page.locator(".scores dd");
@@ -103,10 +159,17 @@ async function check(browser) {
         console.log("Layout, navigation and keyboard controls checked at " + width + "px.");
     }
     const plain = await browser.newPage({ javaScriptEnabled: false });
+    await plain.route("**/*", route => new URL(route.request().url()).origin === origin
+        ? route.continue() : route.abort());
     await plain.goto(origin + article);
     assert(await plain.locator(".fallback").isVisible());
     assert(await plain.getByRole("slider").count() === 0);
     assert(await plain.locator("#refs").isVisible());
+    for (const route of [harness, retrieval]) {
+        await plain.goto(origin + route);
+        assert(await plain.locator(".lab .fallback").isVisible());
+        assert(await plain.locator(".lab .controls").isHidden());
+    }
     await plain.close();
     assert.deepEqual(failures, []);
     console.log("No browser errors or automated WCAG violations on the blog. Text fallback verified.");

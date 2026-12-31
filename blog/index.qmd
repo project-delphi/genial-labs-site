@@ -5,7 +5,7 @@ description: "Experiments in AI reliability, retrieval and statistical machine l
 listing:
   id: articles
   contents: "/posts/*/index.qmd"
-  sort: "date desc"
+  sort: ["date desc", "order"]
   date-format: "MMM D, YYYY"
   template: _includes/listing.ejs
   page-size: 50

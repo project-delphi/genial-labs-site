@@ -10,14 +10,14 @@ Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 | Order | Article and folder | Evidence and review gate |
 |---|---|---|
 | 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · draft | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. Human review pending. |
-| 2 | Building an LLM Evaluation Harness in Python · `python-evaluation-harness` | Reuse the fixture, show a false pass from grading only state and fix it with the trace. Test the grader independently. |
-| 3 | Measuring RAG Quality: Retrieval, Grounding, and Failure Modes · `measuring-rag-quality` | Write small versioned subscription policies with source IDs. Compare retrieved context, known-good context and no evidence. Test unanswerable questions separately. |
+| 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · exercise ready | Explain the three false passes, the runner and the tests. Claude drafts the surrounding article first. |
+| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · exercise ready | Explain the fixed answers, versioned policies and evidence controls. Check the cases with missing denominators separately. |
 
-For article 3, record whether the right policy was retrieved, which claims
-are supported, whether the final answer is correct and whether abstention was
-appropriate. A correct answer can still lack supporting evidence. Use a fixed
-answer to isolate the grounding check before adding a model. Start with
-[RAGAS](https://arxiv.org/abs/2309.15217) and verify each metric definition.
+Reproduce the exercises using the [offline guide](../experiments/README.md).
+Article 3 separates source recall, claim support, correctness and the decision
+to abstain. The toy grader uses exact matches against hand-written claims.
+Start with [RAGAS](https://arxiv.org/abs/2309.15217) for background and verify
+how its definitions and methods differ before citing it.
 
 ## Supporting articles in priority order
 
@@ -71,15 +71,18 @@ Afterward, perform only authorized runs in the following order.
 6. Queue tokenization and quantization comparisons, fixed-budget reasoning,
    original grid tasks and the four sequence experiments.
 
-The current runner is a deterministic teaching example. Before live inference,
-add a versioned run manifest with the code commit, configuration, model,
-tokenizer, dataset, prompt, hardware, dependency versions and seeds. Set caps
-on retries, steps, tokens, time and cost. Cache by configuration, task and
-trial. Checkpoint each result and resume without resampling completed trials.
-Keep raw records outside the public tree. A trial needs a run ID, task, split,
-trial index, seed, observable tool events, final state, grader verdicts, failure
-category, status, usage, cost and latency. Keep timeouts and failures in the
-denominator. Redact before exporting any example.
+The offline runner records a versioned manifest, per-trial seeds, scripted
+traces, verdicts, failure codes and local timings. It checkpoints each trial,
+checks the configuration on resume and limits new work by time and trial count.
+The exercise exporter reads only the scripted fixtures.
+
+Before live inference, extend the manifest with model and tokenizer revisions,
+prompt, sampling settings, hardware details and locked dependencies. Wire the
+trial seed through the adapter. Record actual events, usage and cost. Enforce
+limits on retries, steps, tokens, memory, time and spending. Test these limits
+with a fake adapter before starting a pilot. Keep timeouts and failures in the
+denominator. Store raw logs outside the public checkout and review redacted
+examples individually before any export.
 
 Codex maintains shared integration and test infrastructure. Claude can research
 and draft one assigned article directory at a time. Agree on shared interfaces

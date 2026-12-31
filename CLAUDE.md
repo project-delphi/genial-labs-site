@@ -7,23 +7,37 @@ in English for a reader with second-year computer science knowledge. Use
 plain language, a concrete engineering decision and evidence the reader can
 inspect. Ravi is an independent consultant working remotely.
 
-**First assignment** — Draft [article 2 in the roadmap](docs/editorial-roadmap.md),
-*Building an LLM Evaluation Harness in Python*. Work in
-`blog/posts/python-evaluation-harness/`. If a draft exists, read it and continue
-from there. Article 1 already has a [working draft](blog/posts/evaluate-ai-agents/index.qmd)
-and [scripted example](experiments/support_demo.py). Use their four support
-requests so readers can compare the same outcomes across articles.
+**First assignment** — Expand the [article 2 starter](blog/posts/python-evaluation-harness/index.qmd),
+*Building an LLM Evaluation Harness in Python*, into a 600–900 word draft.
+Work in `blog/posts/python-evaluation-harness/`. Read [article 1](blog/posts/evaluate-ai-agents/index.qmd)
+and the [experiment guide](experiments/README.md). Run the scripted support
+suite in the guide before writing. Both articles use the same four requests.
 
 1. Start with the duplicate cancellation. The account is already set to expire.
    An agent can send another cancellation and still leave the account looking right.
-2. Walk through `Task`, `Model.decide`, `Agent.run`, `Trace` and `grade`. Show
-   why the grader needs both the resulting state and the count of writes.
-3. Give the reader a short, runnable Python example. Add a control that switches
-   between checking only the final state and checking the trace as well. Show
-   which verdict changes and explain why. Include a readable static version.
-4. Say exactly what the scripted fixture demonstrates. Leave inference results
-   pending. Explain how a tested live adapter could replace the scripted model.
-5. Finish with the checks below and a short review note to Ravi. Stop at draft.
+2. Walk through `Task`, `Model.decide`, `Agent.run`, `Trace` and `grade` in
+   [support_demo.py](experiments/support_demo.py). Explain why the reply and
+   number of writes matter. Show how the runner records a failed trial.
+3. Keep the working grader switch, static example and Python snippet. Let
+   readers predict the result before switching graders. Explain all three
+   disagreements and what a team could check before enabling account writes.
+4. Verify sources and add citations. Distinguish the scripted example from a
+   future model experiment. Explain what a live adapter would have to record.
+5. Add a relevant service link and contact invitation. Run the checks below,
+   send Ravi a short review note in this conversation and stop at draft.
+
+**Next assignment, after handoff** — Expand the [article 3 starter](blog/posts/measuring-rag-quality/index.qmd)
+in its own directory. Run the scripted `rag` suite. Contrast the obsolete policy
+with the current one, then try removing the evidence. Explain why correctness
+can stay fixed as grounding changes. Cover the two-claim case, abstention and
+the denominators in the guide. Give a concrete decision about retiring stale
+policies. Verify the primary sources in the [roadmap](docs/editorial-roadmap.md).
+
+Both starters have a working exercise. Preserve the `resources` entries,
+figure IDs, script, fallback and first Python block. The tests execute that
+block and check its output. Coordinate changes to the fixtures or code with
+the maintainer. Finish the prose, references and consulting section in each
+assigned post using the [template](docs/post-template.qmd) as a checklist.
 
 ## Boundaries
 
@@ -46,16 +60,19 @@ requests so readers can compare the same outcomes across articles.
 ## Start a new article
 
 Use [the template](docs/post-template.qmd) and a lowercase hyphenated slug.
-Only create files that do not already exist. For article 2, from the repo root
+Only create files that do not already exist. For example, once article 4 is assigned,
+run these commands from the repository root.
 
 ```sh
-mkdir -p blog/posts/python-evaluation-harness
-cp -n docs/post-template.qmd blog/posts/python-evaluation-harness/index.qmd
+mkdir -p blog/posts/agent-evaluation-dataset
+cp -n docs/post-template.qmd blog/posts/agent-evaluation-dataset/index.qmd
 ```
 
 Replace the template metadata, date and prompts before building. The date is
 the draft date until a publication date is approved. Keep the permanent slug.
 The listing and RSS feed are automatic. There is no separate index to edit.
+
+## Writing and interaction standards
 
 - Aim for 600–900 prose words. The hard limit is 1,000, excluding code,
   equations and references. Keep the opening short. Explain each symbol in
@@ -87,6 +104,7 @@ Use `sys.executable` for Python subprocesses. If using uv, always give it an
 explicit interpreter path as required by the owner's global instructions.
 
 ```sh
+python3 -m experiments.genial_evals fixtures
 python3 scripts/check_posts.py
 python3 scripts/build_site.py --drafts
 python3 -m unittest discover -s tests -v

@@ -2,6 +2,7 @@
 title: How to Evaluate an AI Agent Reliably
 description: "A cancellation can sound successful while the customer is still being billed. Try scoring the same support tasks three ways."
 date: "2026-12-31"
+order: 1
 categories: [Agents, Evaluation]
 draft: true
 resources: [widget.js, data.json]

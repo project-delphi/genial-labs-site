@@ -79,3 +79,72 @@
     .post pre { font-size: 0.9rem; }
     .post math[display="block"] { font-size: 1em; }
 }
+
+/* Controls and traces shared by the two scripted exercises. */
+.lab {
+    --fail: #ffb5a3;
+    margin: 1.6rem 0;
+    padding: clamp(0.9rem, 3vw, 1.5rem);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-raised);
+    font-size: 0.96rem;
+}
+.lab figcaption {
+    margin-bottom: 1rem;
+    font-weight: 650;
+    font-size: 0.78rem;
+    color: var(--accent-text);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+}
+.lab .pick { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.lab .pick label:first-child { flex: 1 1 13rem; min-width: 0; }
+.lab .pick label:last-child { flex-grow: 1; }
+.lab select {
+    display: block;
+    margin-top: 0.25rem;
+    background: var(--bg);
+    padding: 0.55rem;
+    border-color: #537788;
+    color: var(--heading);
+    font-size: inherit;
+}
+.lab label, .lab legend { color: var(--heading); font-weight: 550; }
+.lab legend { padding: 0; margin: 0 0 0.4rem; }
+.lab fieldset { padding: 0; border: 0; margin: 1rem 0; min-width: 0; }
+.lab .choices { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.lab .choices label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid #537788;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+.lab .choices label:has(:checked) { border-color: var(--accent-text); color: var(--accent-text); }
+.lab input { accent-color: var(--accent-text); margin: 0; }
+.lab .request { margin: 1.1rem 0 0.65rem; font-size: 1.05rem; color: var(--heading); }
+.lab dl {
+    margin: 0.75rem 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 1rem;
+    padding: 0.9rem 0;
+    border-block: 1px solid var(--border);
+}
+.lab dt { font-size: 0.82rem; }
+.lab dd { color: var(--heading); margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lab p:last-child, .lab dl:last-child { margin-bottom: 0; }
+.lab [data-ok="true"] { color: var(--accent-text); }
+.lab [data-ok="false"] { color: var(--fail); }
+.lab .document { margin: 0.5rem 0; border-left: 2px solid var(--accent); padding-left: 0.85rem; }
+.lab .document small { display: block; color: var(--text); font-size: 0.84rem; }
+.lab .outcome { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; margin: 0.8rem 0 0.4rem; }
+.lab .outcome strong { font-size: 1.05rem; }
+@media (max-width: 34rem) {
+    .lab dl { grid-template-columns: 1fr; gap: 0.4rem; }
+    .lab dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+    .lab .choices label { flex: 1 1 100%; }
+}

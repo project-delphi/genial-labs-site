@@ -52,12 +52,14 @@ Serve only the assembled directory. Serving the checkout would also expose local
 ```sh
 python3 scripts/build_site.py                   # _site/ excludes drafts
 python3 scripts/check_site.py _preview --drafts
+python3 -m experiments.genial_evals fixtures    # verify the three scripted examples
 python3 -m unittest discover -s tests -v
 python3 scripts/check_browser.py                # optional, needs Playwright and axe-core
 ```
 
 With no approved articles, `_site/` contains the original seven pages and no blog.
 Read [the architecture notes](docs/blog-architecture.md) for the test environment,
+[the experiment guide](experiments/README.md) to reproduce the examples,
 [Claude's authoring guide](CLAUDE.md) to start a post, and
 [the editorial roadmap](docs/editorial-roadmap.md) to choose a topic.
 

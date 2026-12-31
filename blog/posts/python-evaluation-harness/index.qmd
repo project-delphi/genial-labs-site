@@ -1,0 +1,79 @@
+---
+title: Building an LLM Evaluation Harness in Python
+description: "Replay the same subscription request with two graders. See how a duplicate cancellation can pass a check of the final account state."
+date: "2026-12-31"
+order: 2
+categories: [Evaluation, Python]
+draft: true
+resources: [widget.js, data.json]
+---
+
+<!-- Editorial handoff in CLAUDE.md. This exercise is the starting point for article 2. -->
+
+## Would your test catch a second cancellation?
+
+The customer asks if their cancellation is on file. Renewal is already off.
+The agent sends another cancellation. Check the account afterward and everything
+looks fine. Check the tool calls and you can see that the agent wrote to an
+account it only needed to read.
+
+Switch graders below. Both see the same run. The full check also considers
+the reply and how many times the agent changed or tried to change the account.
+These are the four [scripted examples from the first article](../evaluate-ai-agents/index.qmd).
+
+```{=html}
+<figure class="lab" id="grader-lab">
+  <figcaption>Scripted support · 20 runs</figcaption>
+  <div class="controls" hidden>
+    <div class="pick">
+      <label>Request<select id="case"></select></label>
+      <label>Run<select id="repeat"></select></label>
+    </div>
+    <p class="request"></p>
+    <dl>
+      <div><dt>Renewal before</dt><dd id="before"></dd></div>
+      <div><dt>Cancellation calls</dt><dd id="writes"></dd></div>
+      <div><dt>Renewal after</dt><dd id="after"></dd></div>
+    </dl>
+    <p>Agent reply · <strong id="reply"></strong></p>
+    <fieldset>
+      <legend>What should the grader check?</legend>
+      <div class="choices">
+        <label><input type="radio" name="grader" value="state" checked>Final state only</label>
+        <label><input type="radio" name="grader" value="full">Full trace</label>
+      </div>
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      <p class="outcome"><strong id="verdict"></strong><span id="summary"></span></p>
+      <p id="reason"></p>
+    </div>
+  </div>
+  <p class="fallback">In the first “Already off” run, the agent makes one cancellation call.
+  Renewal stays off. The final-state grader passes the run. The full grader fails it
+  because the request permitted zero writes.</p>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+## Reproduce this verdict
+
+From the repository root, use the first scripted decision for the fourth
+request. The model’s trial index starts at zero.
+
+```python
+from experiments.support_demo import (
+    TASKS, ScriptedModel, SupportAgent, grade,
+)
+
+task = TASKS[3]
+trace = SupportAgent().run(
+    ScriptedModel(), task.request, task.renewing, 0
+)
+print(trace.renewing == task.expected_renewal)
+print(grade(task, trace))
+```
+
+The first check returns `True`. The second identifies the duplicate write.
+Across all 20 scripted runs, the state check passes 18 and the full check
+passes 15. Find the third disagreement by inspecting the first run of
+“Ask which plan.” These counts describe the examples we chose.
