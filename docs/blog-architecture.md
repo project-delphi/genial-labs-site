@@ -80,9 +80,10 @@ The integration tests render disposable examples with mixed approval states and
 break a link deliberately. They verify the last good build survives. The
 [offline tests](../tests/test_evals.py) cover checkpoint recovery, grading,
 paired resampling and evidence checks. See the [experiment guide](../experiments/README.md)
-for the data definitions. Quarto never executes article code. Tests explicitly
-run the first Python snippet in each flagship. Review changes to these three
-snippets before running tests on a machine with access to private data.
+for the data definitions. Quarto never executes article code. Tests run the
+reviewed Python examples from each flagship, including the three consecutive
+blocks in article 2. Review changes to these snippets before running tests on
+a machine with access to private data.
 
 ### Optional browser tests
 

@@ -162,12 +162,17 @@ class Articles(unittest.TestCase):
         fixtures.check()
 
     def test_reviewed_exercises_reproduce_displayed_outputs(self):
-        for slug, lines in [
-            ("python-evaluation-harness", ["True", "The agent sent a second cancellation for an account already set to expire."]),
-            ("measuring-rag-quality", ["['access-v1']", "1.0 False"]),
+        for slug, count, lines in [
+            ("python-evaluation-harness", 3, [
+                "True", "The agent sent a second cancellation for an account already set to expire.",
+                "18 15",
+            ]),
+            ("measuring-rag-quality", 1, ["['access-v1']", "1.0 False"]),
         ]:
             qmd = (ROOT / "blog/posts" / slug / "index.qmd").read_text()
-            snippet = re.search(r"```python\n(.*?)\n```", qmd, re.S).group(1)
-            actual = subprocess.check_output([sys.executable, "-c", snippet], cwd=ROOT,
+            blocks = re.findall(r"```python\n(.*?)\n```", qmd, re.S)
+            self.assertEqual(len(blocks), count, f"Review the Python examples in {slug}")
+            # The write-count assertions reuse the trace from the preceding block.
+            actual = subprocess.check_output([sys.executable, "-c", "\n\n".join(blocks)], cwd=ROOT,
                                              text=True, timeout=5)
             self.assertEqual(actual.splitlines(), lines)

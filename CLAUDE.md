@@ -7,37 +7,28 @@ in English for a reader with second-year computer science knowledge. Use
 plain language, a concrete engineering decision and evidence the reader can
 inspect. Ravi is an independent consultant working remotely.
 
-**First assignment** — Expand the [article 2 starter](blog/posts/python-evaluation-harness/index.qmd),
-*Building an LLM Evaluation Harness in Python*, into a 600–900 word draft.
-Work in `blog/posts/python-evaluation-harness/`. Read [article 1](blog/posts/evaluate-ai-agents/index.qmd)
-and the [experiment guide](experiments/README.md). Run the scripted support
-suite in the guide before writing. Both articles use the same four requests.
+**Next assignment** — Expand the [article 3 starter](blog/posts/measuring-rag-quality/index.qmd),
+*Measuring RAG Quality: Retrieval, Grounding, and Failure Modes*, into a
+600–900 word draft. Work in `blog/posts/measuring-rag-quality/`. Read the
+[agent evaluation draft](blog/posts/evaluate-ai-agents/index.qmd) and the
+[Python harness draft](blog/posts/python-evaluation-harness/index.qmd) for
+context. Both are awaiting human review.
 
-1. Start with the duplicate cancellation. The account is already set to expire.
-   An agent can send another cancellation and still leave the account looking right.
-2. Walk through `Task`, `Model.decide`, `Agent.run`, `Trace` and `grade` in
-   [support_demo.py](experiments/support_demo.py). Explain why the reply and
-   number of writes matter. Show how the runner records a failed trial.
-3. Keep the working grader switch, static example and Python snippet. Let
-   readers predict the result before switching graders. Explain all three
-   disagreements and what a team could check before enabling account writes.
-4. Verify sources and add citations. Distinguish the scripted example from a
-   future model experiment. Explain what a live adapter would have to record.
-5. Add a relevant service link and contact invitation. Run the checks below,
-   send Ravi a short review note in this conversation and stop at draft.
-
-**Next assignment, after handoff** — Expand the [article 3 starter](blog/posts/measuring-rag-quality/index.qmd)
-in its own directory. Run the scripted `rag` suite. Contrast the obsolete policy
-with the current one, then try removing the evidence. Explain why correctness
-can stay fixed as grounding changes. Cover the two-claim case, abstention and
-the denominators in the guide. Give a concrete decision about retiring stale
-policies. Verify the primary sources in the [roadmap](docs/editorial-roadmap.md).
-
-Both starters have a working exercise. Preserve the `resources` entries,
-figure IDs, script, fallback and first Python block. The tests execute that
-block and check its output. Coordinate changes to the fixtures or code with
-the maintainer. Finish the prose, references and consulting section in each
-assigned post using the [template](docs/post-template.qmd) as a checklist.
+1. Read the [experiment guide](experiments/README.md) and run the scripted
+   `rag` suite. Check the current and obsolete versions of the access policy.
+2. Open with the answer that repeats an obsolete policy. Ask readers to
+   predict which scores will change when they swap the source. Hold the reply
+   fixed. Explain why a correct answer can also lack evidence.
+3. Use the two-claim case to explain partial support. Show when to abstain
+   and which examples contribute to each metric. Keep the existing controls,
+   resources, text fallback and tested Python snippet.
+4. Verify primary sources starting with the [roadmap](docs/editorial-roadmap.md).
+   Distinguish our exact-match grader from published metrics. Explain why a
+   claim about a model’s behavior would require a separate experiment.
+5. Give readers a concrete decision about retiring stale policies. Add the
+   service link and contact invitation. Use the [template](docs/post-template.qmd)
+   as a checklist for citations and structure.
+6. Run the checks below, report the results in this conversation and stop at draft.
 
 ## Boundaries
 
@@ -50,8 +41,10 @@ assigned post using the [template](docs/post-template.qmd) as a checklist.
 - Keep `draft: true` until Ravi approves publication. This is a public repository.
   Never put private drafts, client records, API keys or raw model traces in Git.
   The review output and its RSS feed are for loopback use only.
-- Do not call paid models, download weights or run long experiments for writing.
-  Use local fixtures and lightweight tests. See the [experiment queue](docs/editorial-roadmap.md#deferred-experiments).
+- Keep the examples and tests offline. If Ravi authorizes a Claude Platform call
+  for writing, send only the approved writing brief and fictional examples.
+  Keep credentials outside the checkout. Live model evaluations, weight downloads
+  and long runs belong in the [experiment queue](docs/editorial-roadmap.md#deferred-experiments).
 - The sibling `../ml-blog/` is a read-only reference. Useful examples include
   `series/ai-evals/`, `widget-kit/` and `scripts/wordcount.py`. Preserve attribution
   and license notices if adapting code. Its bike-shop labels were generated by

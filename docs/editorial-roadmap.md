@@ -10,8 +10,8 @@ Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 | Order | Article and folder | Evidence and review gate |
 |---|---|---|
 | 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · draft | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. Human review pending. |
-| 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · exercise ready | Explain the three false passes, the runner and the tests. Claude drafts the surrounding article first. |
-| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · exercise ready | Explain the fixed answers, versioned policies and evidence controls. Check the cases with missing denominators separately. |
+| 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · draft | Reproduce the three false passes and inspect the proposed write restrictions. Human review pending. |
+| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · exercise ready | Claude drafts this article next. Explain the fixed answers, versioned policies and evidence controls. Check the cases with missing denominators separately. |
 
 Reproduce the exercises using the [offline guide](../experiments/README.md).
 Article 3 separates source recall, claim support, correctness and the decision
