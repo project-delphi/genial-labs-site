@@ -1,0 +1,123 @@
+# How the Genial Labs blog fits the consulting site
+
+## Scope and baseline
+
+The local branch `feat/quarto-blog-prototype` starts at `df352f5`. That commit
+was the last verified deployment when the prototype began. The seven HTML
+files, root CSS, assets, domain, sitemap, crawler policy and Pages workflow
+remain unchanged in source. No deployment step runs during local assembly.
+
+Keep the existing Synthetic Musings archive and feed at their current URLs.
+Moving that archive would require its own redirect, licensing and canonical URL
+plan. The new blog covers decisions a startup team faces when shipping AI.
+
+## Decisions
+
+| Choice | Why it matters |
+|---|---|
+| A nested Quarto website in `blog/` | A full conversion would put every consulting page and legacy redirect at risk. A second repository would need coordinated deployments. |
+| One final directory at the domain root | The existing site uses root-relative assets. Serving a blog-only directory cannot exercise its links back to the rest of the site. |
+| Quarto 1.10.20 with `theme: none` | The existing stylesheet owns the palette, type, header and footer. Blog rules are scoped to articles and listings. The version pin makes changes to generated markup reviewable. |
+| One source for the site's navigation | The assembler reads the wordmark, skip link, six navigation links, booking URL and footer from the homepage. The narrow header is already sized for six links. |
+| A separate render for review | A review feed can contain drafts. The default render never receives their folders. A failed check leaves the previous complete output in place. |
+| Static HTML, native MathML and optional local JavaScript | Reading an article, following citations and understanding the example work without an inference service. The widget has a text fallback. |
+| An explicit offline example | The support scenario separates model choice, agent behavior and grading. Four scripted tasks demonstrate how to score outcomes. They estimate no model's accuracy. |
+
+## From source to output
+
+Run `python3 scripts/build_site.py --drafts` from the root for a private review,
+or omit `--drafts` to rehearse a release. The script requires Quarto 1.10.20 and
+Python 3.9 or newer. It uses `sys.executable` for Quarto's Python selection.
+
+1. `scripts/check_posts.py` reads each article through Quarto's Pandoc. The
+   metadata must include a title, description, date, category list and explicit
+   Boolean `draft`. It reports the prose count and rejects more than 1,000 words.
+2. `scripts/build_site.py` copies the seven pages, domain files, stylesheet and
+   supported assets into a temporary directory. It stages the Quarto project
+   there with only the selected article folders. The review build selects all
+   articles and adds `--profile review`. The ordinary build selects only
+   `draft: false` articles. With zero selected articles it skips the blog entirely.
+3. The script runs `quarto render . --no-execute` on the staged project. Quarto
+   writes its own `_site/` inside that project. A full render refreshes the
+   listing, feed and sitemap together. Quarto's intermediate files never enter Git.
+4. Assembly copies rendered files under `blog/` in the final site. Only then
+   does it insert the shared shell, favicon and root CSS. Quarto would otherwise
+   interpret some leading slashes relative to the blog. A changed shell or
+   unexpected Quarto template should prompt a review of `frame` and `integrate`.
+5. When the blog exists, the assembled homepage and Writing page gain links to
+   it. The root sitemap keeps its original seven entries. The assembler advertises
+   both sitemaps in the root crawler policy and normalizes blog sitemap URLs to
+   the same trailing-slash form as canonical and RSS links.
+6. `scripts/check_site.py` checks the file inventory, internal links, target IDs,
+   canonical URLs, social images, feed, sitemaps, dates and draft status before
+   replacing the output directory.
+
+| Local directory | Intended use |
+|---|---|
+| `_preview/` | Loopback-only editorial review. Blog pages carry `noindex,nofollow`. The feed and sitemap include draft material. Never upload it. |
+| `_site/` | Release rehearsal. Inspect its contents before any future deployment. |
+| `blog/_site/` | Possible output of a manual Quarto render. It lacks the integrated shell and checks. The assembler ignores it. |
+
+The two final directories are disposable. Edit the sources and rebuild. A draft
+flag controls site assembly only. **Anyone with access to Git history can read
+committed drafts.** Keep confidential material, access tokens, model weights and
+raw customer logs outside this public repository.
+
+## Verification
+
+```sh
+quarto --version
+python3 scripts/build_site.py
+python3 scripts/build_site.py --drafts
+python3 scripts/check_site.py _site
+python3 scripts/check_site.py _preview --drafts
+python3 -m unittest discover -s tests -v
+```
+
+The integration tests render disposable examples with mixed approval states and
+break a link deliberately. They verify the last good build survives. The
+support tests check the scripted actions against the widget data, text fallback
+and printed Python example. Quarto never executes article code. The test runs
+one reviewed snippet explicitly. Review changes to that snippet before running
+it on a machine with access to private data.
+
+### Optional browser tests
+
+The test dependencies are pinned in `tests/package.json` and never shipped.
+If Playwright, its Chromium binary and axe-core are already available, run
+`python3 scripts/check_browser.py`. Node also accepts existing modules through
+`NODE_PATH`. On a new development machine with Node and npm, one-time setup is
+
+```sh
+npm install --prefix tests --no-package-lock
+tests/node_modules/.bin/playwright install chromium
+```
+
+The browser script starts a temporary server on the loopback interface and
+closes it on exit. It tests 320, 390, 768 and 1440 pixel widths, checks the
+header, legacy campaign redirects, newsletter and booking paths, keyboard
+navigation, the example and its no-JavaScript fallback. It runs axe at the
+narrowest and widest sizes. Set `QA_SCREENSHOTS=.quarto/qa` for local screenshots.
+Manually inspect long equations, narrow screens, focus order and screen reader
+output before release. Automated checks cover only part of accessibility.
+
+External requests are blocked during the browser tests. They do not submit
+forms or prove appointment availability, newsletter delivery or analytics.
+The original Plausible script returned 404 during planning. Formspree delivery
+also needs owner verification. These are separate operational tasks.
+
+## Future launch and rollback
+
+The existing `.github/workflows/static.yml` still copies its original allowlist.
+It does not build or deploy this blog. After explicit launch approval, review
+the publication date and `draft: false` change for each approved article. In a
+separate infrastructure change, install the pinned Quarto version in CI, run
+offline tests, call `python3 scripts/build_site.py` and upload only `_site/`.
+Keep pull-request checks read-only. Preserve the Pages environment, permissions,
+concurrency, production triggers, HTTPS and custom domain. No DNS change is needed.
+
+Record the last successful deployment SHA before launch. If the blog causes a
+regression, revert the relevant integration or article commit through the normal
+review process and rebuild. Verify the original routes, forms, legacy redirects,
+assets and domain. During local review, rerun the ordinary build to see the
+currently approved site. Nothing in this guide authorizes a push or deployment.

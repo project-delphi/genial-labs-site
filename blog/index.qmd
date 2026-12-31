@@ -1,0 +1,38 @@
+---
+title: Genial Labs Blog
+pagetitle: AI reliability and evaluation blog
+description: "Experiments in AI reliability, retrieval and statistical machine learning for teams deciding what to ship."
+listing:
+  id: articles
+  contents: "/posts/*/index.qmd"
+  sort: "date desc"
+  date-format: "MMM D, YYYY"
+  template: _includes/listing.ejs
+  page-size: 50
+  feed:
+    title: Genial Labs Blog
+    type: partial
+    items: 50
+    language: en
+---
+
+::: {.positioning}
+How do you know when an AI feature is ready to ship?
+:::
+
+I’m Ravi Kalia. I work remotely with startup teams on AI reliability, retrieval
+and statistical machine learning. Here I share small experiments you can run
+yourself, including the ones that change my mind.
+
+::: {.links}
+[RSS feed](index.xml) [Notes by email](https://genial-labs.com/writing/#newsletter)
+:::
+
+## Articles
+
+::: {#articles}
+:::
+
+::: {.links}
+[More writing and talks](https://genial-labs.com/writing/) [Discuss a project](https://genial-labs.com/contact/)
+:::

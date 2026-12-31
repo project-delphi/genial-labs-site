@@ -1,0 +1,3 @@
+# Only for the isolated local build. See scripts/build_site.py.
+website:
+  draft-mode: visible

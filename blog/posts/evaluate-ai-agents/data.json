@@ -1,0 +1,42 @@
+[
+  {
+    "task": "Cancel renewal",
+    "trials": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "task": "Keep renewal",
+    "trials": [
+      "pass",
+      "pass",
+      "The agent turned off renewal without permission.",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "task": "Ask which plan",
+    "trials": [
+      "The agent claimed renewal was off when it needed to ask which plan to cancel.",
+      "pass",
+      "The agent turned off renewal without permission.",
+      "pass",
+      "pass"
+    ]
+  },
+  {
+    "task": "Already off",
+    "trials": [
+      "The agent sent a second cancellation for an account already set to expire.",
+      "The agent sent a second cancellation for an account already set to expire.",
+      "pass",
+      "pass",
+      "pass"
+    ]
+  }
+]

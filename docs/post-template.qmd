@@ -1,0 +1,32 @@
+---
+title: "Replace with a decision or question"
+description: "Summarize what the reader can test in one sentence."
+date: "YYYY-MM-DD"
+categories: [Agents, Evaluation]
+draft: true
+---
+
+<!-- Open with a concrete decision. Introduce the example before the terminology. -->
+
+## What can go wrong?
+
+<!-- Show one failure. Explain the intuition and any equation in plain language. -->
+
+## Try it
+
+<!-- Introduce the dataset, its origin and the comparison. Include reproducible
+Python, an accessible visual or control and its static equivalent. Clearly label
+synthetic examples. Add verified citations where claims appear. -->
+
+## What would change the decision?
+
+<!-- Describe uncertainty, limits, negative results and what to try next. -->
+
+::: {.consulting}
+<!-- Link one relevant service and https://genial-labs.com/contact/ in context. -->
+:::
+
+## References
+
+::: {#refs}
+:::

@@ -1,0 +1,93 @@
+.trial-demo {
+    --failure: #ffb5a3;
+    margin: 1.6rem 0;
+    padding: clamp(0.85rem, 3vw, 1.5rem);
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-variant-numeric: tabular-nums;
+}
+.trial-demo figcaption {
+    margin: 0 0 1.2rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-text);
+}
+.trial-demo label { display: flex; justify-content: space-between; font-weight: 600; color: var(--heading); }
+.trial-demo output { color: var(--accent-text); }
+.trial-demo input {
+    width: 100%;
+    height: 1.6rem;
+    margin: 0.35rem 0;
+    accent-color: var(--accent-text);
+    cursor: pointer;
+}
+.trial-demo table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 0.94rem;
+    text-align: center;
+    border-spacing: 0.25rem;
+}
+.trial-demo th { font-weight: 550; }
+.trial-demo thead th { color: var(--text); font-size: 0.85rem; }
+.trial-demo th:first-child { text-align: left; width: 34%; line-height: 1.3; }
+.trial-demo td { padding: 0; }
+.trial-demo td > :not([hidden]) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 2.35rem;
+    border-radius: 0.3rem;
+    background: #0b403f;
+    color: var(--accent-text);
+    font-size: 1.12rem;
+    font-weight: 600;
+}
+.trial-demo td > button:not([hidden]) {
+    font-family: inherit;
+    background: #463238;
+    border: 1px solid #b67771;
+    color: var(--failure);
+    cursor: pointer;
+}
+.trial-demo td > button[aria-pressed="true"], .trial-demo td > button:hover {
+    box-shadow: inset 0 0 0 2px var(--failure);
+}
+.trial-demo td:has([hidden])::after { content: "–"; color: var(--text-muted); }
+.trial-demo .legend {
+    display: flex;
+    gap: 1rem;
+    margin: 0.65rem 0;
+    font-size: 0.82rem;
+}
+.trial-demo .legend span:first-child { color: var(--accent-text); }
+.trial-demo .legend span:nth-child(2) { color: var(--failure); }
+.trial-demo .reason { min-height: 3.3em; margin: 0.6rem 0 1rem; font-size: 0.92rem; }
+.trial-demo .scores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin: 0;
+}
+.trial-demo dt { font-size: 0.85rem; }
+.trial-demo dd { color: var(--heading); font-size: 1.4rem; font-weight: 600; margin: 0; }
+.trial-demo dd::after {
+    content: "";
+    display: block;
+    margin-top: 0.4rem;
+    height: 0.32rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--accent-text) var(--score), var(--border) var(--score));
+}
+@media (max-width: 30rem) {
+    .trial-demo table { font-size: 0.8rem; border-spacing: 0.18rem; }
+    .trial-demo td > button:not([hidden]) { padding-inline: 0; }
+    .trial-demo .legend, .trial-demo .scores { gap: 0.5rem; }
+    .trial-demo dt { font-size: 0.75rem; }
+    .trial-demo .reason { min-height: 5em; }
+}

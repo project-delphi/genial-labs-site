@@ -2,7 +2,9 @@
 
 Source for [genial-labs.com](https://genial-labs.com) — the consulting site for Ravi Kalia.
 
-Plain static HTML. No build step and no framework. Seven pages, one stylesheet.
+The live site has seven hand-written HTML pages and one stylesheet. A separate
+Quarto project adds a blog to local builds on this branch. The Pages workflow
+continues to publish only the original site.
 
 ```
 index.html            home: the short pitch, with a photo, the services and three pieces of work
@@ -17,26 +19,52 @@ assets/               logo, favicon, photo, Open Graph card, book cover
 robots.txt            crawler policy
 sitemap.xml           one entry per page
 CNAME                 genial-labs.com
+blog/                 Quarto sources for /blog/
+experiments/          offline examples and their source data
+scripts/              local assembly and checks
+tests/                integration, example and browser tests
 NOTES.md              working notes — not deployed
 ```
 
-With no build step, the `<head>`, header and footer are repeated in every page. Change one,
-change all seven. Links and assets start with `/`, so preview through a server, not by
-opening a file.
+The seven consulting pages repeat the `<head>`, header and footer. Change one,
+change all seven. The assembled blog takes its navigation and footer from the
+homepage. Links and assets start with `/`, so preview through a local server.
 
 The site was one page until December 2026. A short script in `index.html` sends old links
 such as `/#contact` on to the page that now holds that section.
 
 ## Local preview
 
+Run these commands from the repository root with Quarto 1.10.20 and Python 3.9+
+using the standard library. If this checkout has a virtual environment, use
+`.venv/bin/python` in place of `python3`.
+
 ```sh
-python3 -m http.server 8000
-# then open http://localhost:8000
+python3 scripts/build_site.py --drafts
+python3 -m http.server 8000 --bind 127.0.0.1 --directory _preview
 ```
+
+Open [the blog](http://127.0.0.1:8000/blog/) or
+[the first draft](http://127.0.0.1:8000/blog/posts/evaluate-ai-agents/).
+Rebuild after editing and refresh the page. Stop the server with Ctrl+C.
+Serve only the assembled directory. Serving the checkout would also expose local files.
+
+```sh
+python3 scripts/build_site.py                   # _site/ excludes drafts
+python3 scripts/check_site.py _preview --drafts
+python3 -m unittest discover -s tests -v
+python3 scripts/check_browser.py                # optional, needs Playwright and axe-core
+```
+
+With no approved articles, `_site/` contains the original seven pages and no blog.
+Read [the architecture notes](docs/blog-architecture.md) for the test environment,
+[Claude's authoring guide](CLAUDE.md) to start a post, and
+[the editorial roadmap](docs/editorial-roadmap.md) to choose a topic.
 
 ## Deployment
 
-`.github/workflows/static.yml` runs on every push to `main`. It copies the site files
+The local build commands never publish. `.github/workflows/static.yml` runs on every
+push to `main` or by manual dispatch. It copies the site files
 into `_site/` and publishes that directory to GitHub Pages — deliberately **not** the
 repository root, so `README.md`, `NOTES.md` and `.gitignore` are never served. If you add
 a new top-level file or page folder, add it to the `Assemble site` step, or it will not be
