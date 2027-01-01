@@ -3,7 +3,8 @@
 The first four articles on the [Genial Labs blog](https://genial-labs.com/blog/)
 use the same offline runner. Every answer, policy and support request is
 fictional. The examples test how the graders behave. They cannot estimate a
-model’s reliability, latency or cost.
+model’s reliability, latency or cost. The tabular landscape article has
+[its own simulation](#tabular-landscape--choice-of-test-set).
 
 ## Run from the repository root
 
@@ -85,6 +86,30 @@ appears as `null` in the data and a dash in the exercise. A pass requires an
 appropriate abstention or a correct, fully supported answer. Recall and source
 age are diagnostic. Exact matching misses paraphrases. Changing the evidence here
 tests the grader. Testing the generator would require new answers for each condition.
+
+## Tabular landscape · Choice of test set
+
+[split_demo.py](split_demo.py) simulates 600 customers with 12 monthly invoices
+each. One fixed model memorizes each customer’s late rate. The other is a
+logistic regression on the invoice amount. The same pair is scored on random
+rows, on new customers, on later months, and on new customers in later months.
+
+```sh
+python3 -m experiments.split_demo
+python3 -m experiments.split_demo --check
+```
+
+The first command prints both log losses for each test set. The second compares
+the article’s `data.json` with a fresh run. After an agreed change, `--write`
+replaces that file. The 95% interval on the gap resamples whole customers 1,000
+times, because invoices from one customer are not independent.
+
+Payment habits and a monthly drift are built into the data, so the result shows
+what a split can hide. It cannot say how often that happens in real tables. No
+tabular foundation model is measured. The leaderboard figures in the article are
+quoted from public files at the revision named in its
+[bibliography](../blog/posts/tabular-ai-landscape-2027/references.bib) and were
+not reproduced here.
 
 ## Editing or extending the examples
 

@@ -1,0 +1,208 @@
+{
+  "customers": 600,
+  "months": 12,
+  "cutoff": 9,
+  "seed": 2027,
+  "cells": {
+    "random rows": {
+      "new_customers": false,
+      "later_months": false,
+      "train_rows": 5421,
+      "test_rows": 1779,
+      "unused_rows": 0,
+      "test_customers": 582,
+      "observed": 0.365,
+      "constant": 0.656,
+      "models": {
+        "history": {
+          "log_loss": 0.525,
+          "brier": 0.174,
+          "auc": 0.797,
+          "predicted": 0.352,
+          "recalibrated": 0.525
+        },
+        "amount": {
+          "log_loss": 0.622,
+          "brier": 0.216,
+          "auc": 0.659,
+          "predicted": 0.336,
+          "recalibrated": 0.62
+        }
+      },
+      "gap": 0.097,
+      "gap_interval": [
+        0.066,
+        0.127
+      ],
+      "better": "history",
+      "grid": [
+        "XXXTTXTXXTTT",
+        "TTXTTTTTTTTT",
+        "TTTTTTTXTXTT",
+        "XTXTXTTXTTXT",
+        "TXTXXXTTTTTT",
+        "TTTXXTXTXTTT",
+        "XTTXTXTTTTTT",
+        "XTTXXXXTTXXT",
+        "TTTTXTTTTTTX",
+        "TXTTTTXTXTTT",
+        "TTTXTTTTTTTT",
+        "TXTTXTTXTTTX",
+        "XTTXXTTTTTXT",
+        "TXTTTTTTTTXT",
+        "TXTTTTTTTTTT",
+        "TXXTXTXTTXTT"
+      ]
+    },
+    "new customers": {
+      "new_customers": true,
+      "later_months": false,
+      "train_rows": 5376,
+      "test_rows": 1824,
+      "unused_rows": 0,
+      "test_customers": 152,
+      "observed": 0.371,
+      "constant": 0.66,
+      "models": {
+        "history": {
+          "log_loss": 0.663,
+          "brier": 0.235,
+          "auc": 0.5,
+          "predicted": 0.334,
+          "recalibrated": 0.66
+        },
+        "amount": {
+          "log_loss": 0.626,
+          "brier": 0.218,
+          "auc": 0.656,
+          "predicted": 0.333,
+          "recalibrated": 0.623
+        }
+      },
+      "gap": -0.036,
+      "gap_interval": [
+        -0.05,
+        -0.023
+      ],
+      "better": "amount",
+      "grid": [
+        "TTTTTTTTTTTT",
+        "XXXXXXXXXXXX",
+        "XXXXXXXXXXXX",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "XXXXXXXXXXXX",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "XXXXXXXXXXXX",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "TTTTTTTTTTTT",
+        "XXXXXXXXXXXX"
+      ]
+    },
+    "later months": {
+      "new_customers": false,
+      "later_months": true,
+      "train_rows": 5400,
+      "test_rows": 1800,
+      "unused_rows": 0,
+      "test_customers": 600,
+      "observed": 0.291,
+      "constant": 0.603,
+      "models": {
+        "history": {
+          "log_loss": 0.478,
+          "brier": 0.155,
+          "auc": 0.821,
+          "predicted": 0.361,
+          "recalibrated": 0.465
+        },
+        "amount": {
+          "log_loss": 0.589,
+          "brier": 0.201,
+          "auc": 0.648,
+          "predicted": 0.362,
+          "recalibrated": 0.576
+        }
+      },
+      "gap": 0.11,
+      "gap_interval": [
+        0.084,
+        0.137
+      ],
+      "better": "history",
+      "grid": [
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX",
+        "TTTTTTTTTXXX"
+      ]
+    },
+    "new customers, later months": {
+      "new_customers": true,
+      "later_months": true,
+      "train_rows": 4032,
+      "test_rows": 456,
+      "unused_rows": 2712,
+      "test_customers": 152,
+      "observed": 0.322,
+      "constant": 0.629,
+      "models": {
+        "history": {
+          "log_loss": 0.631,
+          "brier": 0.219,
+          "auc": 0.5,
+          "predicted": 0.352,
+          "recalibrated": 0.629
+        },
+        "amount": {
+          "log_loss": 0.614,
+          "brier": 0.213,
+          "auc": 0.623,
+          "predicted": 0.343,
+          "recalibrated": 0.613
+        }
+      },
+      "gap": -0.017,
+      "gap_interval": [
+        -0.042,
+        0.009
+      ],
+      "better": "amount",
+      "grid": [
+        "TTTTTTTTT---",
+        "---------XXX",
+        "---------XXX",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "---------XXX",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "---------XXX",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "TTTTTTTTT---",
+        "---------XXX"
+      ]
+    }
+  }
+}

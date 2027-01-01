@@ -1,0 +1,274 @@
+/* Scoped to this article. The site and blog stylesheets load first. */
+
+/* Title block and contents. Quarto emits both without a theme. */
+.post .subtitle {
+    margin: -0.55rem 0 1.1rem;
+    font-size: 1.18rem;
+    line-height: 1.45;
+    color: var(--text);
+}
+.post #TOC {
+    margin: 0 0 2.2rem;
+    padding: 1rem 1.25rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    font-size: 0.95rem;
+}
+.post #TOC h2 {
+    margin: 0 0 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+.post #TOC ul { margin: 0; padding: 0; list-style: none; counter-reset: part; }
+.post #TOC li { display: flex; gap: 0.7rem; padding: 0.18rem 0; counter-increment: part; }
+.post #TOC li::before {
+    content: counter(part);
+    flex: none;
+    width: 1ch;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.post #TOC a { text-decoration: none; }
+.post #TOC a:hover { text-decoration: underline; }
+
+.post h3 { margin: 2rem 0 0.6rem; font-size: 1.15rem; letter-spacing: -0.01em; }
+.post li { margin-bottom: 0.45rem; }
+.post li > p { margin-bottom: 0.45rem; }
+
+/* A display equation scrolls inside its own box if a narrow screen cannot hold it. */
+.post .equation { overflow-x: auto; }
+
+/* Without a theme, Quarto renders a callout as a block quote with a bold title. */
+.post blockquote {
+    margin: 1.7rem 0;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--bg-raised);
+}
+.post blockquote p { margin: 0 0 0.6rem; }
+.post blockquote p:last-child { margin-bottom: 0; }
+.post blockquote p:first-child strong {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+
+/* Reference tables. Columns size to whole words, and a narrow screen scrolls the
+   table sideways inside a focusable region while the first column stays in view. */
+.post .table-scroll {
+    margin: 1.6rem 0;
+    overflow-x: auto;
+    border-block: 1px solid var(--border);
+}
+.post .table-scroll table {
+    width: 100%;
+    min-width: 35rem;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    overflow-wrap: normal;
+}
+/* Pandoc gives long pipe tables equal column widths. Let the content decide. */
+.post .table-scroll col { width: auto !important; }
+.post .table-scroll th, .post .table-scroll td {
+    padding: 0.65rem 0.9rem 0.65rem 0;
+    border-top: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+}
+.post .table-scroll th:last-child, .post .table-scroll td:last-child { padding-right: 0; }
+.post .table-scroll thead th {
+    border-top: 0;
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 550;
+    vertical-align: bottom;
+}
+.post .table-scroll tbody td:first-child { color: var(--heading); }
+.post .table-scroll th:first-child, .post .table-scroll td:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--bg);
+}
+.post .table-scroll code { white-space: nowrap; }
+@media (min-width: 66rem) {
+    /* Room for four or five columns on a laptop. The text column stays put. */
+    .post .table-scroll { width: 56rem; margin-inline: calc((100% - 56rem) / 2); }
+}
+
+/* Static figures share one panel. */
+.funnel, .regimes {
+    margin: 1.7rem 0;
+    padding: clamp(0.9rem, 3vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    font-variant-numeric: tabular-nums;
+}
+.funnel figcaption, .regimes figcaption {
+    margin-bottom: 1rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+}
+/* Datasets kept after manual review. */
+.funnel dl { margin: 0; display: grid; gap: 1.1rem; }
+.funnel dt { color: var(--heading); font-weight: 600; }
+.funnel dd { margin: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.funnel dd span { color: var(--text-muted); }
+.funnel dd::after {
+    content: "";
+    flex: 0 0 100%;
+    height: 0.55rem;
+    margin-top: 0.45rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--accent-text) var(--kept), var(--border) var(--kept));
+}
+
+/* Elo intervals for three models, slice by slice. Every position comes from the
+   numbers in the markup. The axis runs from 1000 to 1800, so 1% is 8 points. */
+.regimes .tfm { color: var(--accent); --corner: 50%; }
+.regimes .mlp { color: #e76624; --turn: 45deg; --size: 0.56rem; }
+.regimes .gbdt { color: #338ced; }
+.regimes i { position: relative; display: block; height: 0.85rem; forced-color-adjust: none; }
+.regimes i::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc((var(--at) - 1000) / 8 * 1%);
+    width: var(--size, 0.62rem);
+    height: var(--size, 0.62rem);
+    border-radius: var(--corner, 1px);
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+}
+.regimes .plot i::before {
+    content: "";
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc((var(--lo) - 1000) / 8 * 1%);
+    width: calc((var(--hi) - var(--lo)) / 8 * 1%);
+    height: 2px;
+    background: currentColor;
+}
+.regimes .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.3rem; margin: 0 0 1rem; padding: 0; list-style: none; font-size: 0.86rem; }
+.regimes .key li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.45rem; margin: 0; }
+.regimes .key i { --at: 1400; flex: none; width: 0.75rem; }
+.regimes .key strong { color: var(--heading); font-weight: 600; }
+.regimes :is(.key, .name, .scale) :is(strong, span) { white-space: nowrap; }
+.regimes .group { margin: 0.9rem 0 0.35rem; color: var(--text); font-size: 0.8rem; font-weight: 550; }
+.regimes .slice {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr) 8.5rem;
+    align-items: center;
+    gap: 0 1.1rem;
+    border-top: 1px solid var(--border);
+}
+.regimes .slice p { margin: 0; font-size: 0.86rem; line-height: 1.4; }
+.regimes .name strong { display: block; color: var(--heading); font-weight: 600; }
+.regimes .verdict.clear { color: var(--heading); font-weight: 600; }
+.regimes .plot {
+    padding: 0.4rem 0;
+    border-right: 1px solid var(--border);
+    background: linear-gradient(to right, var(--border) 1px, transparent 1px) 0 0 / 25% 100%;
+}
+.regimes .axis { padding-top: 0.3rem; }
+.regimes .scale { display: flex; justify-content: space-between; }
+.regimes .scale span { display: flex; justify-content: center; width: 0; }
+.regimes .note { margin: 1rem 0 0; font-size: 0.88rem; }
+.regimes details { margin-top: 0.8rem; }
+.regimes summary { color: var(--accent-text); font-size: 0.9rem; cursor: pointer; }
+@media (max-width: 40rem) {
+    .regimes .slice { grid-template-columns: 1fr auto; grid-template-areas: "name verdict" "plot plot"; padding-top: 0.5rem; }
+    .regimes .name { grid-area: name; }
+    .regimes :is(.name strong, .name span) { display: inline-block; margin-right: 0.3rem; }
+    .regimes .plot i { --size: 0.5rem; }
+    .regimes .plot .mlp { --size: 0.45rem; }
+    .regimes .verdict { grid-area: verdict; }
+    .regimes .plot, .regimes .scale { grid-area: plot; }
+    .regimes .axis .name { display: none; }
+    /* The first and last labels stay inside the panel. */
+    .regimes .scale span:first-child { justify-content: flex-start; }
+    .regimes .scale span:last-child { justify-content: flex-end; }
+}
+
+/* One simulated table, four test sets. Extends the shared .lab exercise. */
+.split-lab { font-variant-numeric: tabular-nums; }
+/* The controls stay hidden until the script has drawn them. */
+.split-lab .controls:not([hidden]) { display: grid; gap: 0 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.split-lab .controls > :not(fieldset) { grid-column: 1 / -1; }
+.split-lab fieldset { margin: 0 0 1rem; }
+.split-lab .split-map { margin-bottom: 0.4rem; }
+.split-lab .axis { margin: 0 0 0.45rem; font-size: 0.8rem; color: var(--text-muted); }
+.split-lab .cells {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3px;
+    max-width: 27rem;
+}
+.split-lab .cells span, .split-lab .legend i {
+    box-sizing: border-box;
+    height: 0.62rem;
+    border-radius: 2px;
+}
+.split-lab .train { background: #3d86a3; }
+.split-lab .test { background: var(--accent-text); border-radius: 1rem !important; }
+.split-lab .unused { border: 1px dashed #537788; }
+.split-lab .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; margin: 0.6rem 0 0; font-size: 0.82rem; }
+.split-lab .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.split-lab .legend i { display: inline-block; width: 1.5rem; }
+.split-lab [role="status"] { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+.split-lab .outcome { margin-top: 0; }
+.split-lab .outcome span { color: var(--text-muted); font-size: 0.88rem; }
+.split-lab #split-reading { margin-bottom: 0; min-height: 6.6em; }
+.split-lab .fallback { margin-bottom: 0; }
+
+/* The number tables in both figures. */
+:is(.split-lab, .regimes) table {
+    width: 100%;
+    margin: 1.2rem 0 0;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    overflow-wrap: normal;
+}
+:is(.split-lab, .regimes) caption { padding-bottom: 0.8rem; color: var(--text); font-size: 0.88rem; text-align: left; }
+:is(.split-lab, .regimes) :is(th, td) {
+    padding: 0.5rem 0 0.5rem 0.7rem;
+    border-top: 1px solid var(--border);
+    font-weight: 400;
+    text-align: right;
+    vertical-align: top;
+}
+:is(.split-lab, .regimes) th:first-child { padding-left: 0; text-align: left; }
+:is(.split-lab, .regimes) thead th { border-top: 0; color: var(--text); font-size: 0.8rem; font-weight: 550; vertical-align: bottom; }
+:is(.split-lab, .regimes) tbody th { color: var(--heading); font-weight: 600; }
+:is(.split-lab, .regimes) :is(th, td) span { display: block; color: var(--text); font-size: 0.82rem; font-weight: 400; }
+.regimes tbody th[colspan] { padding-top: 1rem; color: var(--text); font-size: 0.8rem; font-weight: 550; }
+.split-lab td strong { color: var(--accent-text); font-weight: 650; }
+.split-lab :is(caption, th:first-child) { padding-left: 0.6rem; }
+.split-lab :is(th, td):last-child { padding-right: 0.6rem; }
+.split-lab tbody tr[data-current] > * { background: rgba(79, 214, 168, 0.09); }
+.split-lab tbody tr[data-current] th { box-shadow: inset 3px 0 0 var(--accent-text); }
+@media (max-width: 34rem) {
+    :is(.split-lab, .regimes) table { font-size: 0.74rem; }
+    :is(.split-lab, .regimes) :is(th, td) { padding-left: 0.35rem; }
+    :is(.split-lab, .regimes) th:first-child { padding-left: 0; }
+    .split-lab :is(caption, th:first-child) { padding-left: 0.4rem; }
+    .split-lab :is(th, td):last-child { padding-right: 0.4rem; }
+    :is(.split-lab, .regimes) :is(caption, thead th, th span, td span) { font-size: inherit; }
+    .split-lab #split-reading { min-height: 11em; }
+}
