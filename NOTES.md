@@ -33,10 +33,11 @@ title — the profile has no experience entry for Ritual. Send the real title.
 
 ### 5. Do the offer names match how you sell?
 
-`services/index.html` names six engagements, with a one-line version of each on the home page: evaluation & calibration audit, agent & retrieval
+`services/index.html` names six engagements, with a card for each on the home page: evaluation & calibration audit, agent & retrieval
 build, causal measurement, applied ML for scientific data, fractional ML lead, team
 workshops. Causal measurement and workshops were added in December 2026 and confirmed
-by Ravi. Durations are
+by Ravi. Since January 2027 each home-page card leads with the buyer's question, with the
+engagement's name and length beneath it. Durations are
 stated, prices are not. If you pitch these differently on calls, the page should match
 the pitch rather than the other way round.
 
@@ -48,6 +49,25 @@ Left out of the hero because there is no verified start year. Give one and it go
 
 Now in the compact "Also" list rather than a full card, because it claims no result. If
 there is detection performance, or it was used operationally, it earns a card back.
+
+### 8. Results the offer cards cannot state yet
+
+Since January 2027 every offer says what the buyer gets and every case study leads with
+what came of it. Where the site has no result on record, the card says less than it
+could. Each of these would let one say more.
+
+- **Kriya.** Did the models change what the lab tested? Candidates screened against
+  candidates assayed, how the model's picks did, and which parts were Ravi's.
+- **Fractional ML lead.** One team led part-time, how long for and what shipped. Until
+  then the card rests on the Ritual.co meet-ups.
+- **Causal measurement.** The only proof is a teaching deck. One measurement, even
+  anonymised, with the question, the method, the effect and its interval.
+- **Evaluation audit.** Has an audit changed a decision to ship? Does the suite stay in
+  the client's repository?
+- **Length and price.** Two offers say "Project length varies" and none has a price. A
+  typical range, or a fixed fee for the audit.
+- **Workshops.** How many teams or people taught, and any teaching credential that is
+  not yet on the site.
 
 ---
 
