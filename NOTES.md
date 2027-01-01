@@ -105,9 +105,9 @@ could. Each of these would let one say more.
 ## Open items
 
 - **Blog launch schedule (approved 2027-01-01).** Article 1 went live that day. Articles 2,
-  3 and 4 follow on 2027-01-05, 01-08 and 01-12, published by the daily Pages run at
-  14:17 UTC. If one has not appeared by 15:00 UTC, look at the run in the Actions tab.
-  This item can go after January 12.
+  3 and 4 follow on 2027-01-05, 01-08 and 01-12, and the tabular landscape on 01-15.
+  The daily Pages run publishes them at 14:17 UTC. If one has not appeared by 15:00 UTC,
+  look at the run in the Actions tab. This item can go after January 15.
 - **Formspree delivery is still unproven.** Formspree requires the owner to confirm the
   first submission on a new form before it starts delivering. Submit the live form once,
   confirm the email, and this line can go. The `mailto:` fallback works regardless.

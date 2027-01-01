@@ -1,12 +1,12 @@
 ---
 title: "Tabular Foundation Models vs. Gradient-Boosted Trees: The 2027 Landscape"
 subtitle: "The newest benchmarks stopped assuming that test rows look like training rows. Find the regime your data sits in before you pay for inference or rewrite a pipeline."
-description: "SAP and NVIDIA bought tabular foundation model companies in 2026. See where those models lead, where tuned trees hold their place, and how the choice of test set reverses the answer."
+description: "In 2026 SAP bought a tabular foundation model company and NVIDIA reportedly bought another. See where those models lead, where tuned trees hold their place, and how the choice of test set reverses the answer."
 author: "Ravi Kalia, PhD"
-date: "2027-01-01"
+date: "2027-01-15"
 order: 5
 categories: [Tabular ML, Evaluation]
-draft: true
+draft: false
 toc: true
 toc-depth: 2
 toc-title: "In this article"
@@ -332,15 +332,15 @@ data.
 
 ## The frontier of tabular AI, late 2026 to early 2027
 
-Each row was checked against primary sources on January 1, 2027. The notes
-below correct three.
+Each row was checked on January 1, 2027, mostly against primary sources. The
+notes below add what a row leaves out.
 
 ::: {.table-scroll tabindex="0" role="region" aria-label="Companies building tabular foundation models"}
 | Company / Lab | Flagship Model(s) | Origin / HQ | Status & Key Backers / Researchers |
 | :--- | :--- | :--- | :--- |
-| **Prior Labs** | TabPFN series (`TabPFN-2`, `3`, `3.5`, `4`) | Berlin / Freiburg, Germany | **Acquired by SAP** (deal closed July 2026, with >€1B committed over four years to scale it). Spun out of the **University of Freiburg** Machine Learning Lab (led by Frank Hutter's group; *Nature* 2025 paper led by Noah Hollmann et al.). |
-| **Kumo AI** | KumoRFM / Kumo-Tabular | Mountain View, USA | **Acquired by NVIDIA** (June 2026, ~$400M). Co-founded by **Jure Leskovec** (Stanford University); specializes in relational/multi-table foundation models (`RelBench`). |
-| **Nums AI** | Causilo (`1.0`, `1.5`) | Global / Independent | Currently sits at or near #1 on the Pareto frontier of speed vs. Elo (TabArena/BeyondArena) with compact ~36M–37M parameter models. |
+| **Prior Labs** | TabPFN series (`TabPFN-2`, `3`, `3.5`, `4`) | Freiburg, Germany | **Acquired by SAP** (deal closed July 2026, with >€1B committed over four years to scale it). Spun out of the **University of Freiburg** Machine Learning Lab (led by Frank Hutter's group; *Nature* 2025 paper led by Noah Hollmann et al.). |
+| **Kumo AI** | KumoRFM / Kumo-Tabular | Mountain View, USA | **Reportedly acquired by NVIDIA** (June 2026, more than \$400M), which now publishes the Kumo models. Co-founded by **Jure Leskovec** (Stanford University); specializes in relational/multi-table foundation models (`RelBench`). |
+| **Nums AI** | Causilo (`1.0`, `1.5`) | Seoul, South Korea | On December 23, 2026 Causilo 1.5 ranked second on TabArena and first on BeyondArena, inside overlapping intervals. It is more than seven times the size of the compact Causilo 1.0, which has 36M–37M parameters [@cho2026causilo; @jeong2026causilo15]. |
 | **StableAI** (Wenzhun) | LimiX (`LimiX-2`) | Beijing, China | Spun out of **Tsinghua University**; builds high-capacity cell-attention TFMs (406M parameters). |
 | **NeuralkAI** | Seldon (and *TabBench*) | Paris, France | Enterprise-focused tabular AI startup focused on commerce, retail, and proprietary industry benchmarks. |
 | **Fundamental** | NEXUS | San Francisco, USA | Closed-weight proprietary TFM targeted at large enterprise deployments on AWS. |
@@ -350,16 +350,12 @@ below correct three.
 - **SAP and Prior Labs.** The €1 billion is an investment commitment, not the
   price [@sap2026priorlabs; @sap2026completion]. SAP’s third-quarter filing
   puts the preliminary price at about €518 million, and Prior Labs’ revenue
-  since closing below €1 million [@sap2026q3]. Headquarters are in Freiburg.
-  TabPFN-4 is API-only so far [@priorlabs2026models].
+  since closing below €1 million [@sap2026q3]. TabPFN-4 is API-only so far
+  [@priorlabs2026models].
 - **NVIDIA and Kumo.** Fortune reported the deal on June 3, 2026. The
   Information, citing one person, put the price above \$400 million
   [@fortune2026kumo; @information2026kumo]. I found no NVIDIA announcement of
   either, though Kumo’s website now redirects to NVIDIA’s documentation.
-- **Nums AI** is based in Seoul. The 36M–37M parameters belong to Causilo 1.0.
-  The model near the top of both boards is Causilo 1.5, more than seven times
-  larger [@cho2026causilo; @jeong2026causilo15]. It ranks second on TabArena
-  and first on BeyondArena, inside overlapping intervals.
 - **Stable AI.** In October 2026 the TabArena maintainers flagged LimiX-2: test
   data was proven to have leaked into its training on two datasets. Its authors
   retrained without them, and that version now ranks third on TabArena

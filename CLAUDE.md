@@ -14,8 +14,8 @@ that day. The [Python harness](blog/posts/python-evaluation-harness/index.qmd),
 [RAG quality](blog/posts/measuring-rag-quality/index.qmd) and
 [evaluation dataset](blog/posts/agent-evaluation-dataset/index.qmd) posts
 follow on January 5, 8 and 12. The flagship on the
-[tabular AI landscape](blog/posts/tabular-ai-landscape-2027/index.qmd) is a draft
-waiting for Ravi’s approval and a release date. No other article is assigned.
+[tabular AI landscape](blog/posts/tabular-ai-landscape-2027/index.qmd), approved
+the same day, follows on January 15. No new article is assigned.
 
 1. Apply Ravi’s edits one article directory at a time. Keep each post’s
    controls, resources, text fallback and tested Python examples working. An
