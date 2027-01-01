@@ -175,9 +175,10 @@ and a correct, fully supported reply. Include an uncovered question to check
 that the assistant abstains.
 
 ::: {.consulting}
-If you’re deciding which sources an assistant should use, I can help with
-[agents and retrieval](https://genial-labs.com/services/#agents).
-[Contact Ravi](https://genial-labs.com/contact/) to discuss your setup.
+An [agent and retrieval build](https://genial-labs.com/services/#agents)
+takes six to twelve weeks, hands-on. You get the pipeline, built on your
+documents, and the evaluation that tells you whether it is working.
+[Tell me about your setup](https://genial-labs.com/contact/).
 :::
 
 ## References

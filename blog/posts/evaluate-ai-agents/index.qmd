@@ -135,9 +135,13 @@ The first question I’d ask in a release meeting is simple. **Which customer
 request failed, and what changed in their account?**
 
 ::: {.consulting}
-If you’re deciding how much autonomy to give an agent, I can help design an
-[evaluation and calibration audit](https://genial-labs.com/services/#evaluation).
-[Tell me about the decision](https://genial-labs.com/contact/).
+If you’re deciding how much autonomy to give an agent, an
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+takes two to three weeks at a fixed scope. You get an evaluation suite tied
+to that decision, calibration that shows how far to trust the model’s
+scores and a written recommendation you can act on.
+[Tell me about the decision](https://genial-labs.com/contact/) and I’ll say
+whether I’m the right person for it.
 :::
 
 ## References

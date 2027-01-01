@@ -134,8 +134,7 @@ $$
 Here $w$ is the routine pair’s share of the runs and $1 - w$ is the added
 pair’s share. With only routine cases, $w = 1$ and the score is 0.90. With
 equal shares, $w = 0.5$ and the score is 0.75. If each pair kept its pass
-rate, a hypothetical mix with $w = 0.8$ would score 0.84. Three mixes,
-three scores, one unchanged agent.
+rate, a hypothetical mix with $w = 0.8$ would score 0.84.
 
 When your own score falls, check whether the cases changed before you look
 for a regression.
@@ -210,10 +209,11 @@ Before you ship, look for the case where your agent should do nothing. If
 it’s missing, write it first.
 
 ::: {.consulting}
-If you’re deciding what your agent has to pass before it ships, I can help
-build the test set as part of an
-[evaluation and calibration audit](https://genial-labs.com/services/#evaluation).
-[Contact Ravi](https://genial-labs.com/contact/) to talk through your cases.
+Deciding what your agent must pass before it ships? An
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+takes two to three weeks at a fixed scope. You get an evaluation suite tied
+to that decision and a written recommendation you can act on.
+[Tell me about your cases](https://genial-labs.com/contact/).
 :::
 
 ## References
