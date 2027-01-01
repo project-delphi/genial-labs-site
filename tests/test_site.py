@@ -15,7 +15,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_site import QUARTO_VERSION, copy_static
+from build_site import QUARTO_VERSION, connect_service, copy_static
 from check_posts import Post, read_post, read_posts
 from check_site import PAGES, check_site
 
@@ -110,6 +110,34 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         result = self.build(succeeds=False)
         self.assertIn("Broken fragment", result.stderr)
         self.assertEqual((blog / "posts/approved-example/index.html").read_text(), old_html)
+
+    def test_service_examples_follow_release_and_keep_contact_context(self):
+        for slug, date, draft in [("first", "2027-01-01", False), ("second", "2027-01-05", False),
+                                  ("private", "2027-01-06", True)]:
+            folder = self.draft.parent / slug
+            folder.mkdir()
+            body = self.sample(f"Example & {slug}", draft, date) + """
+::: {.consulting}
+[Audit](https://genial-labs.com/services/#evaluation)
+[Discuss](https://genial-labs.com/contact/)
+:::
+"""
+            (folder / "index.qmd").write_text(body)
+            (folder / "data.json").write_text("[]")
+        site = self.root / "_site"
+        for date, slug in [("2027-01-02", "first"), ("2027-01-07", "second")]:
+            self.build("--today", date)
+            cards = (site / "services/index.html").read_text()
+            self.assertEqual(cards.count('class="example"'), 1)
+            self.assertIn(f'href="/blog/posts/{slug}/">Example &amp; {slug}</a>', cards)
+            page = (site / f"blog/posts/{slug}/index.html").read_text()
+            self.assertIn('href="/contact/?service=evaluation&amp;via=blog"', page)
+            self.assertIn('href="/contact/">Contact</a>', page)
+
+    def test_ambiguous_consulting_block_leaves_contact_generic(self):
+        block = ('<div class="consulting"><a href="/services/#agents">Build</a>'
+                 '<a href="/services/#evaluation">Audit</a><a href="/contact/">Ask</a></div>')
+        self.assertEqual(connect_service(block), (block, ""))
 
     def test_approved_article_waits_for_its_date(self):
         article = self.draft.parent / "scheduled-example"

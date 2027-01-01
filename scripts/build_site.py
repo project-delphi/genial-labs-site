@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from html import escape
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -72,6 +73,20 @@ def analytics(home):
     return "".join(found)
 
 
+def connect_service(text: str) -> tuple[str, str]:
+    """Carry a single service from a rendered consulting block to its enquiry link."""
+    block = re.search(r'<div class="consulting">.*?</div>', text, re.DOTALL)
+    if not block:
+        return text, ""
+    services = set(re.findall(r'href="/services/#([a-z-]+)"', block[0]))
+    if len(services) != 1:
+        return text, ""
+    service = services.pop()
+    linked = block[0].replace('href="/contact/"',
+                              f'href="/contact/?service={service}&amp;via=blog"')
+    return text[:block.start()] + linked + text[block.end():], service
+
+
 def frame(page, header, footer, tracking, post, drafts):
     """Apply the shared site shell after Quarto has resolved blog-relative paths."""
     text = page.read_text()
@@ -103,6 +118,9 @@ def frame(page, header, footer, tracking, post, drafts):
 
     # Only localize navigational links. Canonical and social URLs stay absolute.
     text = text.replace('<a href="' + BASE + '/', '<a href="/')
+    service = ""
+    if post:
+        text, service = connect_service(text)
     text = re.sub(r'(<a href="(?:\./)?posts/[\w-]+/)index\.html"', r'\1"', text)
     # Code can scroll horizontally on phones. Make that possible with a keyboard.
     text = re.sub(r'<pre\b(?![^>]*\btabindex=)', '<pre tabindex="0"', text)
@@ -115,6 +133,7 @@ def frame(page, header, footer, tracking, post, drafts):
     text = replace_once(text, "<body>", "<body>\n" + opening)
     text = replace_once(text, "</body>", "</main>\n" + footer + "\n</body>")
     page.write_text(text)
+    return service
 
 
 def integrate(dest, rendered, posts, drafts):
@@ -125,8 +144,16 @@ def integrate(dest, rendered, posts, drafts):
     footer = home[home.index('<footer class="site-footer">'):home.index("</footer>") + len("</footer>")]
     tracking = analytics(home)
     frame(blog / "index.html", header, footer, tracking, None, drafts)
-    for post in posts:
-        frame(blog / "posts" / post.slug / "index.html", header, footer, tracking, post, drafts)
+    # Use only the articles in this build. The newest example wins for each service.
+    services = dest / "services/index.html"
+    cards = services.read_text()
+    for post in sorted(posts, key=lambda p: (p.date, p.slug), reverse=True):
+        service = frame(blog / "posts" / post.slug / "index.html", header, footer, tracking, post, drafts)
+        if service:
+            cards = cards.replace(f"<!-- example:{service} -->",
+                                  f'<p class="example">Worked example<br>'
+                                  f'<a href="/blog/posts/{post.slug}/">{escape(post.title)}</a></p>')
+    services.write_text(cards)
 
     # Generated sitemap entries end in index.html, unlike canonical and RSS URLs.
     # Quarto stamps each entry with a file time, which is the checkout time on a
