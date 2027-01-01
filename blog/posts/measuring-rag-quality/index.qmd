@@ -1,10 +1,10 @@
 ---
 title: "Measuring RAG Quality: Retrieval, Grounding, and Failure Modes"
 description: "Keep the answer fixed, swap the policy documents and see when a correct answer lacks evidence or an outdated source supports a mistake."
-date: "2026-12-31"
+date: "2027-01-08"
 order: 3
 categories: [Retrieval, Evaluation]
-draft: true
+draft: false
 bibliography: references.bib
 resources: [widget.js, data.json]
 ---

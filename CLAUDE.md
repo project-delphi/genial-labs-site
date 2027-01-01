@@ -7,15 +7,17 @@ in English for a reader with second-year computer science knowledge. Use
 plain language, a concrete engineering decision and evidence the reader can
 inspect. Ravi is an independent consultant working remotely.
 
-**Current state** — Articles 1–4 are drafts that form the launch batch.
-They are the [agent evaluation](blog/posts/evaluate-ai-agents/index.qmd),
-[Python harness](blog/posts/python-evaluation-harness/index.qmd),
+**Current state** — Articles 1–4 are the launch batch. Ravi approved a
+staggered release on January 1, 2027. The
+[agent evaluation](blog/posts/evaluate-ai-agents/index.qmd) post went live
+that day. The [Python harness](blog/posts/python-evaluation-harness/index.qmd),
 [RAG quality](blog/posts/measuring-rag-quality/index.qmd) and
-[evaluation dataset](blog/posts/agent-evaluation-dataset/index.qmd) posts.
-All four await Ravi’s final review. No new article is assigned.
+[evaluation dataset](blog/posts/agent-evaluation-dataset/index.qmd) posts
+follow on January 5, 8 and 12. No new article is assigned.
 
-1. Apply Ravi’s edits to the batch one article directory at a time. Keep each
-   post’s controls, resources, text fallback and tested Python examples working.
+1. Apply Ravi’s edits one article directory at a time. Keep each post’s
+   controls, resources, text fallback and tested Python examples working. An
+   edit reaches a scheduled post only if it is merged to `main` before its date.
 2. Verify primary sources before adding or changing a claim. Start with the
    [roadmap](docs/editorial-roadmap.md) and the [experiment guide](experiments/README.md).
    A claim about a model’s behavior requires a separate experiment.
@@ -32,7 +34,9 @@ All four await Ravi’s final review. No new article is assigned.
   example, bibliography, listing, site shell, styles, scripts or another post.
   Use an article-local `references.bib` with `bibliography: references.bib` when
   new sources would otherwise require simultaneous shared edits.
-- Keep `draft: true` until Ravi approves publication. This is a public repository.
+- Keep `draft: true` until Ravi approves publication. On approval, set
+  `draft: false` and the release `date` he chose. The daily Pages build
+  publishes the post on that date. This is a public repository.
   Never put private drafts, client records, API keys or raw model traces in Git.
   The review output and its RSS feed are for loopback use only.
 - Keep the examples and tests offline. If Ravi authorizes a Claude Platform call
@@ -74,8 +78,9 @@ The listing and RSS feed are automatic. There is no separate index to edit.
 - Use ordinary `python` Markdown fences for displayed code. Run examples
   independently. Quarto execution is disabled. Use `$...$` and `$$...$$` for
   math. Use Pandoc citations such as `[@anthropic-evals]` with verified sources.
-- Link another article with `../evaluate-ai-agents/index.qmd` and check that
-  the target is approved before publishing. For consulting pages, use full
+- Link another article with `../evaluate-ai-agents/index.qmd`. The target must
+  be released on or before the linking post’s date, and
+  `scripts/check_posts.py` refuses anything else. For consulting pages, use full
   `https://genial-labs.com/` URLs. Assembly makes those links local.
 - Close with one relevant service and a low-pressure invitation to
   [contact Ravi](https://genial-labs.com/contact/). Use

@@ -1,10 +1,10 @@
 ---
 title: "What Belongs in an Agent Evaluation Dataset?"
 description: "The same scripted agent passes 9 of 10 runs on two routine requests and 15 of 20 on four. See what the added cases reveal and which failures stop a release."
-date: "2027-01-01"
+date: "2027-01-12"
 order: 4
 categories: [Agents, Evaluation]
-draft: true
+draft: false
 bibliography: references.bib
 format:
   html:

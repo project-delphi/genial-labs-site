@@ -1,10 +1,10 @@
 ---
 title: Building an LLM Evaluation Harness in Python
 description: "Replay the same subscription request with two graders. See how a duplicate cancellation can pass a check of the final account state."
-date: "2026-12-31"
+date: "2027-01-05"
 order: 2
 categories: [Evaluation, Python]
-draft: true
+draft: false
 resources: [widget.js, data.json]
 ---
 

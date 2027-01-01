@@ -10,12 +10,14 @@ Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 
 | Order | Article and folder | Evidence and review gate |
 |---|---|---|
-| 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · draft | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. Human review pending. |
-| 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · draft | Reproduce the three false passes and inspect the proposed write restrictions. Human review pending. |
-| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · draft | Hold six scripted replies fixed and swap the evidence. Reproduce the outdated-policy result. Check the cases with missing denominators separately. Human review pending. |
+| 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · live January 1, 2027 | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. |
+| 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · scheduled for January 5, 2027 | Reproduce the three false passes and inspect the proposed write restrictions. |
+| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · scheduled for January 8, 2027 | Hold six scripted replies fixed and swap the evidence. Reproduce the outdated-policy result. Check the cases with missing denominators separately. |
 
-Articles 1–4 form the launch batch. Every one stays `draft: true` until Ravi
-approves it after one final review of the batch.
+Articles 1–4 form the launch batch. On January 1, 2027 Ravi approved a
+staggered release, one article every three or four days. Each is `draft: false`
+with its release date, and the daily Pages build publishes it on that day. To
+hold one back, set `draft: true` or move its date and merge before then.
 
 Reproduce the exercises using the [offline guide](../experiments/README.md).
 Article 3 separates source recall, claim support, correctness and the decision
@@ -27,7 +29,7 @@ how its definitions and methods differ before citing it.
 
 | # | Working question | Experiment or control |
 |---|---|---|
-| 4 | [What Belongs in an Agent Evaluation Dataset?](../blog/posts/agent-evaluation-dataset/index.qmd) · draft | Add an ambiguous request and a read-only request to two routine ones. Hold the scripted runs and the full grader fixed. Human review pending. |
+| 4 | [What Belongs in an Agent Evaluation Dataset?](../blog/posts/agent-evaluation-dataset/index.qmd) · scheduled for January 12, 2027 | Add an ambiguous request and a read-only request to two routine ones. Hold the scripted runs and the full grader fixed. |
 | 5 | Can two tool traces both be right? | Compare alternative paths under the same state constraints. |
 | 6 | When can you trust an LLM judge? | Compare false acceptance and rejection against held-out human judgments. |
 | 7 | When does one successful attempt count? | Compare retry policies with the cost of verification. |
