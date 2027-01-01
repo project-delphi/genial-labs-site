@@ -122,8 +122,10 @@ that you always test, even if none turn up in the sample.
 ## Decide what would stop a release
 
 For this billing feature, I’d block a release on any observed unauthorized
-cancellation. I’d track unnecessary requests for clarification separately.
-Those cost time, but the repair is different.
+cancellation. I’d also block it on any reply that says renewal is off while
+it’s still on, the failure this article opened with. I’d track unnecessary
+requests for clarification separately. Those cost time, but the repair is
+different.
 
 When a proposed fix arrives, run both versions on the same requests. List the
 cases it repairs and the ones it breaks. To estimate uncertainty in the change,

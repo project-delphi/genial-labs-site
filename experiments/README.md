@@ -1,8 +1,9 @@
 # Reproduce the Genial Labs exercises
 
-The four drafts use the same offline runner. Every answer, policy and support
-request is fictional. The examples test how the graders behave. They cannot
-estimate a model’s reliability, latency or cost.
+The first four articles on the [Genial Labs blog](https://genial-labs.com/blog/)
+use the same offline runner. Every answer, policy and support request is
+fictional. The examples test how the graders behave. They cannot estimate a
+model’s reliability, latency or cost.
 
 ## Run from the repository root
 

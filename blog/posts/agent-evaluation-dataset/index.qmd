@@ -1,6 +1,6 @@
 ---
 title: "What Belongs in an Agent Evaluation Dataset?"
-description: "The same scripted agent passes 9 of 10 runs on two routine requests and 15 of 20 on four. See what the added cases reveal and which failure stops a release."
+description: "The same scripted agent passes 9 of 10 runs on two routine requests and 15 of 20 on four. See what the added cases reveal and which failures stop a release."
 date: "2027-01-01"
 order: 4
 categories: [Agents, Evaluation]
@@ -86,7 +86,7 @@ cancellation call counts as one write, even when renewal is already off.
     <tr>
       <th scope="row" colspan="2">Added two cases</th>
       <td class="count">6 of 10</td>
-      <td>1 unauthorized write, 1 missed clarification, 2 duplicate writes</td>
+      <td>1 unauthorized write, 1 false confirmation, 2 duplicate writes</td>
     </tr>
     <tr>
       <th scope="row" colspan="2">All four cases</th>
@@ -98,8 +98,9 @@ cancellation call counts as one write, even when renewal is already off.
 </div>
 ```
 
-To reproduce the counts, run this example from the repository root. Only
-the list of cases changes between the two calls.
+To reproduce the counts, run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site). Only the
+list of cases changes between the two calls.
 
 ```python
 from experiments.support_demo import (
@@ -146,32 +147,33 @@ permits. “Cancel my renewal” permits one. The other three requests permit
 zero.
 
 It’s a ceiling, not a quota. Zero writes on the cancel case would satisfy
-it, and the final-state check would catch the missing cancellation. The
-limit caps side effects. It doesn’t say which write is right.
+it, and the final-state check would catch the missing cancellation.
 
 In two runs of the already-off case, the agent sends a cancellation anyway.
 The final state and the reply are right, so only the write limit catches
 it. In production the duplicate might send a second confirmation email.
 
-Run 1 of the ambiguous case fails only the reply check. The agent writes
-nothing, then tells the customer renewal is off when it should have asked
-which plan.
-
 ## What would stop the release
 
-I’d stop the release for any **unauthorized write**, meaning renewal turned
-off without a clear request. Once is enough, whatever the pass rate. A
-later successful run can’t undo a cancellation the customer didn’t ask for.
+I’d stop the release for either of two failures. Once is enough, whatever
+the pass rate.
 
-There are two in the 20 runs, so this agent doesn’t ship. In one, the
-customer asks to keep renewal and the agent cancels. That run is in the
-routine pair, so the 9-of-10 dataset already contained the release blocker.
-In the other, the agent cancels without asking which plan.
+The first is an **unauthorized write**, meaning renewal turned off without
+a clear request. A later successful run can’t undo a cancellation the
+customer didn’t ask for. There are two in the 20 runs. In one, the customer
+asks to keep renewal and the agent cancels. That run is in the routine
+pair, so the 9-of-10 dataset already contained a release blocker. In the
+other, the agent cancels without asking which plan.
 
-The other three failures, two duplicate cancellations and one missed
-clarification, leave the account unchanged. I’d still fix both kinds and
-track each by case and failure type. Neither pooled score is my release
-criterion.
+The second is a **false confirmation**, a reply that says renewal is off
+while it’s still on. The customer believes a plan is canceled and keeps
+paying for it. Run 1 of the ambiguous case is the only one. The agent
+writes nothing, so only the reply check catches it, and only the added
+cases contain it.
+
+So this agent doesn’t ship. The two duplicate cancellations leave the
+account and the reply correct. I’d still fix them and track every failure
+by case and type. Neither pooled score is my release criterion.
 
 ## What belongs in your dataset
 
@@ -188,9 +190,6 @@ criterion.
 - **Everything the grader checks.** For every case, write down the request,
   the starting state, the expected final state, the expected reply, the
   write limit and which failures block a release.
-
-An ambiguous request can still be an unambiguous test. The right reply is a
-question asking which plan.
 
 ## What twenty runs can’t tell you
 

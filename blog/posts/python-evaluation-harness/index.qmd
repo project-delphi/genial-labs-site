@@ -92,9 +92,10 @@ tried to change it.
 
 ## Test the grader too
 
-Run this example from the repository root. `TASKS[3]` is the fourth request,
-“Already off.” The scripted model counts from zero, so index 0 selects run 1
-in the figure.
+Run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site).
+`TASKS[3]` is the fourth request, “Already off.” The scripted model counts
+from zero, so index 0 selects run 1 in the figure.
 
 ```python
 from experiments.support_demo import (

@@ -135,7 +135,8 @@ text, which can include an outdated policy.
 
 ## Reproduce the outdated-policy result
 
-Run this example from the repository root.
+Run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site).
 
 ```python
 from experiments.rag_demo import (

@@ -206,7 +206,7 @@ class DatasetArticle(unittest.TestCase):
             self.assertIn(f"“{task.request}”", case)
             self.assertEqual(limit, str(task.allowed_writes))
             self.assertEqual(passed, count([r for r in rows if r["task_id"] == task.name]))
-        names = {"unauthorized_write": "unauthorized write", "missing_clarification": "missed clarification",
+        names = {"unauthorized_write": "unauthorized write", "missing_clarification": "false confirmation",
                  "duplicate_write": "duplicate write"}
 
         def diagnoses(part):
@@ -249,7 +249,17 @@ class DatasetArticle(unittest.TestCase):
             # Only the two unauthorized writes change an account.
             self.assertEqual(r["trace"]["before"] != r["trace"]["after"], "unauthorized_write" in r["failures"])
         self.assertEqual(sum("unauthorized_write" in r["failures"] for r in failed), 2)
+        # The article's second release blocker. One reply says renewal is off while it is
+        # still on. That run writes nothing and belongs to the added cases.
+        false = [rows.index(r) for r in rows if r["trace"]["reply"] == "off" and r["trace"]["after"]]
+        self.assertEqual(false, [10])
+        self.assertEqual(rows[10]["failures"], ["missing_clarification"])
         self.assertEqual(rows[10]["trace"]["writes"], 0)
+        for r in failed:
+            if "duplicate_write" in r["failures"]:
+                self.assertTrue(r["scores"]["state_only"] and r["scores"]["reply_ok"])
+        for blocker in ("**unauthorized write**", "**false confirmation**"):
+            self.assertIn(blocker, self.qmd)
 
     def test_write_limit_is_a_ceiling_and_one_sided_agent_fails(self):
         # Zero writes satisfy the cancel case's limit. The final-state check catches the omission.
