@@ -5,19 +5,32 @@ date: "2026-12-31"
 order: 3
 categories: [Retrieval, Evaluation]
 draft: true
+bibliography: references.bib
 resources: [widget.js, data.json]
 ---
 
-<!-- Editorial handoff in CLAUDE.md. This exercise is the starting point for article 3. -->
+A customer cancels a subscription and asks when access stops. The support
+assistant replies, “Access ends immediately.” The superseded policy,
+`access-v1`, says exactly that. The current policy, `access-v2`, says
+“Access continues until the end of the paid month.”
 
-## What changes when you swap the evidence?
+The old document backs the reply. The reply still gives the customer the
+wrong deadline.
 
-A support agent says access ends immediately after cancellation. The policy it
-found says exactly that. Unfortunately, the company changed its terms last year.
+## Predict the scores before you switch the evidence
 
-These fictional policies let you test retrieval-augmented generation (RAG) one
-step at a time. Keep the reply fixed. Compare the top keyword match with the
-current reference documents, then remove all the evidence. Which scores move?
+In retrieval-augmented generation (RAG), a search step fetches documents
+that a language model can use when writing its reply [@lewis2020rag].
+The exercise scores six scripted replies about fictional policies. Each
+reply stays fixed while the evidence available to the grader changes.
+
+- **Top match** supplies one result ranked by the number of distinct words
+  it shares with the question. The search includes obsolete documents.
+- **Reference** supplies the current sources chosen by hand for the question.
+- **No evidence** supplies no documents.
+
+Start with “Outdated policy.” Before you switch from **Top match** to
+**Reference**, predict which scores will change.
 
 ```{=html}
 <figure class="lab" id="rag-lab">
@@ -53,16 +66,67 @@ current reference documents, then remove all the evidence. Which scores move?
 <script src="widget.js" defer></script>
 ```
 
-Source recall counts how many required documents are present. Grounding counts
-how many claims the supplied documents support. For this exercise, we wrote
-each claim as a separate sentence and check for an exact match. This simple
-grader would miss a faithful paraphrase.
+## What changes when you swap the source?
 
-Correctness uses the current policy. The last score checks whether the
-question has an answer in that policy and the agent chose to answer or abstain
-accordingly. A dash means the score has no applicable denominator.
+In “Outdated policy,” **Top match** returns `access-v1`. Source recall is
+0/1 because the required current document is missing. Grounding is 1/1
+because the old document supports the one claim. The answer is wrong.
 
-## Reproduce the outdated policy case
+**Reference** supplies `access-v2`. Recall rises to 1/1 and grounding falls
+to 0/1. The same reply is still wrong. Choosing to answer remains
+appropriate because the question has an answer in the current policy.
+
+“Right answer, wrong source” asks the same question and gives the current
+answer. It scores as correct even with **No evidence**. Only **Reference**
+supplies a document that backs the claim.
+
+“Two claims, one source” says the next renewal charge is canceled and
+unused days are ineligible for a refund. **Top match** supplies only the
+renewal source, so recall and grounding are both 1/2. The answer is
+correct under the current policy. **Reference** supplies both sources
+and raises both fractions to 2/2.
+
+“Invented refund” shows what happens when the right source is already
+present. The reply promises a refund that the supplied policy rules out.
+Recall is 1/1 and grounding is 0/1 under both **Top match** and **Reference**.
+
+## When should the assistant abstain?
+
+“Outside the policy” asks about transferring unused days to a friend.
+The policy leaves that question unanswered, so abstaining is appropriate.
+“Unnecessary abstention” declines to answer a covered question about the
+next renewal charge even when its current policy is in the context.
+
+For a question the policy leaves open, I’d have the assistant explain the
+gap and route the customer to a person. When the assistant has evidence
+for only part of a reply, I’d have it answer the supported part and
+retrieve again or escalate the rest.
+
+## Four checks with different denominators
+
+**Source recall** is the fraction of required document IDs present.
+The average includes the five cases that have required sources.
+
+**Claims backed** is the fraction of a reply’s claims found verbatim in
+the supplied documents. The average includes the four cases that answer.
+
+**Answer correct** checks whether the reply’s entire claim set matches
+the current reference answer. Two of the four replies are correct in
+every condition.
+
+**Answer or abstain** checks whether the scripted choice to answer matches
+coverage by the current policy. It applies to all six cases. A dash marks
+a score with no applicable denominator. An abstention receives a dash
+for both grounding and correctness.
+
+The grader uses hand-written claims and checks for exact matches, so it
+misses faithful paraphrases. The RAGAS paper’s faithfulness metric uses a
+language model to extract claims from a reply and judge which claims follow
+from the supplied context. Its score is the fraction the model judges
+supported [@es2024ragas]. Our recall score can be perfect even if the
+retriever also supplies irrelevant material.
+
+## Reproduce the outdated-policy result
 
 Run this example from the repository root.
 
@@ -78,7 +142,32 @@ print(result.trace["retrieved"])
 print(result.scores["grounding"], result.scores["correct"])
 ```
 
-The keyword search returns `access-v1`. The grader finds support for the only
-claim and marks the answer incorrect. This exercise isolates the grading
-decision. To measure how better retrieval changes a model’s answers, you’d
-also need to generate new replies for each condition.
+It prints `['access-v1']`, then `1.0 False` for grounding and correctness.
+To score all 18 case-and-evidence combinations, run
+`python3 -m experiments.genial_evals run rag --id rag-review --seed 42`.
+
+Swapping evidence around a fixed reply shows what the grader can detect.
+To test how retrieval changes a model’s behavior, generate fresh replies
+under each evidence condition with the same questions and model settings.
+Compare how often the replies are both grounded and correct, and check
+whether the model abstains where it should.
+
+## Decide when to retire a policy
+
+I’d exclude superseded versions from searches about current policy and
+keep an archive with effective dates for historical questions. Put both
+versions in a regression fixture. Block the release if the old version
+reaches the assistant on a current-policy test, even if the reply happens
+to be right. Also check that the required current source reaches the
+assistant and that the reply is correct and fully supported.
+
+::: {.consulting}
+If you’re deciding which sources an assistant should use, I can help with
+[agents and retrieval](https://genial-labs.com/services/#agents).
+[Contact Ravi](https://genial-labs.com/contact/) to discuss your setup.
+:::
+
+## References
+
+::: {#refs}
+:::
