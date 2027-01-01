@@ -109,9 +109,9 @@ together with the version and checksums in the build action.
 | Newsletter | [buttondown.com/kalia](https://buttondown.com/kalia) |
 | Analytics | Plausible, per-site script `/js/pa-r79QP5jHw7O4InoilgaQ0.js` (no `data-domain` — the domain is baked into the file). The blog build copies the snippet from `index.html` |
 
-The booking URL is in the header of every page and once or twice in the body, with a
-`utm_content` value that names the spot: `nav`, `hero`, `midpage`, `services`, `work`,
-`workshops`, `writing`, `about`, `contact`. If you rebuild the appointment schedule in Google Calendar
+The booking URL is in the header of every page and once in the body, or three times on
+the home page, with a `utm_content` value that names the spot: `nav`, `hero`, `offers`,
+`midpage`, `services`, `work`, `workshops`, `writing`, `about`, `contact`. If you rebuild the appointment schedule in Google Calendar
 the short link changes. `grep -rn calendar.app.google --include=index.html .` lists every
 copy.
 
