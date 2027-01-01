@@ -13,6 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BLOG = ROOT / "blog"
 QUARTO_ENV = {**os.environ, "QUARTO_PYTHON": sys.executable}
+# The limit for every article. A flagship that Ravi assigns at a longer length states
+# its own higher limit as `word-limit` in its front matter, where a review can see it.
+WORD_LIMIT = 1000
 
 
 @dataclass(frozen=True)
@@ -23,6 +26,7 @@ class Post:
     draft: bool
     words: int
     links: tuple = ()
+    limit: int = WORD_LIMIT
 
     def live(self, today):
         """Approved, and its date has arrived. ISO dates sort as text."""
@@ -100,12 +104,18 @@ def read_post(source):
             break
         body.append(block)
     count = len(re.findall(r"\b[\w]+(?:[’'-]\w+)*\b", prose(body)))
-    if count > 1000:
-        raise ValueError(f"{source}: {count} prose words exceeds the 1,000-word limit")
+    limit = WORD_LIMIT
+    if "word-limit" in meta:
+        stated = prose(meta["word-limit"]).strip()
+        if not stated.isdigit() or int(stated) <= WORD_LIMIT:
+            raise ValueError(f"{source}: word-limit must be a whole number above {WORD_LIMIT:,}")
+        limit = int(stated)
+    if count > limit:
+        raise ValueError(f"{source}: {count} prose words exceeds the {limit:,}-word limit")
     siblings = (re.fullmatch(r"\.\./([^/#]+)/(?:index\.qmd)?(?:#.*)?", link)
                 for link in targets(doc["blocks"]))
     linked = tuple(dict.fromkeys(match[1] for match in siblings if match))
-    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count, linked)
+    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count, linked, limit)
 
 
 def read_posts(blog=BLOG, today=None):
@@ -118,7 +128,8 @@ def read_posts(blog=BLOG, today=None):
         post = read_post(source)
         status = ("draft" if post.draft else "included" if post.live(today)
                   else f"scheduled for {post.date}")
-        note = "" if 600 <= post.words <= 900 else " (target 600–900)"
+        note = (f" (limit {post.limit:,})" if post.limit != WORD_LIMIT
+                else "" if 600 <= post.words <= 900 else " (target 600–900)")
         print(f"{post.slug} · {status} · {post.words} words{note}", flush=True)
         posts.append(post)
     # An approved article goes live on its own date. Everything it links to

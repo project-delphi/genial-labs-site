@@ -226,6 +226,25 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
                           + "$$" + long_text.strip() + "$$\n\n## References\n\n" + long_text)
         self.assertLess(read_post(source).words, 20)
 
+    def test_flagship_states_its_own_word_limit(self):
+        source = self.draft / "index.qmd"
+        template = source.read_text()
+
+        def write(limit, words=0):
+            source.write_text(template.replace("draft: true", f"draft: true\nword-limit: {limit}")
+                              + "word " * words)
+
+        write(1600, words=1500)
+        self.assertEqual(read_post(source).limit, 1600)
+        write(1400, words=1500)
+        with self.assertRaisesRegex(ValueError, "exceeds the 1,400-word limit"):
+            read_post(source)
+        # The key only raises the limit. It cannot restate it, lower it or switch it off.
+        for bad in ("1000", "600", "none", '"1,600"'):
+            write(bad)
+            with self.assertRaisesRegex(ValueError, "word-limit must be a whole number above 1,000"):
+                read_post(source)
+
 
 class ReleaseWiring(unittest.TestCase):
     """Pages publishes the checked _site/ from the pinned build. Pull requests publish nothing."""
