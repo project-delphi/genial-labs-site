@@ -122,10 +122,15 @@ def integrate(dest, rendered, posts, drafts):
         frame(blog / "posts" / post.slug / "index.html", header, footer, tracking, post, drafts)
 
     # Generated sitemap entries end in index.html, unlike canonical and RSS URLs.
+    # Quarto stamps each entry with a file time, which is the checkout time on a
+    # build server. Use the article dates, so a daily rebuild changes nothing.
     sitemap = ET.parse(blog / "sitemap.xml")
     ET.register_namespace("", "http://www.sitemaps.org/schemas/sitemap/0.9")
-    for loc in sitemap.iterfind(".//{*}loc"):
+    dates = {f"{BASE}/blog/posts/{post.slug}/": post.date for post in posts}
+    for entry in sitemap.iterfind(".//{*}url"):
+        loc = entry.find("{*}loc")
         loc.text = loc.text.removesuffix("index.html")
+        entry.find("{*}lastmod").text = dates.get(loc.text, max(dates.values()))
     sitemap.write(blog / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     with (dest / "robots.txt").open("a") as robots:
         robots.write(f"\nSitemap: {BASE}/blog/sitemap.xml\n")

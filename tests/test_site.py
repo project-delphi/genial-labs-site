@@ -89,6 +89,13 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         old_html = (blog / "posts/approved-example/index.html").read_text()
         self.assertIn('"datePublished": "2026-12-30"', old_html)
         self.assertIn('href="/services/#evaluation"', old_html)
+        # The sitemap is dated by article, so rebuilding on another day changes no file.
+        self.assertEqual(re.findall(r"<lastmod>(.*?)</lastmod>", (blog / "sitemap.xml").read_text()),
+                         ["2026-12-30", "2026-12-30"])
+        first = {file.relative_to(blog): file.read_bytes() for file in blog.rglob("*") if file.is_file()}
+        self.build("--today", "2027-06-01")
+        self.assertEqual({file.relative_to(blog): file.read_bytes()
+                          for file in blog.rglob("*") if file.is_file()}, first)
         # Blog pages count visits with the same script as the seven pages.
         tag = re.search(r'<script async src="https://plausible\.io/[^"]+"></script>',
                         (ROOT / "index.html").read_text())[0]
