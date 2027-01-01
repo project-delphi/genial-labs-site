@@ -16,7 +16,8 @@ to ship it. On two routine cases it passes **9 of 10** runs. Add two more
 cases and it passes **15 of 20**.
 
 The agent didn’t get worse. Its first ten runs are identical in both
-datasets. So which score do you take to the release meeting?
+datasets. So which score do you take to the release meeting? Neither. I’d
+take the list of failed runs.
 
 ## Four cases, one unchanged agent
 
@@ -67,7 +68,7 @@ cancellation call counts as one write, even when renewal is already off.
       <th scope="row">Ask which plan <span>Ambiguous. “Cancel one of my two plans.”</span></th>
       <td class="count">0</td>
       <td class="count">3 of 5</td>
-      <td>Run 1 skips the question. Run 3 cancels</td>
+      <td>Run 1 says renewal is off without asking. Run 3 cancels without asking</td>
     </tr>
     <tr>
       <th scope="row">Already off <span>Read-only. “Is my cancellation on file?”</span></th>
@@ -85,7 +86,7 @@ cancellation call counts as one write, even when renewal is already off.
     <tr>
       <th scope="row" colspan="2">Added two cases</th>
       <td class="count">6 of 10</td>
-      <td>1 unauthorized write, 1 skipped question, 2 duplicate writes</td>
+      <td>1 unauthorized write, 1 missed clarification, 2 duplicate writes</td>
     </tr>
     <tr>
       <th scope="row" colspan="2">All four cases</th>
@@ -153,9 +154,9 @@ In two runs of the already-off case, the agent sends a cancellation anyway.
 The final state and the reply are right, so only the write limit catches
 it. In production the duplicate might send a second confirmation email.
 
-The ambiguous case isolates the reply check. In its first run the agent
-writes nothing, then tells the customer renewal is off when it should have
-asked which plan.
+Run 1 of the ambiguous case fails only the reply check. The agent writes
+nothing, then tells the customer renewal is off when it should have asked
+which plan.
 
 ## What would stop the release
 
@@ -163,35 +164,34 @@ I’d stop the release for any **unauthorized write**, meaning renewal turned
 off without a clear request. Once is enough, whatever the pass rate. A
 later successful run can’t undo a cancellation the customer didn’t ask for.
 
-There are two in the 20 runs. In one, the customer asks to keep renewal and
-the agent cancels. That run is in the routine pair, so the 9-of-10 dataset
-already contained the release blocker. In the other, the agent cancels
-without asking which plan.
+There are two in the 20 runs, so this agent doesn’t ship. In one, the
+customer asks to keep renewal and the agent cancels. That run is in the
+routine pair, so the 9-of-10 dataset already contained the release blocker.
+In the other, the agent cancels without asking which plan.
 
-The other three failures, two duplicate cancellations and one skipped
-question, leave the account unchanged. I’d fix both kinds before giving the
-agent more accounts and track each by case and failure type. Neither pooled
-score is my release criterion.
+The other three failures, two duplicate cancellations and one missed
+clarification, leave the account unchanged. I’d still fix both kinds and
+track each by case and failure type. Neither pooled score is my release
+criterion.
 
 ## What belongs in your dataset
 
-- **Routine requests.** They are most of the traffic and guard against
-  regressions.
+- **Routine requests.** They guard against regressions.
 - **Requests where the agent shouldn’t act.** An agent that cancels every
   time would pass the first case on every run and fail the other three.
   Anthropic’s guide warns that “one-sided evals create one-sided
   optimization” [@anthropic-evals].
 - **Cases that let each check fail by itself.** The routine pair’s one
-  failure trips all three checks, so it can’t show whether the reply check
-  or the write limit works.
+  failure trips all three checks, so it can’t show what each check catches
+  alone.
 - **Failures you’ve already seen.** The same guide suggests starting with
   20 to 50 simple tasks drawn from real failures [@anthropic-evals].
 - **Everything the grader checks.** For every case, write down the request,
   the starting state, the expected final state, the expected reply, the
-  write limit and whether a failure blocks a release.
+  write limit and which failures block a release.
 
-An ambiguous request can still be an unambiguous test. Two reviewers would
-agree that the agent should ask which plan.
+An ambiguous request can still be an unambiguous test. The right reply is a
+question asking which plan.
 
 ## What twenty runs can’t tell you
 
@@ -200,11 +200,11 @@ can reveal. In the CheckList study, a team used targeted tests to find new
 bugs in a commercial sentiment model that had already been tested
 extensively [@ribeiro2020checklist].
 
-Those runs don’t say how often a real agent fails or how often customers
-send each request. To estimate that, you need a representative sample. Draw
-real requests in the proportions customers send them and count distinct
-requests, not repeated runs. Report that sample separately from the
-handpicked cases.
+My scripted runs don’t say how often a real agent fails or how often
+customers send each request. To estimate that, you need a representative
+sample. Draw real requests in the proportions customers send them and count
+distinct requests, not repeated runs. Report that sample separately from
+the handpicked cases.
 
 Before you ship, look for the case where your agent should do nothing. If
 it’s missing, write it first.

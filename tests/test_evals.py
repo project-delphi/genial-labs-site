@@ -206,7 +206,7 @@ class DatasetArticle(unittest.TestCase):
             self.assertIn(f"“{task.request}”", case)
             self.assertEqual(limit, str(task.allowed_writes))
             self.assertEqual(passed, count([r for r in rows if r["task_id"] == task.name]))
-        names = {"unauthorized_write": "unauthorized write", "missing_clarification": "skipped question",
+        names = {"unauthorized_write": "unauthorized write", "missing_clarification": "missed clarification",
                  "duplicate_write": "duplicate write"}
 
         def diagnoses(part):
