@@ -8,6 +8,7 @@ const origin = process.argv[2];
 const article = "/blog/posts/evaluate-ai-agents/";
 const harness = "/blog/posts/python-evaluation-harness/";
 const retrieval = "/blog/posts/measuring-rag-quality/";
+const dataset = "/blog/posts/agent-evaluation-dataset/";
 
 async function checkGrader(page, exhaustive) {
     const lab = page.locator("#grader-lab");
@@ -59,6 +60,18 @@ async function checkRetrieval(page, exhaustive) {
     }
 }
 
+async function checkCases(page) {
+    // The caption names the table. Every row and column keeps a header cell.
+    const table = page.getByRole("table", { name: /^Four scripted support cases/ });
+    assert.equal(await table.count(), 1);
+    assert.equal(await table.getByRole("columnheader").count(), 4);
+    assert.equal(await table.getByRole("rowheader").count(), 7);
+    assert.deepEqual(await table.locator("tfoot .count").allTextContents(),
+                     ["9 of 10", "6 of 10", "15 of 20"]);
+    const card = page.locator(".case-table");
+    assert(await card.evaluate(box => box.scrollWidth <= box.clientWidth), "The case table is clipped");
+}
+
 async function check(browser) {
     const failures = [];
     const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -88,7 +101,7 @@ async function check(browser) {
     await page.waitForURL(origin + "/blog/", { waitUntil: "load" });
     const posts = await page.locator(".article-list a").evaluateAll(items =>
         items.map(item => new URL(item.href).pathname));
-    for (const route of [article, harness, retrieval]) assert(posts.includes(route), route);
+    for (const route of [article, harness, retrieval, dataset]) assert(posts.includes(route), route);
     const others = posts.filter(route => route !== article);
     await page.locator('.article-list a[href$="posts/evaluate-ai-agents/"]').click();
     await page.waitForURL(url => url.href.replace(/index\.html$/, "") === origin + article,
@@ -145,6 +158,7 @@ async function check(browser) {
             }
             if (route === harness) await checkGrader(page, width === 1440);
             if (route === retrieval) await checkRetrieval(page, width === 1440);
+            if (route === dataset) await checkCases(page);
         }
         const slider = page.getByRole("slider");
         const scores = page.locator(".scores dd");
@@ -171,6 +185,9 @@ async function check(browser) {
         assert(await plain.locator(".lab .fallback").isVisible());
         assert(await plain.locator(".lab .controls").isHidden());
     }
+    await plain.goto(origin + dataset);
+    assert(await plain.locator(".case-table caption").isVisible());
+    assert(await plain.locator("#refs").isVisible());
     await plain.close();
     assert.deepEqual(failures, []);
     console.log("No browser errors or automated WCAG violations on the blog. Text fallback verified.");

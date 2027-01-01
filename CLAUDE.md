@@ -7,28 +7,22 @@ in English for a reader with second-year computer science knowledge. Use
 plain language, a concrete engineering decision and evidence the reader can
 inspect. Ravi is an independent consultant working remotely.
 
-**Next assignment** — Expand the [article 3 starter](blog/posts/measuring-rag-quality/index.qmd),
-*Measuring RAG Quality: Retrieval, Grounding, and Failure Modes*, into a
-600–900 word draft. Work in `blog/posts/measuring-rag-quality/`. Read the
-[agent evaluation draft](blog/posts/evaluate-ai-agents/index.qmd) and the
-[Python harness draft](blog/posts/python-evaluation-harness/index.qmd) for
-context. Both are awaiting human review.
+**Current state** — Articles 1–4 are drafts that form the launch batch.
+They are the [agent evaluation](blog/posts/evaluate-ai-agents/index.qmd),
+[Python harness](blog/posts/python-evaluation-harness/index.qmd),
+[RAG quality](blog/posts/measuring-rag-quality/index.qmd) and
+[evaluation dataset](blog/posts/agent-evaluation-dataset/index.qmd) posts.
+All four await Ravi’s final review. No new article is assigned.
 
-1. Read the [experiment guide](experiments/README.md) and run the scripted
-   `rag` suite. Check the current and obsolete versions of the access policy.
-2. Open with the answer that repeats an obsolete policy. Ask readers to
-   predict which scores will change when they swap the source. Hold the reply
-   fixed. Explain why a correct answer can also lack evidence.
-3. Use the two-claim case to explain partial support. Show when to abstain
-   and which examples contribute to each metric. Keep the existing controls,
-   resources, text fallback and tested Python snippet.
-4. Verify primary sources starting with the [roadmap](docs/editorial-roadmap.md).
-   Distinguish our exact-match grader from published metrics. Explain why a
-   claim about a model’s behavior would require a separate experiment.
-5. Give readers a concrete decision about retiring stale policies. Add the
-   service link and contact invitation. Use the [template](docs/post-template.qmd)
-   as a checklist for citations and structure.
-6. Run the checks below, report the results in this conversation and stop at draft.
+1. Apply Ravi’s edits to the batch one article directory at a time. Keep each
+   post’s controls, resources, text fallback and tested Python examples working.
+2. Verify primary sources before adding or changing a claim. Start with the
+   [roadmap](docs/editorial-roadmap.md) and the [experiment guide](experiments/README.md).
+   A claim about a model’s behavior requires a separate experiment.
+3. Use the [template](docs/post-template.qmd) as a checklist for citations,
+   structure, the service link and the contact invitation.
+4. Run the checks below, report the results in this conversation and stop at draft.
+5. Ask Ravi which roadmap item comes next before starting another article.
 
 ## Boundaries
 
@@ -53,12 +47,12 @@ context. Both are awaiting human review.
 ## Start a new article
 
 Use [the template](docs/post-template.qmd) and a lowercase hyphenated slug.
-Only create files that do not already exist. For example, once article 4 is assigned,
-run these commands from the repository root.
+Only create files that do not already exist. For example, once the next article
+is assigned, replace `your-article-slug` and run these commands from the repository root.
 
 ```sh
-mkdir -p blog/posts/agent-evaluation-dataset
-cp -n docs/post-template.qmd blog/posts/agent-evaluation-dataset/index.qmd
+mkdir -p blog/posts/your-article-slug
+cp -n docs/post-template.qmd blog/posts/your-article-slug/index.qmd
 ```
 
 Replace the template metadata, date and prompts before building. The date is
@@ -85,8 +79,8 @@ The listing and RSS feed are automatic. There is no separate index to edit.
   `https://genial-labs.com/` URLs. Assembly makes those links local.
 - Close with one relevant service and a low-pressure invitation to
   [contact Ravi](https://genial-labs.com/contact/). Use
-  [evaluation](https://genial-labs.com/services/#evaluation) for the first two
-  posts and [agents and retrieval](https://genial-labs.com/services/#agents)
+  [evaluation](https://genial-labs.com/services/#evaluation) for posts 1, 2
+  and 4 and [agents and retrieval](https://genial-labs.com/services/#agents)
   for the third. Do not promise outcomes, claim client results or invent availability.
 
 ## Check and hand back

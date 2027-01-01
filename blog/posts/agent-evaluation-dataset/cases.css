@@ -1,0 +1,51 @@
+/* Scoped to the case table. The site and blog stylesheets load first. */
+.case-table {
+    margin: 1.6rem 0;
+    padding: clamp(0.85rem, 3vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    /* Size each column to whole words. The blog default breaks inside them. */
+    overflow-wrap: normal;
+}
+.case-table table { width: 100%; margin: 0; border-collapse: collapse; }
+.case-table caption {
+    padding: 0 0 0.9rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    text-align: left;
+}
+.case-table th, .case-table td {
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    border-top: 1px solid var(--border);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+}
+.case-table th:last-child, .case-table td:last-child { padding-right: 0; }
+.case-table thead th {
+    padding-top: 0;
+    border-top: 0;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 550;
+    vertical-align: bottom;
+}
+.case-table tbody th { color: var(--heading); font-weight: 600; }
+.case-table tbody th span {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 400;
+}
+.case-table .count { white-space: nowrap; }
+.case-table tfoot th, .case-table tfoot td { color: var(--heading); font-weight: 600; }
+.case-table tfoot tr:first-child > * { border-top-color: var(--accent); }
+@media (max-width: 30rem) {
+    .case-table { font-size: 0.8rem; }
+    .case-table th, .case-table td { padding-right: 0.5rem; }
+    .case-table caption, .case-table thead th, .case-table tbody th span { font-size: inherit; }
+}

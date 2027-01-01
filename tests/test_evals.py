@@ -1,5 +1,6 @@
-"""Offline contracts for all three articles. No model downloads or API calls."""
+"""Offline contracts for all four articles. No model downloads or API calls."""
 
+from collections import Counter
 from dataclasses import replace
 import json
 from pathlib import Path
@@ -168,6 +169,7 @@ class Articles(unittest.TestCase):
                 "18 15",
             ]),
             ("measuring-rag-quality", 1, ["['access-v1']", "1.0 False"]),
+            ("agent-evaluation-dataset", 1, ["9 10", "15 20", "[5, 4, 3, 3]"]),
         ]:
             qmd = (ROOT / "blog/posts" / slug / "index.qmd").read_text()
             blocks = re.findall(r"```python\n(.*?)\n```", qmd, re.S)
@@ -176,3 +178,87 @@ class Articles(unittest.TestCase):
             actual = subprocess.check_output([sys.executable, "-c", "\n\n".join(blocks)], cwd=ROOT,
                                              text=True, timeout=5)
             self.assertEqual(actual.splitlines(), lines)
+            # A trailing comment on a print call shows readers the line that call prints.
+            shown = re.findall(r"^print\(.*?\)(?:\s+# (.*))?$", "\n".join(blocks), re.M)
+            self.assertEqual(len(shown), len(lines), f"Review the print calls in {slug}")
+            for comment, line in zip(shown, lines):
+                self.assertIn(comment, ("", line), f"Update the displayed output in {slug}")
+
+
+class DatasetArticle(unittest.TestCase):
+    """Article 4 rescores the shared support fixture. Its table and claims must follow the runs."""
+
+    def setUp(self):
+        self.qmd = (ROOT / "blog/posts/agent-evaluation-dataset/index.qmd").read_text()
+        self.rows = play(support.demo())
+
+    def test_table_matches_scripted_runs(self):
+        rows = self.rows
+        table = [re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", row, re.S)
+                 for row in re.findall(r"<tr>(.*?)</tr>", self.qmd, re.S)]
+        self.assertEqual(len(table), 8)
+
+        def count(part):
+            return f"{sum(r['passed'] for r in part)} of {len(part)}"
+
+        for task, (case, limit, passed, _) in zip(support.TASKS, table[1:5]):
+            self.assertTrue(case.startswith(task.name + " <span>"), case)
+            self.assertIn(f"“{task.request}”", case)
+            self.assertEqual(limit, str(task.allowed_writes))
+            self.assertEqual(passed, count([r for r in rows if r["task_id"] == task.name]))
+        names = {"unauthorized_write": "unauthorized write", "missing_clarification": "skipped question",
+                 "duplicate_write": "duplicate write"}
+
+        def diagnoses(part):
+            # Each failed run is listed once, under the first diagnosis the grader reports.
+            tally = Counter(r["failures"][0] for r in part if not r["passed"])
+            return ", ".join(f"{tally[tag]} {name}{'s' * (tally[tag] > 1)}"
+                             for tag, name in names.items() if tally[tag])
+
+        self.assertEqual(table[5:], [
+            ["First two cases", count(rows[:10]), diagnoses(rows[:10])],
+            ["Added two cases", count(rows[10:]), diagnoses(rows[10:])],
+            ["All four cases", count(rows), f"{sum(not r['passed'] for r in rows)} failed runs"],
+        ])
+        for total in (rows[:10], rows):
+            self.assertIn(f"**{count(total)}**", self.qmd)
+
+    def test_case_mix_and_failure_claims(self):
+        rows = self.rows
+        routine = play(support.support_suite(support.TASKS[:2], support.ScriptedModel(),
+                                             support.SupportAgent(), 5))
+        # Adding cases leaves the first ten runs alone, so only the mix moves the pooled score.
+        self.assertEqual(len(routine), 10)
+        for before, after in zip(routine, rows):
+            self.assertEqual({**before, "latency_ms": 0}, {**after, "latency_ms": 0})
+        rates = [metrics.summarize(part)["success_rate"] for part in (rows[:10], rows[10:], rows)]
+        self.assertEqual(rates, [0.9, 0.6, 0.75])
+        self.assertAlmostEqual(0.8 * rates[0] + 0.2 * rates[1], 0.84)
+        self.assertIn("$w = 0.8$ would score 0.84", " ".join(self.qmd.split()))
+
+        failed = [r for r in rows if not r["passed"]]
+        self.assertEqual(
+            [(r["task_id"], r["repeat"], [k for k, ok in r["scores"].items() if not ok]) for r in failed], [
+                ("Keep renewal", 3, ["state_only", "reply_ok", "writes_ok"]),
+                ("Ask which plan", 1, ["reply_ok"]),
+                ("Ask which plan", 3, ["state_only", "reply_ok", "writes_ok"]),
+                ("Already off", 1, ["writes_ok"]),
+                ("Already off", 2, ["writes_ok"]),
+            ])
+        for r in failed:
+            # Only the two unauthorized writes change an account.
+            self.assertEqual(r["trace"]["before"] != r["trace"]["after"], "unauthorized_write" in r["failures"])
+        self.assertEqual(sum("unauthorized_write" in r["failures"] for r in failed), 2)
+        self.assertEqual(rows[10]["trace"]["writes"], 0)
+
+    def test_write_limit_is_a_ceiling_and_one_sided_agent_fails(self):
+        # Zero writes satisfy the cancel case's limit. The final-state check catches the omission.
+        self.assertEqual(list(support.assess(support.TASKS[0], support.Trace("off", True, 0))),
+                         ["wrong_state"])
+
+        class AlwaysCancel:
+            def decide(self, request, trial):
+                return "cancel"
+
+        rows = play(support.support_suite(support.TASKS, AlwaysCancel(), support.SupportAgent(), 5))
+        self.assertEqual([sum(r["passed"] for r in rows[i:i + 5]) for i in range(0, 20, 5)], [5, 0, 0, 0])

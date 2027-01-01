@@ -1,6 +1,6 @@
 # Reproduce the Genial Labs exercises
 
-The three drafts use the same offline runner. Every answer, policy and support
+The four drafts use the same offline runner. Every answer, policy and support
 request is fictional. The examples test how the graders behave. They cannot
 estimate a model’s reliability, latency or cost.
 
@@ -38,7 +38,7 @@ It cannot interrupt a call in progress. A task and repeat share a seed across
 variants. The scripted answers ignore that seed. Timings measure local Python
 work. Both suites make zero model calls and use zero tokens and retries.
 
-## Articles 1 and 2 · Support
+## Articles 1, 2 and 4 · Support
 
 [support_demo.py](support_demo.py) defines the four tasks. `Model.decide` picks
 an action. `Agent.run` applies it to a fresh account and records the reply,
@@ -57,6 +57,12 @@ The paired change subtracts each task’s state-only pass rate from its full pas
 rate, then averages the differences. The illustrative 95% percentile interval
 resamples whole task pairs 2,000 times. Four hand-picked tasks provide no basis
 for a population claim. Never treat the 20 attempts as independent tasks.
+
+Article 4 changes only the list of tasks. The first two pass 9 of their 10 runs.
+All four pass 15 of 20, with 5, 4, 3 and 3 passes per task. The first ten runs
+are identical in both lists, so the pooled rate falls from 90% to 75% because
+of the added tasks. `allowed_writes` is an upper limit. A trace with fewer
+writes satisfies it, and the state check catches a missing cancellation.
 
 ## Article 3 · Retrieval
 

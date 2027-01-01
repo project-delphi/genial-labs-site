@@ -1,8 +1,9 @@
 # Genial Labs editorial roadmap
 
-The first three articles share a fictional subscription support agent. Readers
-should be able to move from a release decision, through the implementation, to
-a diagnosis of a retrieval failure. Keep each article independently readable.
+The first four articles share a fictional subscription support agent. Readers
+should be able to move from a release decision, through the implementation and
+a diagnosis of a retrieval failure, to the choice of test cases. Keep each
+article independently readable.
 Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 
 ## Flagships
@@ -11,7 +12,10 @@ Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 |---|---|---|
 | 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · draft | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. Human review pending. |
 | 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · draft | Reproduce the three false passes and inspect the proposed write restrictions. Human review pending. |
-| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · exercise ready | Claude drafts this article next. Explain the fixed answers, versioned policies and evidence controls. Check the cases with missing denominators separately. |
+| 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · draft | Hold six scripted replies fixed and swap the evidence. Reproduce the outdated-policy result. Check the cases with missing denominators separately. Human review pending. |
+
+Articles 1–4 form the launch batch. Every one stays `draft: true` until Ravi
+approves it after one final review of the batch.
 
 Reproduce the exercises using the [offline guide](../experiments/README.md).
 Article 3 separates source recall, claim support, correctness and the decision
@@ -23,7 +27,7 @@ how its definitions and methods differ before citing it.
 
 | # | Working question | Experiment or control |
 |---|---|---|
-| 4 | What belongs in an agent test set? | Mix routine, ambiguous and costly requests. |
+| 4 | [What Belongs in an Agent Evaluation Dataset?](../blog/posts/agent-evaluation-dataset/index.qmd) · draft | Add an ambiguous request and a read-only request to two routine ones. Hold the scripted runs and the full grader fixed. Human review pending. |
 | 5 | Can two tool traces both be right? | Compare alternative paths under the same state constraints. |
 | 6 | When can you trust an LLM judge? | Compare false acceptance and rejection against held-out human judgments. |
 | 7 | When does one successful attempt count? | Compare retry policies with the cost of verification. |

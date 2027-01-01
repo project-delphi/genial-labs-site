@@ -21,7 +21,7 @@ plan. The new blog covers decisions a startup team faces when shipping AI.
 | One source for the site's navigation | The assembler reads the wordmark, skip link, six navigation links, booking URL and footer from the homepage. The narrow header is already sized for six links. |
 | A separate render for review | A review feed can contain drafts. The default render never receives their folders. A failed check leaves the previous complete output in place. |
 | Static HTML, native MathML and optional local JavaScript | Reading an article, following citations and understanding the example work without an inference service. The widget has a text fallback. |
-| One offline runner for three articles | Rescoring identical support traces isolates a grader change. Holding answers fixed while varying the policy text isolates evidence checks. Both exercises work without model access. |
+| One offline runner for four articles | Rescoring identical support traces isolates a grader change. Scoring a subset of the same tasks isolates a change in case mix. Holding answers fixed while varying the policy text isolates evidence checks. Every exercise works without model access. |
 | Separate fixture export and site assembly | The [exporter](../experiments/genial_evals/fixtures.py) regenerates article JSON from fictional examples only. The site reads the reviewed JSON. No run logs, credentials or inference code enter the rendered site. |
 
 ## From source to output
@@ -81,9 +81,10 @@ break a link deliberately. They verify the last good build survives. The
 [offline tests](../tests/test_evals.py) cover checkpoint recovery, grading,
 paired resampling and evidence checks. See the [experiment guide](../experiments/README.md)
 for the data definitions. Quarto never executes article code. Tests run the
-reviewed Python examples from each flagship, including the three consecutive
-blocks in article 2. Review changes to these snippets before running tests on
-a machine with access to private data.
+reviewed Python examples from each article, including the three consecutive
+blocks in article 2. They compare the printed output with the values displayed
+beside each call and the article 4 table with the scripted runs. Review changes
+to these snippets before running tests on a machine with access to private data.
 
 ### Optional browser tests
 
@@ -100,10 +101,10 @@ tests/node_modules/.bin/playwright install chromium
 The browser script starts a temporary server on the loopback interface and
 closes it on exit. It tests 320, 390, 768 and 1440 pixel widths, checks the
 header, legacy campaign redirects, newsletter and booking paths, keyboard
-navigation and all three no-JavaScript fallbacks. At desktop width it checks
-all 40 support grading combinations and all 18 retrieval cases against their
-fixtures. It runs axe at the narrowest and widest sizes. Set
-`QA_SCREENSHOTS=.quarto/qa` for local screenshots.
+navigation, all three no-JavaScript fallbacks and the article 4 table. At
+desktop width it checks all 40 support grading combinations and all 18
+retrieval cases against their fixtures. It runs axe at the narrowest and
+widest sizes. Set `QA_SCREENSHOTS=.quarto/qa` for local screenshots.
 Manually inspect long equations, narrow screens, focus order and screen reader
 output before release. Automated checks cover only part of accessibility.
 
