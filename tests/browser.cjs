@@ -85,15 +85,16 @@ async function check(browser) {
     const baseline = await links();
     assert.equal(baseline.length, 7);
     await page.locator('main a[href="/blog/"]').click();
-    assert.equal(page.url(), origin + "/blog/");
+    await page.waitForURL(origin + "/blog/", { waitUntil: "load" });
     const posts = await page.locator(".article-list a").evaluateAll(items =>
         items.map(item => new URL(item.href).pathname));
     for (const route of [article, harness, retrieval]) assert(posts.includes(route), route);
     const others = posts.filter(route => route !== article);
     await page.locator('.article-list a[href$="posts/evaluate-ai-agents/"]').click();
-    assert.equal(page.url().replace(/index\.html$/, ""), origin + article);
+    await page.waitForURL(url => url.href.replace(/index\.html$/, "") === origin + article,
+                          { waitUntil: "load" });
     await page.locator(".back-link").click();
-    assert.equal(page.url(), origin + "/blog/");
+    await page.waitForURL(origin + "/blog/", { waitUntil: "load" });
 
     for (const [old, target] of [["contact", "/contact/"], ["writing", "/writing/"],
                                  ["newsletter", "/writing/#newsletter"], ["work-sofi", "/work/#work-sofi"]]) {
