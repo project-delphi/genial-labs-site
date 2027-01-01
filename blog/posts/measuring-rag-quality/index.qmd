@@ -24,8 +24,9 @@ that a language model can use when writing its reply [@lewis2020rag].
 The exercise scores six scripted replies about fictional policies. Each
 reply stays fixed while the evidence available to the grader changes.
 
-- **Top match** supplies one result ranked by the number of distinct words
-  it shares with the question. The search includes obsolete documents.
+- **Top match** ranks documents by how many distinct words from the question
+  appear in their title or text. The search includes obsolete documents and
+  returns the top result.
 - **Reference** supplies the current sources chosen by hand for the question.
 - **No evidence** supplies no documents.
 
@@ -68,13 +69,15 @@ Start with “Outdated policy.” Before you switch from **Top match** to
 
 ## What changes when you swap the source?
 
-In “Outdated policy,” **Top match** returns `access-v1`. Source recall is
-0/1 because the required current document is missing. Grounding is 1/1
-because the old document supports the one claim. The answer is wrong.
+In “Outdated policy,” **Top match** returns `access-v1`. Its title shares
+four search terms with the question. `access-v2` shares just one. Source recall
+is 0/1 because the required current policy is missing. **Claims backed**,
+also called grounding, is 1/1 because the old policy backs the one claim.
 
 **Reference** supplies `access-v2`. Recall rises to 1/1 and grounding falls
-to 0/1. The same reply is still wrong. Choosing to answer remains
-appropriate because the question has an answer in the current policy.
+to 0/1. The reply is still wrong. The **Answer correct** and **Answer or
+abstain** scores stay fixed across all three conditions because both
+compare the same reply with the current policy.
 
 “Right answer, wrong source” asks the same question and gives the current
 answer. It scores as correct even with **No evidence**. Only **Reference**
@@ -96,35 +99,39 @@ Recall is 1/1 and grounding is 0/1 under both **Top match** and **Reference**.
 The policy leaves that question unanswered, so abstaining is appropriate.
 “Unnecessary abstention” declines to answer a covered question about the
 next renewal charge even when its current policy is in the context.
+Switch to **No evidence** and the widget still marks that abstention wrong.
+The check asks whether the current policy covers the question.
 
-For a question the policy leaves open, I’d have the assistant explain the
-gap and route the customer to a person. When the assistant has evidence
-for only part of a reply, I’d have it answer the supported part and
-retrieve again or escalate the rest.
+In production, I’d withhold any claims the assistant lacks evidence for
+and have it search again or escalate. If the policy leaves the question
+open, the assistant can explain the gap and route the customer to a person.
 
 ## Four checks with different denominators
 
 **Source recall** is the fraction of required document IDs present.
-The average includes the five cases that have required sources.
+The average includes the five cases with required sources, including
+“Unnecessary abstention.” A result can have full recall while supplying
+irrelevant documents.
 
 **Claims backed** is the fraction of a reply’s claims found verbatim in
-the supplied documents. The average includes the four cases that answer.
+the supplied documents. The suite averages one fraction per case across
+the four cases that answer.
 
 **Answer correct** checks whether the reply’s entire claim set matches
-the current reference answer. Two of the four replies are correct in
-every condition.
+the current reference answer. It applies to the four cases that answer.
+Two replies are correct in every condition.
 
 **Answer or abstain** checks whether the scripted choice to answer matches
 coverage by the current policy. It applies to all six cases. A dash marks
 a score with no applicable denominator. An abstention receives a dash
 for both grounding and correctness.
 
-The grader uses hand-written claims and checks for exact matches, so it
-misses faithful paraphrases. The RAGAS paper’s faithfulness metric uses a
-language model to extract claims from a reply and judge which claims follow
-from the supplied context. Its score is the fraction the model judges
-supported [@es2024ragas]. Our recall score can be perfect even if the
-retriever also supplies irrelevant material.
+We list the claims by hand and match them verbatim. That can miss a
+faithful paraphrase. In the RAGAS paper, a language model uses the question
+and reply to extract statements, then judges which follow from the
+supplied context. Faithfulness is the fraction it judges supported
+[@es2024ragas]. Both methods measure support relative to the supplied
+text, which can include an outdated policy.
 
 ## Reproduce the outdated-policy result
 
@@ -154,12 +161,18 @@ whether the model abstains where it should.
 
 ## Decide when to retire a policy
 
-I’d exclude superseded versions from searches about current policy and
-keep an archive with effective dates for historical questions. Put both
-versions in a regression fixture. Block the release if the old version
-reaches the assistant on a current-policy test, even if the reply happens
-to be right. Also check that the required current source reaches the
-assistant and that the reply is correct and fully supported.
+Try the snippet with `right-without-support` and give `retrieve` the
+argument `k=2`. The search returns both policies. The reply passes the
+grader with full recall and grounding while the old policy is still in
+the context.
+
+I’d exclude superseded versions from current-policy searches and keep
+an archive with effective dates for historical questions. Put both
+versions in a regression fixture and use the same retrieval depth as
+production. Block the release if an obsolete version reaches the assistant
+on a current-policy test. For covered questions, require the current sources
+and a correct, fully supported reply. Include an uncovered question to check
+that the assistant abstains.
 
 ::: {.consulting}
 If you’re deciding which sources an assistant should use, I can help with
