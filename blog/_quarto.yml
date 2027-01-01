@@ -1,0 +1,31 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - posts/*/index.qmd
+
+website:
+  title: Genial Labs
+  site-url: https://genial-labs.com/blog/
+  description: Practical experiments in AI reliability and statistical machine learning by Ravi Kalia.
+  draft-mode: gone
+  search: false
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
+
+lang: en
+format:
+  html:
+    theme: none
+    css: styles/blog.css
+    html-math-method: mathml
+    canonical-url: true
+    code-copy: false
+    anchor-sections: false
+    syntax-highlighting: none
+    toc: false
+    pandoc-args: ["--fail-if-warnings"]
+execute:
+  enabled: false

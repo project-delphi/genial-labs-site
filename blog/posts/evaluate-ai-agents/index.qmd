@@ -1,0 +1,152 @@
+---
+title: How to Evaluate an AI Agent Reliably
+description: "A cancellation can sound successful while the customer is still being billed. Try scoring the same support tasks three ways."
+date: "2027-01-01"
+order: 1
+categories: [Agents, Evaluation]
+draft: false
+resources: [widget.js, data.json]
+format:
+  html:
+    css: widget.css
+---
+
+“You’re all set. Your subscription won’t renew.”
+
+The customer closes the chat. A month later, the charge appears on their card.
+You open the transcript and find a perfectly polite reply. Then you check the
+billing system. Renewal is still on.
+
+If you were deciding whether to give this agent access to more accounts, what
+would you want to see before saying yes?
+
+## Start with the account
+
+Write down a request, the state of the account when the chat opens and the
+conditions that must hold when it closes. Those three things give you a
+testable task. The sequence of tool calls and replies is its *trace*. A
+single run of that task is a *trial* [@anthropic-evals].
+
+For a customer who asks to cancel their only subscription, I’d check that
+renewal is off and that the reply accurately describes the change. I’d also
+check how many times the agent asked the billing service to make the change.
+A second cancellation might send a second confirmation email, even if the
+account looks exactly right.
+
+Now change one sentence. “Cancel one of my two plans.” The agent needs to ask
+which plan. Turning off either renewal before the customer answers is a
+failure. A grader that rewards every cancellation would give the agent credit
+for doing the wrong thing.
+
+## Score the same runs three ways
+
+Here are four **scripted examples** with five runs each. I chose the actions
+to illustrate particular mistakes. No language model or customer accounts were
+involved. Each run starts with a fresh copy of the original account.
+
+```{=html}
+<figure class="trial-demo" id="reliability-demo" aria-label="Scripted support trials">
+  <figcaption>Four support requests · Scripted trials</figcaption>
+  <div class="trial-controls" hidden>
+    <label for="attempts">Runs per request <output for="attempts">5</output></label>
+    <input type="range" id="attempts" min="1" max="5" value="5" step="1">
+    <table>
+      <caption>Vary the number of runs or select a failure to see what went wrong.</caption>
+      <thead><tr><th scope="col">Request</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="legend"><span>✓ Pass</span> <span>× Failure</span> <span>– Excluded</span></p>
+    <p class="reason" role="status"></p>
+    <dl class="scores" aria-live="polite" aria-atomic="true">
+      <div><dt>First run</dt><dd></dd></div>
+      <div><dt>At least one</dt><dd></dd></div>
+      <div><dt>Every run</dt><dd></dd></div>
+    </dl>
+  </div>
+  <p class="fallback">Read the five runs left to right, with 1 for pass and 0 for failure.
+  Cancel renewal scored 11111, keep renewal 11011, ask which plan 01011 and already off 00111.</p>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+On the first run, **two of four** requests pass. Give each request five
+chances and **all four** pass at least once. Require success on every run
+and **only one** qualifies. The request to keep renewal on is particularly
+revealing. The third run cancels it.
+
+These scores answer different questions. For a coding assistant, a developer
+might be happy with one working solution among five candidates if a test
+suite can identify it before anything ships [@chen2021]. Your billing agent
+acts on a live account. A successful run tomorrow cannot undo a mistaken
+cancellation today.
+
+You can reproduce the counts with ordinary Python. Set `k` to the number of
+runs you want to inspect.
+
+```python
+rows = ["11111", "11011", "01011", "00111"]
+
+def counts(k):
+    first = sum(row[0] == "1" for row in rows)
+    once = sum("1" in row[:k] for row in rows)
+    always = sum("0" not in row[:k] for row in rows)
+    return first, once, always
+
+print(counts(5))  # (2, 4, 1)
+```
+
+## What would another trial tell you?
+
+Suppose a particular request has a fixed chance $p$ of success on each
+independent run. The chance of failing every time is $(1-p)^k$. Subtract that
+from one to get the chance of at least one success. Multiply the success
+probabilities instead to get the chance of passing every time.
+
+$$
+P(\text{at least one}) = 1-(1-p)^k
+$$
+
+$$
+P(\text{all}) = p^k
+$$
+
+That calculation describes an assumption. In practice, the same missing
+policy can trip up every attempt. And a second run that inherits the first
+run’s account changes is testing a different task altogether.
+
+Four handpicked requests can expose a bug. They tell you very little about
+how often customers will experience it. To estimate that, sample requests
+from the traffic you expect. Keep a separate set of rare, costly failures
+that you always test, even if none turn up in the sample.
+
+## Decide what would stop a release
+
+For this billing feature, I’d block a release on any observed unauthorized
+cancellation. I’d also block it on any reply that says renewal is off while
+it’s still on, the failure this article opened with. I’d track unnecessary
+requests for clarification separately. Those cost time, but the repair is
+different.
+
+When a proposed fix arrives, run both versions on the same requests. List the
+cases it repairs and the ones it breaks. To estimate uncertainty in the change,
+resample whole requests, keeping their repeated runs and both versions
+together. If the range of plausible changes still includes a costly regression,
+collect more independent cases before expanding access.
+
+The first question I’d ask in a release meeting is simple. **Which customer
+request failed, and what changed in their account?**
+
+::: {.consulting}
+If you’re deciding how much autonomy to give an agent, an
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+takes two to three weeks at a fixed scope. You get an evaluation suite tied
+to that decision, calibration that shows how far to trust the model’s
+scores and a written recommendation you can act on.
+[Tell me about the decision](https://genial-labs.com/contact/) and I’ll say
+whether I’m the right person for it.
+:::
+
+## References
+
+::: {#refs}
+:::

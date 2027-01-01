@@ -1,0 +1,11 @@
+```{=html}
+<ol class="list article-list">
+<% for (const item of items) { %>
+<li <%= metadataAttrs(item) %>>
+  <div class="article-meta"><% if (item.draft) { %><span class="draft-label">Draft</span> · <% } %><%= item.date %> · <%= item.categories.join(" · ") %></div>
+  <h3><a href="<%- item.path %>"><%= item.title %></a></h3>
+  <p><%= item.description %></p>
+</li>
+<% } %>
+</ol>
+```

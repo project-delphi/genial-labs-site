@@ -2,3 +2,12 @@
 # Local reference material, not part of the site
 *.pdf
 _site/
+_preview/
+.quarto/
+__pycache__/
+.venv*/
+.env
+.env.*
+experiments/runs/
+experiments/cache/
+tests/node_modules/

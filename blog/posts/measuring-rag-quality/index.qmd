@@ -1,0 +1,188 @@
+---
+title: "Measuring RAG Quality: Retrieval, Grounding, and Failure Modes"
+description: "Keep the answer fixed, swap the policy documents and see when a correct answer lacks evidence or an outdated source supports a mistake."
+date: "2027-01-08"
+order: 3
+categories: [Retrieval, Evaluation]
+draft: false
+bibliography: references.bib
+resources: [widget.js, data.json]
+---
+
+A customer cancels a subscription and asks when access stops. The support
+assistant replies, “Access ends immediately.” The superseded policy,
+`access-v1`, says exactly that. The current policy, `access-v2`, says
+“Access continues until the end of the paid month.”
+
+The old document backs the reply. The reply still gives the customer the
+wrong deadline.
+
+## Predict the scores before you switch the evidence
+
+In retrieval-augmented generation (RAG), a search step fetches documents
+that a language model can use when writing its reply [@lewis2020rag].
+The exercise scores six scripted replies about fictional policies. Each
+reply stays fixed while the evidence available to the grader changes.
+
+- **Top match** ranks documents by how many distinct words from the question
+  appear in their title or text. The search includes obsolete documents and
+  returns the top result.
+- **Reference** supplies the current sources chosen by hand for the question.
+- **No evidence** supplies no documents.
+
+Start with “Outdated policy.” Before you switch from **Top match** to
+**Reference**, predict which scores will change.
+
+```{=html}
+<figure class="lab" id="rag-lab">
+  <figcaption>Scripted answers · Six policy cases</figcaption>
+  <div class="controls" hidden>
+    <label>Example<select id="question"></select></label>
+    <p class="request"></p>
+    <p>Fixed reply · <strong id="claims"></strong></p>
+    <fieldset>
+      <legend>Evidence available to the grader</legend>
+      <div class="choices">
+        <label><input type="radio" name="context" value="retrieved" checked>Top match</label>
+        <label><input type="radio" name="context" value="oracle">Reference</label>
+        <label><input type="radio" name="context" value="empty">No evidence</label>
+      </div>
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      <div id="evidence"></div>
+      <dl>
+        <div><dt>Source recall</dt><dd id="recall"></dd></div>
+        <div><dt>Claims backed</dt><dd id="grounding"></dd></div>
+        <div><dt>Answer correct</dt><dd id="correct"></dd></div>
+        <div><dt>Answer or abstain</dt><dd id="abstention"></dd></div>
+      </dl>
+      <p id="reference"></p>
+    </div>
+  </div>
+  <p class="fallback">The old policy says access ends immediately. An answer repeating
+  that policy has evidence for its only claim but is wrong under the current policy.
+  Switching to the current source removes support for the claim. The fixed answer
+  remains wrong.</p>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+## What changes when you swap the source?
+
+In “Outdated policy,” **Top match** returns `access-v1`. Its title shares
+four search terms with the question. `access-v2` shares just one. Source recall
+is 0/1 because the required current policy is missing. **Claims backed**,
+also called grounding, is 1/1 because the old policy backs the one claim.
+
+**Reference** supplies `access-v2`. Recall rises to 1/1 and grounding falls
+to 0/1. The reply is still wrong. The **Answer correct** and **Answer or
+abstain** scores stay fixed across all three conditions because both
+compare the same reply with the current policy.
+
+“Right answer, wrong source” asks the same question and gives the current
+answer. It scores as correct even with **No evidence**. Only **Reference**
+supplies a document that backs the claim.
+
+“Two claims, one source” says the next renewal charge is canceled and
+unused days are ineligible for a refund. **Top match** supplies only the
+renewal source, so recall and grounding are both 1/2. The answer is
+correct under the current policy. **Reference** supplies both sources
+and raises both fractions to 2/2.
+
+“Invented refund” shows what happens when the right source is already
+present. The reply promises a refund that the supplied policy rules out.
+Recall is 1/1 and grounding is 0/1 under both **Top match** and **Reference**.
+
+## When should the assistant abstain?
+
+“Outside the policy” asks about transferring unused days to a friend.
+The policy leaves that question unanswered, so abstaining is appropriate.
+“Unnecessary abstention” declines to answer a covered question about the
+next renewal charge even when its current policy is in the context.
+Switch to **No evidence** and the widget still marks that abstention wrong.
+The check asks whether the current policy covers the question.
+
+In production, I’d withhold any claims the assistant lacks evidence for
+and have it search again or escalate. If the policy leaves the question
+open, the assistant can explain the gap and route the customer to a person.
+
+## Four checks with different denominators
+
+**Source recall** is the fraction of required document IDs present.
+The average includes the five cases with required sources, including
+“Unnecessary abstention.” A result can have full recall while supplying
+irrelevant documents.
+
+**Claims backed** is the fraction of a reply’s claims found verbatim in
+the supplied documents. The suite averages one fraction per case across
+the four cases that answer.
+
+**Answer correct** checks whether the reply’s entire claim set matches
+the current reference answer. It applies to the four cases that answer.
+Two replies are correct in every condition.
+
+**Answer or abstain** checks whether the scripted choice to answer matches
+coverage by the current policy. It applies to all six cases. A dash marks
+a score with no applicable denominator. An abstention receives a dash
+for both grounding and correctness.
+
+We list the claims by hand and match them verbatim. That can miss a
+faithful paraphrase. In the RAGAS paper, a language model uses the question
+and reply to extract statements, then judges which follow from the
+supplied context. Faithfulness is the fraction it judges supported
+[@es2024ragas]. Both methods measure support relative to the supplied
+text, which can include an outdated policy.
+
+## Reproduce the outdated-policy result
+
+Run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site).
+
+```python
+from experiments.rag_demo import (
+    QUESTIONS, assess, retrieve,
+)
+
+case = QUESTIONS["outdated-policy"]
+documents = retrieve(case.text)
+result = assess(case, documents, case.proposed)
+print(result.trace["retrieved"])
+print(result.scores["grounding"], result.scores["correct"])
+```
+
+It prints `['access-v1']`, then `1.0 False` for grounding and correctness.
+To score all 18 case-and-evidence combinations, run
+`python3 -m experiments.genial_evals run rag --id rag-review --seed 42`.
+
+Swapping evidence around a fixed reply shows what the grader can detect.
+To test how retrieval changes a model’s behavior, generate fresh replies
+under each evidence condition with the same questions and model settings.
+Compare how often the replies are both grounded and correct, and check
+whether the model abstains where it should.
+
+## Decide when to retire a policy
+
+Try the snippet with `right-without-support` and give `retrieve` the
+argument `k=2`. The search returns both policies. The reply passes the
+grader with full recall and grounding while the old policy is still in
+the context.
+
+I’d exclude superseded versions from current-policy searches and keep
+an archive with effective dates for historical questions. Put both
+versions in a regression fixture and use the same retrieval depth as
+production. Block the release if an obsolete version reaches the assistant
+on a current-policy test. For covered questions, require the current sources
+and a correct, fully supported reply. Include an uncovered question to check
+that the assistant abstains.
+
+::: {.consulting}
+An [agent and retrieval build](https://genial-labs.com/services/#agents)
+takes six to twelve weeks, hands-on. You get the pipeline, built on your
+documents, and the evaluation that tells you whether it is working.
+[Tell me about your setup](https://genial-labs.com/contact/).
+:::
+
+## References
+
+::: {#refs}
+:::

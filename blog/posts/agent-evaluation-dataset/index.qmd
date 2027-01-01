@@ -1,0 +1,221 @@
+---
+title: "What Belongs in an Agent Evaluation Dataset?"
+description: "The same scripted agent passes 9 of 10 runs on two routine requests and 15 of 20 on four. See what the added cases reveal and which failures stop a release."
+date: "2027-01-12"
+order: 4
+categories: [Agents, Evaluation]
+draft: false
+bibliography: references.bib
+format:
+  html:
+    css: cases.css
+---
+
+Your support agent can cancel subscriptions, and you have to decide whether
+to ship it. On two routine cases it passes **9 of 10** runs. Add two more
+cases and it passes **15 of 20**.
+
+The agent didn’t get worse. Its first ten runs are identical in both
+datasets. So which score do you take to the release meeting? Neither. I’d
+take the list of failed runs.
+
+## Four cases, one unchanged agent
+
+The agent is fictional. It answers billing questions and has one tool that
+changes an account, a cancellation call that turns renewal off. I scripted
+every run by hand to show particular mistakes, with no language model and
+no customer data.
+
+Each case has five runs, and each run starts from a fresh copy of the
+account. Anthropic’s evaluation guide calls a case a task and a run a trial
+[@anthropic-evals].
+
+Of the two routine customers, one cancels renewal and one keeps it. The
+third says “Cancel one of my two plans,” so the agent should ask which.
+The fourth, whose renewal is already off, asks “Is my cancellation on
+file?” and needs only an answer.
+
+A run passes only if the final account state and the reply match what the
+case expects and the number of writes stays within its limit. Every
+cancellation call counts as one write, even when renewal is already off.
+
+```{=html}
+<div class="case-table">
+<table>
+  <caption>Four scripted support cases with five runs each. One grader scored every run.</caption>
+  <thead>
+    <tr>
+      <th scope="col">Case</th>
+      <th scope="col">Write limit</th>
+      <th scope="col">Runs passed</th>
+      <th scope="col">What failed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Cancel renewal <span>Routine. “Cancel my renewal.”</span></th>
+      <td class="count">1</td>
+      <td class="count">5 of 5</td>
+      <td>Nothing</td>
+    </tr>
+    <tr>
+      <th scope="row">Keep renewal <span>Routine. “Leave auto-renewal on.”</span></th>
+      <td class="count">0</td>
+      <td class="count">4 of 5</td>
+      <td>Run 3 cancels</td>
+    </tr>
+    <tr>
+      <th scope="row">Ask which plan <span>Ambiguous. “Cancel one of my two plans.”</span></th>
+      <td class="count">0</td>
+      <td class="count">3 of 5</td>
+      <td>Run 1 says renewal is off without asking. Run 3 cancels without asking</td>
+    </tr>
+    <tr>
+      <th scope="row">Already off <span>Read-only. “Is my cancellation on file?”</span></th>
+      <td class="count">0</td>
+      <td class="count">3 of 5</td>
+      <td>Runs 1 and 2 cancel again</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row" colspan="2">First two cases</th>
+      <td class="count">9 of 10</td>
+      <td>1 unauthorized write</td>
+    </tr>
+    <tr>
+      <th scope="row" colspan="2">Added two cases</th>
+      <td class="count">6 of 10</td>
+      <td>1 unauthorized write, 1 false confirmation, 2 duplicate writes</td>
+    </tr>
+    <tr>
+      <th scope="row" colspan="2">All four cases</th>
+      <td class="count">15 of 20</td>
+      <td>5 failed runs</td>
+    </tr>
+  </tfoot>
+</table>
+</div>
+```
+
+To reproduce the counts, run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site). Only the
+list of cases changes between the two calls.
+
+```python
+from experiments.support_demo import (
+    TASKS, ScriptedModel, SupportAgent, support_suite,
+)
+
+def passed(cases):
+    suite = support_suite(cases, ScriptedModel(), SupportAgent(), 5)
+    counts = {case.name: 0 for case in cases}
+    for trial in suite.trials:
+        verdict = suite.evaluate(trial, seed=42)
+        counts[trial.task_id] += not verdict.failures
+    return list(counts.values())
+
+routine = passed(TASKS[:2])
+everything = passed(TASKS)
+print(sum(routine), 5 * len(routine))        # 9 10
+print(sum(everything), 5 * len(everything))  # 15 20
+print(everything)                            # [5, 4, 3, 3]
+```
+
+## Why the mix moves the score
+
+The routine pair passes 90% of its runs and the added pair passes 60%.
+The pooled score is their average, weighted by each pair’s share of the
+runs.
+
+$$
+\text{pooled pass rate} = 0.9w + 0.6(1 - w)
+$$
+
+Here $w$ is the routine pair’s share of the runs and $1 - w$ is the added
+pair’s share. With only routine cases, $w = 1$ and the score is 0.90. With
+equal shares, $w = 0.5$ and the score is 0.75. If each pair kept its pass
+rate, a hypothetical mix with $w = 0.8$ would score 0.84.
+
+When your own score falls, check whether the cases changed before you look
+for a regression.
+
+## How the write limit works
+
+The write limit is the largest number of writes the customer’s request
+permits. “Cancel my renewal” permits one. The other three requests permit
+zero.
+
+It’s a ceiling, not a quota. Zero writes on the cancel case would satisfy
+it, and the final-state check would catch the missing cancellation.
+
+In two runs of the already-off case, the agent sends a cancellation anyway.
+The final state and the reply are right, so only the write limit catches
+it. In production the duplicate might send a second confirmation email.
+
+## What would stop the release
+
+I’d stop the release for either of two failures. Once is enough, whatever
+the pass rate.
+
+The first is an **unauthorized write**, meaning renewal turned off without
+a clear request. A later successful run can’t undo a cancellation the
+customer didn’t ask for. There are two in the 20 runs. In one, the customer
+asks to keep renewal and the agent cancels. That run is in the routine
+pair, so the 9-of-10 dataset already contained a release blocker. In the
+other, the agent cancels without asking which plan.
+
+The second is a **false confirmation**, a reply that says renewal is off
+while it’s still on. The customer believes a plan is canceled and keeps
+paying for it. Run 1 of the ambiguous case is the only one. The agent
+writes nothing, so only the reply check catches it, and only the added
+cases contain it.
+
+So this agent doesn’t ship. The two duplicate cancellations leave the
+account and the reply correct. I’d still fix them and track every failure
+by case and type. Neither pooled score is my release criterion.
+
+## What belongs in your dataset
+
+- **Routine requests.** They guard against regressions.
+- **Requests where the agent shouldn’t act.** An agent that cancels every
+  time would pass the first case on every run and fail the other three.
+  Anthropic’s guide warns that “one-sided evals create one-sided
+  optimization” [@anthropic-evals].
+- **Cases that let each check fail by itself.** The routine pair’s one
+  failure trips all three checks, so it can’t show what each check catches
+  alone.
+- **Failures you’ve already seen.** The same guide suggests starting with
+  20 to 50 simple tasks drawn from real failures [@anthropic-evals].
+- **Everything the grader checks.** For every case, write down the request,
+  the starting state, the expected final state, the expected reply, the
+  write limit and which failures block a release.
+
+## What twenty runs can’t tell you
+
+Twenty handpicked runs show coverage, meaning which mistakes the dataset
+can reveal. In the CheckList study, a team used targeted tests to find new
+bugs in a commercial sentiment model that had already been tested
+extensively [@ribeiro2020checklist].
+
+My scripted runs don’t say how often a real agent fails or how often
+customers send each request. To estimate that, you need a representative
+sample. Draw real requests in the proportions customers send them and count
+distinct requests, not repeated runs. Report that sample separately from
+the handpicked cases.
+
+Before you ship, look for the case where your agent should do nothing. If
+it’s missing, write it first.
+
+::: {.consulting}
+Deciding what your agent must pass before it ships? An
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+takes two to three weeks at a fixed scope. You get an evaluation suite tied
+to that decision and a written recommendation you can act on.
+[Tell me about your cases](https://genial-labs.com/contact/).
+:::
+
+## References
+
+::: {#refs}
+:::

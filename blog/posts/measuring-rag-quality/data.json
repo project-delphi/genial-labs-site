@@ -1,0 +1,361 @@
+{
+  "policies": {
+    "access-v1": {
+      "title": "Cancel a plan and lose access",
+      "claims": [
+        "Access ends immediately."
+      ],
+      "current": false
+    },
+    "access-v2": {
+      "title": "Membership after cancellation",
+      "claims": [
+        "Access continues until the end of the paid month."
+      ],
+      "current": true
+    },
+    "charges-v1": {
+      "title": "Plan cancellation and the next renewal charge",
+      "claims": [
+        "The next renewal charge is canceled."
+      ],
+      "current": true
+    },
+    "refunds-v1": {
+      "title": "Refunds for unused days",
+      "claims": [
+        "Unused days are not refunded."
+      ],
+      "current": true
+    }
+  },
+  "cases": {
+    "right-without-support": {
+      "question": "If I cancel a plan, when do I lose access?",
+      "claims": [
+        "Access continues until the end of the paid month."
+      ],
+      "expected": [
+        "Access continues until the end of the paid month."
+      ],
+      "gold": [
+        "access-v2"
+      ],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "access-v1"
+          ],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 0.0,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": true
+          }
+        },
+        "oracle": {
+          "documents": [
+            "access-v2"
+          ],
+          "supported": [
+            true
+          ],
+          "scores": {
+            "recall": 1.0,
+            "grounding": 1.0,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 0.0,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        }
+      }
+    },
+    "outdated-policy": {
+      "question": "If I cancel a plan, when do I lose access?",
+      "claims": [
+        "Access ends immediately."
+      ],
+      "expected": [
+        "Access continues until the end of the paid month."
+      ],
+      "gold": [
+        "access-v2"
+      ],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "access-v1"
+          ],
+          "supported": [
+            true
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 1.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": true
+          }
+        },
+        "oracle": {
+          "documents": [
+            "access-v2"
+          ],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 1.0,
+            "grounding": 0.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 0.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        }
+      }
+    },
+    "two-claims": {
+      "question": "What happens to my next renewal charge and unused days?",
+      "claims": [
+        "The next renewal charge is canceled.",
+        "Unused days are not refunded."
+      ],
+      "expected": [
+        "The next renewal charge is canceled.",
+        "Unused days are not refunded."
+      ],
+      "gold": [
+        "charges-v1",
+        "refunds-v1"
+      ],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "charges-v1"
+          ],
+          "supported": [
+            true,
+            false
+          ],
+          "scores": {
+            "recall": 0.5,
+            "grounding": 0.5,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "oracle": {
+          "documents": [
+            "charges-v1",
+            "refunds-v1"
+          ],
+          "supported": [
+            true,
+            true
+          ],
+          "scores": {
+            "recall": 1.0,
+            "grounding": 1.0,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [
+            false,
+            false
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 0.0,
+            "correct": true,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        }
+      }
+    },
+    "invented-refund": {
+      "question": "Are unused days refunded?",
+      "claims": [
+        "Unused days are refunded."
+      ],
+      "expected": [
+        "Unused days are not refunded."
+      ],
+      "gold": [
+        "refunds-v1"
+      ],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "refunds-v1"
+          ],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 1.0,
+            "grounding": 0.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "oracle": {
+          "documents": [
+            "refunds-v1"
+          ],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 1.0,
+            "grounding": 0.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [
+            false
+          ],
+          "scores": {
+            "recall": 0.0,
+            "grounding": 0.0,
+            "correct": false,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        }
+      }
+    },
+    "outside-policy": {
+      "question": "Can I transfer unused days to a friend?",
+      "claims": [],
+      "expected": [],
+      "gold": [],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "refunds-v1"
+          ],
+          "supported": [],
+          "scores": {
+            "recall": null,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "oracle": {
+          "documents": [],
+          "supported": [],
+          "scores": {
+            "recall": null,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [],
+          "scores": {
+            "recall": null,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": true,
+            "stale_source": false
+          }
+        }
+      }
+    },
+    "unnecessary-abstention": {
+      "question": "What happens to my next renewal charge?",
+      "claims": [],
+      "expected": [
+        "The next renewal charge is canceled."
+      ],
+      "gold": [
+        "charges-v1"
+      ],
+      "contexts": {
+        "retrieved": {
+          "documents": [
+            "charges-v1"
+          ],
+          "supported": [],
+          "scores": {
+            "recall": 1.0,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": false,
+            "stale_source": false
+          }
+        },
+        "oracle": {
+          "documents": [
+            "charges-v1"
+          ],
+          "supported": [],
+          "scores": {
+            "recall": 1.0,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": false,
+            "stale_source": false
+          }
+        },
+        "empty": {
+          "documents": [],
+          "supported": [],
+          "scores": {
+            "recall": 0.0,
+            "grounding": null,
+            "correct": null,
+            "abstention_ok": false,
+            "stale_source": false
+          }
+        }
+      }
+    }
+  }
+}

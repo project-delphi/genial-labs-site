@@ -1,0 +1,49 @@
+# Shared by the Pages deployment and the read-only pull request check.
+name: Build the site
+description: Install the pinned Quarto release, run the offline tests and assemble _site/.
+
+runs:
+  using: composite
+  steps:
+    # scripts/build_site.py refuses any other Quarto version. Change the version
+    # there and here together. Copy the new SHA-256 values from the file
+    # quarto-<version>-checksums.txt in the same Quarto release.
+    - name: Install Quarto 1.10.20
+      shell: bash
+      run: |
+        set -euo pipefail
+        version=1.10.20
+        case "$(uname -m)" in
+          x86_64)
+            arch=amd64
+            sha256=c43fc13454337b7ca73ee78371228e1554679053b856a4ff07f068f2c36a5202 ;;
+          aarch64 | arm64)
+            arch=arm64
+            sha256=dbea6737797559c43ca7b595b220ed8fd5befead33004805f42306bcc17e8713 ;;
+          *)
+            echo "No pinned Quarto build for $(uname -m)" >&2
+            exit 1 ;;
+        esac
+        archive="$RUNNER_TEMP/quarto-$version-linux-$arch.tar.gz"
+        curl --fail --location --silent --show-error --retry 3 --output "$archive" \
+          "https://github.com/quarto-dev/quarto-cli/releases/download/v$version/quarto-$version-linux-$arch.tar.gz"
+        echo "$sha256  $archive" | sha256sum --check --strict
+        mkdir -p "$RUNNER_TEMP/quarto"
+        tar -xzf "$archive" -C "$RUNNER_TEMP/quarto" --strip-components=1
+        echo "$RUNNER_TEMP/quarto/bin" >> "$GITHUB_PATH"
+
+    # No model calls, downloads or credentials. The integration tests render
+    # disposable articles with the Quarto installed above.
+    - name: Run the offline tests
+      shell: bash
+      run: |
+        quarto --version
+        python3 -m experiments.genial_evals fixtures
+        python3 -m unittest discover -s tests -v
+
+    # An article enters _site/ when it is marked draft: false and its date has
+    # arrived in UTC. With none, _site/ holds the seven pages and no blog. The
+    # script checks the result before replacing _site/.
+    - name: Assemble the release site
+      shell: bash
+      run: python3 scripts/build_site.py

@@ -84,13 +84,20 @@ there is detection performance, or it was used operationally, it earns a card ba
 
 ## Open items
 
+- **Blog launch schedule (approved 2027-01-01).** Article 1 went live that day. Articles 2,
+  3 and 4 follow on 2027-01-05, 01-08 and 01-12, published by the daily Pages run at
+  14:17 UTC. If one has not appeared by 15:00 UTC, look at the run in the Actions tab.
+  This item can go after January 12.
 - **Formspree delivery is still unproven.** Formspree requires the owner to confirm the
   first submission on a new form before it starts delivering. Submit the live form once,
   confirm the email, and this line can go. The `mailto:` fallback works regardless.
+  Every article now ends by sending readers to that form.
 - **Analytics are not recording (found 2026-12-25).** The per-site script in `index.html`,
   `https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js`, returns 404 (still so on
-  2026-12-27), so nothing is being counted. Check in Plausible whether the trial or subscription lapsed or the site was
+  2027-01-01), so nothing is being counted, the blog launch included. Check in Plausible
+  whether the trial or subscription lapsed or the site was
   removed. If it issues a new script URL, replace the one in all seven pages and the README.
+  The blog build copies the snippet from `index.html`, so the blog follows.
   Then switch on outbound-link tracking in the site settings and mark the booking link as a
   goal.
 - **The clustering card depends on a check that is still open.** The research site says some
@@ -103,8 +110,9 @@ there is detection performance, or it was used operationally, it earns a card ba
 - **The blog is on the wrong domain.** 250+ posts at `project-delphi.github.io` give all
   their topical authority to a domain that is not yours. Moving them to
   `genial-labs.com/writing` is the biggest inbound-search lever available, but it needs a
-  static site generator and therefore a build step. Out of scope while the site is a few
-  hand-written pages.
+  static site generator and therefore a build step. The site has had both since the
+  Quarto blog at `/blog/` launched on 2027-01-01. Moving the archive still needs its own
+  redirect, licensing and canonical URL plan.
 - **Favicon** is re-exported square at 96×96 from `assets/brain_logo.png`:
   `sips -z 96 96 ./assets/brain_logo.png --out ./assets/favicon.png` (lowercase `-z`
   takes height then width).

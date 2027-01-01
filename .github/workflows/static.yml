@@ -1,10 +1,16 @@
-# Deploys the static site to GitHub Pages.
+# Builds the site with the pinned Quarto release and deploys _site/ to GitHub Pages.
 name: Deploy static content to Pages
 
 on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
+
+  # Rebuilds every day, so an article marked draft: false goes live on its date.
+  # GitHub runs schedules in UTC. 14:17 is 9:17 am in New York in winter and
+  # 10:17 am in summer. A run that GitHub delays or drops is made up the next day.
+  schedule:
+    - cron: "17 14 * * *"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -30,15 +36,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The build needs no Git credentials after the checkout.
+          persist-credentials: false
 
-      # Publish only the files that make up the site. Uploading the repository
-      # root would also serve README.md, NOTES.md and .gitignore at
-      # genial-labs.com/<path> — repository housekeeping is not public content.
+      # Publish only the assembled site. The build copies the seven pages, the
+      # stylesheet, the domain files and the images into _site/ and adds the
+      # articles marked draft: false whose date has arrived. Uploading the
+      # repository root would also serve README.md, NOTES.md and unpublished
+      # articles at genial-labs.com/<path>.
       - name: Assemble site
-        run: |
-          mkdir -p _site
-          cp index.html style.css CNAME robots.txt sitemap.xml _site/
-          cp -R assets services work courses writing about contact _site/
+        uses: ./.github/actions/build-site
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -1,0 +1,197 @@
+---
+title: Building an LLM Evaluation Harness in Python
+description: "Replay the same subscription request with two graders. See how a duplicate cancellation can pass a check of the final account state."
+date: "2027-01-05"
+order: 2
+categories: [Evaluation, Python]
+draft: false
+resources: [widget.js, data.json]
+---
+
+“Is my cancellation on file?”
+
+A customer sends that question to a fictional support agent. Their renewal
+is already off. The agent sends another cancellation anyway, then correctly
+replies that renewal is off.
+
+Would you pass this run? Make a prediction. Start on “Already off,” run 1,
+with the **Final state only** grader. Check the verdict, then switch to
+**Full trace**. Both graders see exactly the same run.
+
+```{=html}
+<figure class="lab" id="grader-lab">
+  <figcaption>Scripted support · 20 runs</figcaption>
+  <div class="controls" hidden>
+    <div class="pick">
+      <label>Request<select id="case"></select></label>
+      <label>Run<select id="repeat"></select></label>
+    </div>
+    <p class="request"></p>
+    <dl>
+      <div><dt>Renewal before</dt><dd id="before"></dd></div>
+      <div><dt>Cancellation calls</dt><dd id="writes"></dd></div>
+      <div><dt>Renewal after</dt><dd id="after"></dd></div>
+    </dl>
+    <p>Agent reply · <strong id="reply"></strong></p>
+    <fieldset>
+      <legend>What should the grader check?</legend>
+      <div class="choices">
+        <label><input type="radio" name="grader" value="state" checked>Final state only</label>
+        <label><input type="radio" name="grader" value="full">Full trace</label>
+      </div>
+    </fieldset>
+    <div role="status" aria-atomic="true">
+      <p class="outcome"><strong id="verdict"></strong><span id="summary"></span></p>
+      <p id="reason"></p>
+    </div>
+  </div>
+  <p class="fallback">In the first “Already off” run, the agent makes one cancellation call.
+  Renewal stays off. The final-state grader passes the run. The full grader fails it
+  because the request permitted zero writes.</p>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+## What the harness does
+
+The first grader passes the run because renewal ends up off. The full grader
+fails it because the request allowed zero writes and the agent made one.
+
+An **evaluation harness** is the code that sets up test cases, runs the system,
+grades what happened and records the results. A *task* describes one test
+case. A *trial* is one attempt. A *grader* decides whether some aspect of the
+attempt meets the requirements [@anthropic-evals].
+
+The agent is the system under test. Keep the grading logic separate and you
+can change what you check without asking the agent to do anything again.
+That’s how we’ll revisit the four requests from
+[the first article](../evaluate-ai-agents/index.qmd).
+
+## Four small pieces
+
+Each `Task` holds the customer’s request, the starting and expected renewal
+status, the expected reply and the maximum number of writes allowed.
+
+`Model.decide` picks an action. Here, `ScriptedModel` looks up the action by
+request and run number. That lets you test the harness before paying for a
+single model call.
+
+`SupportAgent.run` applies the action to a fresh account and returns a `Trace`.
+For this exercise the trace contains just the reply, the final renewal flag and
+the write count. Canceling disables renewal and counts as a write, even if
+renewal was already off.
+
+The full grader checks the final state, the reply and the write limit.
+`assess` lists every failure, while `grade` returns the first explanation
+or `"pass"`.
+
+Comparing final states is useful. For example, τ-bench compares the database
+after a conversation with a reference goal state [@yao2024tau]. Our customer
+asked a question about an account. We also need to know whether the agent
+tried to change it.
+
+## Test the grader too
+
+Run this example from the
+[repository root](https://github.com/project-delphi/genial-labs-site).
+`TASKS[3]` is the fourth request, “Already off.” The scripted model counts
+from zero, so index 0 selects run 1 in the figure.
+
+```python
+from experiments.support_demo import (
+    TASKS, ScriptedModel, SupportAgent, grade,
+)
+
+task = TASKS[3]
+trace = SupportAgent().run(
+    ScriptedModel(), task.request, task.renewing, 0
+)
+print(trace.renewing == task.expected_renewal)
+print(grade(task, trace))
+```
+
+The state comparison prints `True`. The grader identifies the second
+cancellation. To test that the grader actually checks the write limit,
+keep the reply and final state fixed. Change only the write count.
+
+```python
+from dataclasses import replace
+
+read_only = replace(trace, writes=0)
+assert grade(task, read_only) == "pass"
+assert grade(task, trace) != "pass"
+```
+
+Both assertions should succeed. If the grader lets both traces through,
+you’ve found a bug in the test itself.
+
+## Same runs, different verdicts
+
+Now put those pieces in a loop. Each of the four requests gets five runs,
+each starting from the original account state. The suite accepts a seed for
+each trial. The scripted model ignores it because the actions are fixed.
+
+```python
+from experiments.support_demo import demo
+
+suite = demo()
+state_passes = full_passes = 0
+for trial in suite.trials:
+    result = suite.evaluate(trial, seed=42)
+    state_passes += result.scores["state_only"]
+    full_passes += int(not result.failures)
+
+print(state_passes, full_passes)  # 18 15
+```
+
+The state check passes 18 of 20 runs. The full grader passes 15. It rejects
+**one in six** of the apparent successes, $3/18$. The two runs that fail
+both graders involve unauthorized cancellations.
+
+Two disagreements are “Already off” runs 1 and 2. Try run 3 to see what
+changes. The third disagreement is “Ask which plan,” run 1. The customer says,
+“Cancel one of my two plans.” The agent makes no write and renewal stays on.
+Its reply falsely says renewal is off when it should ask which plan.
+
+All 20 actions were chosen by hand to expose particular mistakes. The
+difference measures how we scored these examples. It tells us little about
+how often a real agent would make those mistakes.
+
+## Keep the evidence
+
+To save the results, run the full harness from the repository root.
+
+```sh
+python3 -m experiments.genial_evals run support --id support-review
+```
+
+Look in `experiments/runs/support-review/`. The manifest records the
+configuration. Each line of `trials.jsonl` records one trial, including the
+trace, scores, status and failure codes. Search for `duplicate_write` to find
+the two repeated cancellations. A timeout counts as a failed trial in
+`summary.json`.
+
+Resume an interrupted run with the same ID. Choose a fresh ID if the code
+or seed changes. Before connecting a live model, I’d also record its revision,
+prompt, token usage and cost, and enforce a spending limit.
+
+## Decide what may write
+
+I’d keep this agent’s account access read-only. Let it report the status and
+propose a cancellation. Separate application code can check the current account
+state and the customer’s confirmed choice of plan before making any change.
+
+::: {.consulting}
+If you’re deciding which actions to automate, an
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+takes two to three weeks at a fixed scope. You get an evaluation suite tied
+to that decision, calibration that shows how far to trust the model’s
+scores and a written recommendation you can act on.
+[Tell me about the decision](https://genial-labs.com/contact/) and I’ll say
+whether I’m the right person for it.
+:::
+
+## References
+
+::: {#refs}
+:::

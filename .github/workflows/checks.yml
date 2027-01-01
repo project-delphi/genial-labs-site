@@ -1,0 +1,25 @@
+# Builds the release site for a pull request. It never uploads or deploys.
+name: Check the site build
+
+on:
+  pull_request:
+
+# Read-only. A pull request cannot publish, whatever it changes.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and test the site
+        uses: ./.github/actions/build-site
