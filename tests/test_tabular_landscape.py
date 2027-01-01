@@ -86,9 +86,13 @@ class Simulation(unittest.TestCase):
                 **later["models"]["history"]),
             f"better than the {random['models']['history']['log_loss']:.3f} on random rows, because a "
             f"{later['observed']:.0%} event is less uncertain than a {random['observed']:.0%} one",
-            f"{both['test_rows']} test invoices from {both['test_customers']} customers",
+            f"{both['test_rows']} test invoices from {both['test_customers']} customers. The gap halves, "
+            "and its interval nearly doubles and now includes zero",
         ):
             self.assertIn(claim, PROSE)
+        self.assertAlmostEqual(both["gap"] / new["gap"], 1 / 2, delta=0.05)
+        widths = [high - low for low, high in (new["gap_interval"], both["gap_interval"])]
+        self.assertTrue(1.8 < widths[1] / widths[0] < 2, widths)
         drifted = later["models"]["history"]
         self.assertAlmostEqual((drifted["log_loss"] - drifted["recalibrated"]) / later["gap"], 1 / 8, delta=0.01)
         # The lower loss comes from the rarer event. Against a constant forecast of each
