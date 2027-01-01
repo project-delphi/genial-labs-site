@@ -388,6 +388,8 @@ section > h1,
     font-size: 0.965rem;
 }
 .work-card dd:last-of-type { margin-bottom: 0; }
+/* What came of the work is the first row of each card, and the brightest. */
+.work-card dd.result { color: var(--heading); }
 
 .links {
     display: flex;
@@ -419,8 +421,10 @@ section > h1,
 .capability .card-meta { margin: 0 0 0.75rem; }
 .capability .links { margin-top: 0.5rem; }
 
-/* The short version on the home page: one line for each service and each piece of
-   work, with the heading as the link to the full entry. */
+/* The short version on the home page: a card for each service and each piece of
+   work, with the heading as the link to the full entry. A service card says what
+   you get and a work card what came of it, and those words open their sentence in
+   the heading colour so they can be found at a glance. */
 .offer-list {
     list-style: none;
     margin: 0;
@@ -437,8 +441,14 @@ section > h1,
 .offer-list h3 a { text-decoration: none; }
 .offer-list h3 a:hover { text-decoration: underline; }
 .offer-list p { font-size: 0.965rem; margin: 0; }
+.offer-list p + p { margin-top: 0.6rem; }
 .offer-list .card-meta { font-size: 0.875rem; margin: 0 0 0.6rem; }
+.offer-list strong,
+.capability strong { color: var(--heading); font-weight: 650; }
 .proof-list li { border-top-color: var(--border); }
+
+/* The question and the booking button that close the services on the home page. */
+.offer-next { margin: 2.5rem 0 1.25rem; }
 
 /* ============================= MID-PAGE CTA ============================ */
 
