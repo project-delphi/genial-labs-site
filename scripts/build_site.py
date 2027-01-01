@@ -1,7 +1,9 @@
 """Assemble the seven hand-written pages and a self-contained Quarto blog locally."""
 
 import argparse
+import datetime
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -38,11 +40,16 @@ def render(project, posts, drafts):
         copy(BLOG / name, project / name)
     for post in posts:
         folder = BLOG / "posts" / post.slug
+        # Quarto writes each source's modification time into the listing. A fresh
+        # checkout resets those times, so pin them to the article's date.
+        stamp = datetime.datetime.fromisoformat(post.date + "T00:00:00+00:00").timestamp()
         for source in folder.iterdir():
             if source.name in ("index.qmd", "data.json") or source.suffix in {
                 ".js", ".css", ".svg", ".png", ".webp", ".bib"
             }:
-                copy(source, project / "posts" / post.slug / source.name)
+                target = project / "posts" / post.slug / source.name
+                copy(source, target)
+                os.utime(target, (stamp, stamp))
     command = ["quarto", "render", ".", "--no-execute"]
     if drafts:
         command.extend(["--profile", "review"])

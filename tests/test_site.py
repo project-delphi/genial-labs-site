@@ -3,6 +3,7 @@
 from contextlib import redirect_stdout
 from dataclasses import replace
 import io
+import os
 from pathlib import Path
 import re
 import shutil
@@ -89,10 +90,13 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         old_html = (blog / "posts/approved-example/index.html").read_text()
         self.assertIn('"datePublished": "2026-12-30"', old_html)
         self.assertIn('href="/services/#evaluation"', old_html)
-        # The sitemap is dated by article, so rebuilding on another day changes no file.
+        # The sitemap and listing are dated by article. Rebuilding on another day from
+        # a fresh checkout, which resets every file time, changes no file.
         self.assertEqual(re.findall(r"<lastmod>(.*?)</lastmod>", (blog / "sitemap.xml").read_text()),
                          ["2026-12-30", "2026-12-30"])
         first = {file.relative_to(blog): file.read_bytes() for file in blog.rglob("*") if file.is_file()}
+        for file in (self.root / "blog").rglob("*"):
+            os.utime(file, (1_900_000_000, 1_900_000_000))
         self.build("--today", "2027-06-01")
         self.assertEqual({file.relative_to(blog): file.read_bytes()
                           for file in blog.rglob("*") if file.is_file()}, first)
