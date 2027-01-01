@@ -1,4 +1,4 @@
-"""Offline contracts for all four articles. No model downloads or API calls."""
+"""Offline contracts for the first four articles. No model downloads or API calls."""
 
 from collections import Counter
 from dataclasses import replace

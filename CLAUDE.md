@@ -13,7 +13,9 @@ staggered release on January 1, 2027. The
 that day. The [Python harness](blog/posts/python-evaluation-harness/index.qmd),
 [RAG quality](blog/posts/measuring-rag-quality/index.qmd) and
 [evaluation dataset](blog/posts/agent-evaluation-dataset/index.qmd) posts
-follow on January 5, 8 and 12. No new article is assigned.
+follow on January 5, 8 and 12. The flagship on the
+[tabular AI landscape](blog/posts/tabular-ai-landscape-2027/index.qmd), approved
+the same day, follows on January 15. No new article is assigned.
 
 1. Apply Ravi’s edits one article directory at a time. Keep each post’s
    controls, resources, text fallback and tested Python examples working. An
@@ -28,8 +30,9 @@ follow on January 5, 8 and 12. No new article is assigned.
 
 ## Boundaries
 
-- Start with `git status --short --branch`. Stay on the assigned local feature
-  branch. No pushes, deployments, changes to GitHub settings or live form submissions.
+- Work in a git worktree of your own, outside this checkout. Other sessions
+  share the repository. Start with `git status --short --branch`. Stay on the
+  assigned local feature branch. No pushes, deployments, changes to GitHub settings or live form submissions.
 - Own one article directory at a time. Coordinate before modifying the shared
   example, bibliography, listing, site shell, styles, scripts or another post.
   Use an article-local `references.bib` with `bibliography: references.bib` when
@@ -66,7 +69,8 @@ The listing and RSS feed are automatic. There is no separate index to edit.
 ## Writing and interaction standards
 
 - Aim for 600–900 prose words. The hard limit is 1,000, excluding code,
-  equations and references. Keep the opening short. Explain each symbol in
+  equations and references. If Ravi assigns a longer flagship, state its limit
+  as `word-limit` in the front matter. Keep the opening short. Explain each symbol in
   words. Show one experiment, what could go wrong and what the reader can decide.
 - Prefer original diagrams and accessible HTML, SVG or tables. Label controls,
   support keyboard use, respect reduced motion and keep a text fallback visible
@@ -107,7 +111,8 @@ git status --short
 ```
 
 The [architecture notes](docs/blog-architecture.md) cover optional browser
-dependencies. To read the draft locally, run
+dependencies. In a worktree, set `NODE_PATH` to the main checkout’s
+`tests/node_modules` for the browser check. To read the draft locally, run
 `python3 -m http.server 8000 --bind 127.0.0.1 --directory _preview` and visit
 `http://127.0.0.1:8000/blog/`. Stop the server with Ctrl+C.
 

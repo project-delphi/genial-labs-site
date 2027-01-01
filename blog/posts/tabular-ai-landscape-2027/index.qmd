@@ -1,0 +1,575 @@
+---
+title: "Tabular Foundation Models vs. Gradient-Boosted Trees: The 2027 Landscape"
+subtitle: "The newest benchmarks stopped assuming that test rows look like training rows. Find the regime your data sits in before you pay for inference or rewrite a pipeline."
+description: "In 2026 SAP bought a tabular foundation model company and NVIDIA reportedly bought another. See where those models lead, where tuned trees hold their place, and how the choice of test set reverses the answer."
+author: "Ravi Kalia, PhD"
+date: "2027-01-15"
+order: 5
+categories: [Tabular ML, Evaluation]
+draft: false
+toc: true
+toc-depth: 2
+toc-title: "In this article"
+word-limit: 3000
+bibliography: references.bib
+resources: [widget.js, data.json]
+format:
+  html:
+    css: landscape.css
+---
+
+A vendor puts a leaderboard on the screen. Its tabular foundation model sits
+near the top, and the best gradient-boosted entry is 42nd of 108
+[@tabarena-leaderboard]. Your own boosted trees have scored invoices in
+production for three years. Do you switch?
+
+A **tabular foundation model** (TFM) is a neural network pretrained on a very
+large number of tables, usually synthetic ones. Hand it your labeled rows as
+context and it predicts new rows in one forward pass, with no training run on
+your data [@hollmann2025tabpfn]. **Gradient-boosted decision trees** (GBDTs)
+such as XGBoost, LightGBM and CatBoost are the incumbent
+[@chen2016xgboost; @ke2017lightgbm; @prokhorenkova2018catboost]. You fit them
+to your data, tune them and run them cheaply.
+
+In 2026 the question left the lab. SAP bought Prior Labs, the company behind
+TabPFN, and committed more than €1 billion over four years to scale it
+[@sap2026priorlabs]. Fortune reported that NVIDIA had acquired Kumo AI
+[@fortune2026kumo]. The benchmarks moved too. Fixed suites gave way to living
+leaderboards, and the newest one dropped the assumption that test rows are
+**independent and identically distributed** (IID), drawn at random from the
+same population as the training rows.
+
+My reading of that evidence: **a TFM is not a blanket replacement for
+gradient-boosted trees.** The winner depends on the regime your data sits in.
+How many rows do you have? Will production rows come from customers and months
+the model has already seen? Answer those two before you read a leaderboard.
+
+## How tabular benchmarks changed: classic, living, non-IID
+
+### The classic suites and their faults
+
+For a decade, tabular methods were ranked on fixed collections: the UCI
+staples, `OpenML-CC18` with 72 classification tasks [@bischl2021openml],
+`OpenML-CTR23` with 35 regression tasks [@fischer2023openmlctr23], the 45
+datasets of Grinsztajn et al. [@grinsztajn2022why] and the 176 of TabZilla
+[@mcelfresh2023when]. Later audits kept finding the same four faults.
+
+- **Duplicate tasks.** One table appears under several names, or as a trimmed
+  or binarized copy [@erickson2025tabarena].
+- **Leakage.** An audit of 100 datasets from earlier benchmarks found some
+  form of leakage in 11 [@rubachev2025tabred].
+- **Random splits on data with an order.** The same audit found 53 datasets
+  that may drift over time. Only 15 had the timestamps a time-based split
+  needs.
+- **Preprocessing nobody would ship.** Add the feature engineering a
+  practitioner would do and “model rankings change considerably”
+  [@tschalzev2024datacentric].
+
+The trouble predates deep learning. A 2014 study ranked 179 classifiers on 121
+datasets, and a reanalysis found the result biased by “the lack of a held-out
+test set” [@fernandezdelgado2014hundreds; @wainberg2016random].
+
+### TabArena: a benchmark maintained like software
+
+TabArena, a NeurIPS 2025 spotlight, was built to keep changing
+[@erickson2025tabarena]. Five design choices matter when you read its
+leaderboard.
+
+- **51 manually curated IID datasets**, each evaluated on 9 or 30 train-test
+  splits.
+- **A fixed tuning budget.** Tunable models get a default configuration and up
+  to 200 random ones.
+- **Post-hoc ensembling** of those configurations, reported as a separate
+  “tuned + ensembled” entry.
+- **Cached raw predictions** for every model, split and configuration, so a
+  new method can be compared or ensembled without rerunning the old ones.
+- **Elo ratings.** A 400-point lead means an expected win on 10 of 11
+  datasets. Elo ignores margins, so a lead can be real and still too small to
+  matter to you.
+
+It launched with 16 models. Its README now counts 27+ methods, and the
+December 23, 2026 ranking lists 60, in 108 entries
+[@tabarena-code; @tabarena-leaderboard].
+
+### BeyondArena: the test set stops being IID
+
+BeyondArena comes from the same team and was accepted at NeurIPS 2026
+[@purucker2026beyondiid]. It keeps 142 hand-curated datasets out of 1,128
+candidates, selected with an open curation framework, Data Foundry. Twenty-one
+use **temporal** splits, where every test row comes after the training rows.
+Eighteen use **grouped** splits, where no customer, patient or device appears
+on both sides. It also covers tables of up to 1M training rows,
+high-dimensional data, raw text and high-cardinality categoricals.
+
+The paper compares 11 models: three open-source TFMs, untuned, and eight
+traditional models tuned over 25 random configurations and ensembled. Its
+headline: the TFMs “dominate on tiny, small, and IID data, and remain
+competitive on temporal and high-dimensional datasets with up to 100k training
+rows.” They “fail to compete with traditional tree-based and deep learning
+models on non-IID grouped or large datasets.”
+
+Three details qualify it.
+
+1. **Size and grouping did the damage.** In the authors’ joint analysis only
+   two properties stay significant: more than 100,000 training rows, and
+   grouped splits. Temporal splits lose significance once size is controlled
+   for, but more than half of those datasets are also large, so the two are
+   entangled.
+2. **The winner was an MLP, and it changes with the metric.** RealMLP, tuned
+   and ensembled, led by Elo overall and on grouped, temporal and large
+   tables. CatBoost led only on high-cardinality categoricals. By average gap
+   to the best model, TabPFN-2.6 came first.
+3. **Part of the large-table score was filled in.** Two of the three TFMs were
+   never run above 100,000 rows and got a default random forest’s score. The
+   third, TabICLv2, did run there, as did TabPFN-3, added for that test. Both
+   “fall far behind.”
+
+Newer TFMs have arrived since. The chart reads the board of December 23, 2026
+and shows the best-placed entry of each kind that you may deploy commercially:
+NVIDIA’s Kumo-Tabular, RealMLP and CatBoost
+[@tabarena-leaderboard; @qu2026kumotabular; @holzmuller2024realmlp].
+
+```{=html}
+<figure class="regimes">
+  <figcaption>Where the lead is clear · BeyondArena, December 23, 2026</figcaption>
+  <ul class="key">
+    <li><i class="tfm"></i><strong>Kumo-Tabular</strong> <span>TFM, untuned</span></li>
+    <li><i class="mlp"></i><strong>RealMLP</strong> <span>MLP, tuned + ensembled</span></li>
+    <li><i class="gbdt"></i><strong>CatBoost</strong> <span>GBDT, tuned + ensembled</span></li>
+  </ul>
+  <div class="slices" role="img" aria-label="Elo with 95% intervals for three models on BeyondArena. Kumo-Tabular, the foundation model, is clearly ahead overall, on random splits and in every size band up to 100,000 training rows. On temporal splits, grouped splits and tables above 100,000 rows the intervals of all three models overlap. The table below the chart has every number.">
+    <div class="slice">
+      <p class="name"><strong>Overall</strong> <span>142 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1397;--at:1441;--hi:1486" title="Kumo-Tabular: 1441 (1397 to 1486)"></i>
+        <i class="mlp" style="--lo:1222;--at:1244;--hi:1272" title="RealMLP: 1244 (1222 to 1272)"></i>
+        <i class="gbdt" style="--lo:1165;--at:1187;--hi:1211" title="CatBoost: 1187 (1165 to 1211)"></i>
+      </div>
+      <p class="verdict clear">TFM leads</p>
+    </div>
+    <p class="group">By split</p>
+    <div class="slice">
+      <p class="name"><strong>Random</strong> <span>103 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1547;--at:1592;--hi:1649" title="Kumo-Tabular: 1592 (1547 to 1649)"></i>
+        <i class="mlp" style="--lo:1252;--at:1276;--hi:1301" title="RealMLP: 1276 (1252 to 1301)"></i>
+        <i class="gbdt" style="--lo:1187;--at:1212;--hi:1234" title="CatBoost: 1212 (1187 to 1234)"></i>
+      </div>
+      <p class="verdict clear">TFM leads</p>
+    </div>
+    <div class="slice">
+      <p class="name"><strong>Temporal</strong> <span>21 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1094;--at:1201;--hi:1340" title="Kumo-Tabular: 1201 (1094 to 1340)"></i>
+        <i class="mlp" style="--lo:1128;--at:1196;--hi:1281" title="RealMLP: 1196 (1128 to 1281)"></i>
+        <i class="gbdt" style="--lo:1082;--at:1149;--hi:1241" title="CatBoost: 1149 (1082 to 1241)"></i>
+      </div>
+      <p class="verdict">No clear leader</p>
+    </div>
+    <div class="slice">
+      <p class="name"><strong>Grouped</strong> <span>18 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1140;--at:1223;--hi:1305" title="Kumo-Tabular: 1223 (1140 to 1305)"></i>
+        <i class="mlp" style="--lo:1174;--at:1232;--hi:1317" title="RealMLP: 1232 (1174 to 1317)"></i>
+        <i class="gbdt" style="--lo:1118;--at:1175;--hi:1233" title="CatBoost: 1175 (1118 to 1233)"></i>
+      </div>
+      <p class="verdict">No clear leader</p>
+    </div>
+    <p class="group">By training rows</p>
+    <div class="slice">
+      <p class="name"><strong>100 to 1,000</strong> <span>52 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1455;--at:1490;--hi:1551" title="Kumo-Tabular: 1490 (1455 to 1551)"></i>
+        <i class="mlp" style="--lo:1247;--at:1271;--hi:1297" title="RealMLP: 1271 (1247 to 1297)"></i>
+        <i class="gbdt" style="--lo:1187;--at:1213;--hi:1232" title="CatBoost: 1213 (1187 to 1232)"></i>
+      </div>
+      <p class="verdict clear">TFM leads</p>
+    </div>
+    <div class="slice">
+      <p class="name"><strong>1,000 to 10,000</strong> <span>38 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1529;--at:1610;--hi:1737" title="Kumo-Tabular: 1610 (1529 to 1737)"></i>
+        <i class="mlp" style="--lo:1211;--at:1245;--hi:1279" title="RealMLP: 1245 (1211 to 1279)"></i>
+        <i class="gbdt" style="--lo:1137;--at:1181;--hi:1215" title="CatBoost: 1181 (1137 to 1215)"></i>
+      </div>
+      <p class="verdict clear">TFM leads</p>
+    </div>
+    <div class="slice">
+      <p class="name"><strong>10,000 to 100,000</strong> <span>30 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1423;--at:1538;--hi:1695" title="Kumo-Tabular: 1538 (1423 to 1695)"></i>
+        <i class="mlp" style="--lo:1168;--at:1219;--hi:1263" title="RealMLP: 1219 (1168 to 1263)"></i>
+        <i class="gbdt" style="--lo:1132;--at:1188;--hi:1247" title="CatBoost: 1188 (1132 to 1247)"></i>
+      </div>
+      <p class="verdict clear">TFM leads</p>
+    </div>
+    <div class="slice">
+      <p class="name"><strong>Above 100,000</strong> <span>22 datasets</span></p>
+      <div class="plot">
+        <i class="tfm" style="--lo:1051;--at:1173;--hi:1310" title="Kumo-Tabular: 1173 (1051 to 1310)"></i>
+        <i class="mlp" style="--lo:1196;--at:1275;--hi:1372" title="RealMLP: 1275 (1196 to 1372)"></i>
+        <i class="gbdt" style="--lo:1096;--at:1177;--hi:1278" title="CatBoost: 1177 (1096 to 1278)"></i>
+      </div>
+      <p class="verdict">No clear leader</p>
+    </div>
+    <div class="slice axis">
+      <p class="name">Elo</p>
+      <p class="scale"><span>1000</span><span>1200</span><span>1400</span><span>1600</span><span>1800</span></p>
+    </div>
+  </div>
+  <p class="note">Elo with 95% intervals. Higher is better. “TFM leads” means its whole interval
+  sits above the other two. Overlap is not proof of a tie. Each slice sets a default XGBoost
+  to 1000, so compare models within a slice and not across slices.</p>
+  <details>
+    <summary>Show the numbers</summary>
+    <table>
+      <caption>Elo and its 95% interval in each slice.</caption>
+      <thead>
+        <tr><th scope="col">Slice</th><th scope="col">Kumo-Tabular</th><th scope="col">RealMLP</th><th scope="col">CatBoost</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Overall</th><td>1441 <span>1397 to 1486</span></td><td>1244 <span>1222 to 1272</span></td><td>1187 <span>1165 to 1211</span></td></tr>
+        <tr><th scope="colgroup" colspan="4">By split</th></tr>
+        <tr><th scope="row">Random</th><td>1592 <span>1547 to 1649</span></td><td>1276 <span>1252 to 1301</span></td><td>1212 <span>1187 to 1234</span></td></tr>
+        <tr><th scope="row">Temporal</th><td>1201 <span>1094 to 1340</span></td><td>1196 <span>1128 to 1281</span></td><td>1149 <span>1082 to 1241</span></td></tr>
+        <tr><th scope="row">Grouped</th><td>1223 <span>1140 to 1305</span></td><td>1232 <span>1174 to 1317</span></td><td>1175 <span>1118 to 1233</span></td></tr>
+        <tr><th scope="colgroup" colspan="4">By training rows</th></tr>
+        <tr><th scope="row">100 to 1,000</th><td>1490 <span>1455 to 1551</span></td><td>1271 <span>1247 to 1297</span></td><td>1213 <span>1187 to 1232</span></td></tr>
+        <tr><th scope="row">1,000 to 10,000</th><td>1610 <span>1529 to 1737</span></td><td>1245 <span>1211 to 1279</span></td><td>1181 <span>1137 to 1215</span></td></tr>
+        <tr><th scope="row">10,000 to 100,000</th><td>1538 <span>1423 to 1695</span></td><td>1219 <span>1168 to 1263</span></td><td>1188 <span>1132 to 1247</span></td></tr>
+        <tr><th scope="row">Above 100,000</th><td>1173 <span>1051 to 1310</span></td><td>1275 <span>1196 to 1372</span></td><td>1177 <span>1096 to 1278</span></td></tr>
+      </tbody>
+    </table>
+    <p>Each model is the best of its kind overall among those licensed for commercial use.
+    Two slices have a better one. LightGBM reaches 1215 on grouped splits and 1188 above
+    100,000 rows. There iLTM, a foundation model that is tuned and ensembled, reaches 1251
+    but takes 21 seconds to score 1,000 rows on a GPU.</p>
+  </details>
+</figure>
+```
+
+The TFM’s lead comes from random splits and tables of up to 100,000 rows. On
+random splits it beats the tuned MLP by 316 points, an expected win on about six
+datasets in seven. On temporal splits, grouped splits and larger tables the
+intervals overlap.
+
+::: {.callout-note title="The empirical rule"}
+With $n \le 100{,}000$ training rows, where $n$ is the row count, and IID
+data, an untuned TFM leads. Pilot one. With $n > 100{,}000$, or with customers
+or months in production that the model never saw, no model clearly leads. Keep
+your tuned GBDT or MLP until your own test says otherwise.
+:::
+
+### Five more benchmarks worth knowing
+
+::: {.table-scroll tabindex="0" role="region" aria-label="Five more tabular benchmarks compared"}
+| Benchmark | Who runs it | What it tests | How it splits | Read it knowing |
+| --- | --- | --- | --- | --- |
+| **TabReD** [@rubachev2025tabred] | Yandex and HSE University | Eight industry-grade datasets, four from production ML systems | By time | GBDTs and MLPs with embeddings ranked best. It predates today’s TFMs. |
+| **SALT / RelBench** [@klein2025salt; @robinson2024relbench] | SAP; Stanford, Kumo.AI and the Max Planck Institute for Informatics | Prediction across linked tables | By time | The signal sits across joins, where single-table boards are silent. |
+| **TALENT** [@ye2024closer] | LAMDA group, Nanjing University | 300 datasets, for breadth | At random | No temporal or grouped tests. TabArena kept 39 of the 300. |
+| **TabBench** [@neuralk2025tabbench] | Neuralk-AI, a model vendor | Commerce tasks such as product categorization and deduplication | Stratified shuffle | The industry datasets are not released, and the vendor’s own model is ranked. |
+| **AIM Tabular Index** [@aimultiple2026tabularindex] | AIMultiple, an analyst firm | An average of TabArena, BeyondArena and its own 19-dataset test | Cross-validation in its own test | Default settings only, which favors models that need no tuning. |
+:::
+
+## Why a benchmark is harder to build than a model, and who pays
+
+You can automate a training loop. In TabArena, only deduplication and the size
+filters could be automated. Every other criterion took a person per dataset.
+
+```{=html}
+<figure class="funnel">
+  <figcaption>Datasets kept after manual review</figcaption>
+  <dl>
+    <div><dt>TabArena v0.1</dt><dd style="--kept: 4.8%">51 kept <span>of 1,053 candidates</span></dd></div>
+    <div><dt>BeyondArena</dt><dd style="--kept: 12.6%">142 kept <span>of 1,128 candidates</span></dd></div>
+  </dl>
+</figure>
+```
+
+**Data forensics.** The rejects included hidden duplicates under new names,
+synthetic functions presented as data, image pixels flattened into columns,
+targets leaked through preprocessing and tables never collected for a
+prediction task.
+
+**A harness that is fair to every model.** Each of 27+ methods needs a search
+space its authors would accept, and the edge cases move rankings. Foundation
+models are refit on training plus validation rows while the others average
+their cross-validation folds. Missing values go to each model’s own
+preprocessing: a random forest gets zeros, an MLP the mean and a flag. Picking
+configurations on a single holdout split leaves every model “greatly
+underestimated” and favors those that already ensemble.
+
+**Verification compute.** At launch the team had trained about 25 million
+model instances, some 15 wall-clock years end to end. By December 2026 the
+count had passed 50 million. Submissions are not accepted blind: “a maintainer
+verifies and re-runs it for the final entry” [@tabarena-code]. BeyondArena’s
+authors put their own runs at about \$50,000.
+
+**Artifact hosting and versioning.** The cached predictions make the benchmark
+reusable, and heavy: about 100 GB raw and 10 GB processed for each method
+type.
+
+Four kinds of support keep TabArena running.
+
+- **An open-source ecosystem.** The code is Apache 2.0 and lives in the
+  AutoGluon organization on GitHub. Two of the TabArena paper’s seven authors
+  worked at Amazon Web Services.
+- **European academic funding.** The others came from Freiburg, Mannheim,
+  INRIA Paris, ENS and the ELLIS Institute Tübingen, with German research
+  grants.
+- **Vendors who need the validation.** Prior Labs, Nums AI and Neuralk-AI all
+  have models on the board. Two of TabArena’s four maintainers are now
+  affiliated with Prior Labs, and a third co-wrote both Kumo-Tabular and
+  RealMLP.
+- **Analysts who repackage it,** such as AIMultiple.
+
+The maintainers publish the conflict themselves: “maintainers building a
+benchmark that features their own models is not, by itself, a prudent
+arrangement” [@tabarena-leaderboard]. Their remedy is to release the code and
+every prediction. None of these backers pays to find out what happens on your
+data.
+
+## The frontier of tabular AI, late 2026 to early 2027
+
+Each row was checked on January 1, 2027, mostly against primary sources. The
+notes below add what a row leaves out.
+
+::: {.table-scroll tabindex="0" role="region" aria-label="Companies building tabular foundation models"}
+| Company / Lab | Flagship Model(s) | Origin / HQ | Status & Key Backers / Researchers |
+| :--- | :--- | :--- | :--- |
+| **Prior Labs** | TabPFN series (`TabPFN-2`, `3`, `3.5`, `4`) | Freiburg, Germany | **Acquired by SAP** (deal closed July 2026, with >€1B committed over four years to scale it). Spun out of the **University of Freiburg** Machine Learning Lab (led by Frank Hutter's group; *Nature* 2025 paper led by Noah Hollmann et al.). |
+| **Kumo AI** | KumoRFM / Kumo-Tabular | Mountain View, USA | **Reportedly acquired by NVIDIA** (June 2026, more than \$400M), which now publishes the Kumo models. Co-founded by **Jure Leskovec** (Stanford University); specializes in relational/multi-table foundation models (`RelBench`). |
+| **Nums AI** | Causilo (`1.0`, `1.5`) | Seoul, South Korea | On December 23, 2026 Causilo 1.5 ranked second on TabArena and first on BeyondArena, inside overlapping intervals. It is more than seven times the size of the compact Causilo 1.0, which has 36M–37M parameters [@cho2026causilo; @jeong2026causilo15]. |
+| **StableAI** (Wenzhun) | LimiX (`LimiX-2`) | Beijing, China | Spun out of **Tsinghua University**; builds high-capacity cell-attention TFMs (406M parameters). |
+| **NeuralkAI** | Seldon (and *TabBench*) | Paris, France | Enterprise-focused tabular AI startup focused on commerce, retail, and proprietary industry benchmarks. |
+| **Fundamental** | NEXUS | San Francisco, USA | Closed-weight proprietary TFM targeted at large enterprise deployments on AWS. |
+| **H2O.ai** | tabH2O | Mountain View, USA | Longtime AutoML incumbent pivoting into commercial tabular foundation APIs. |
+:::
+
+- **SAP and Prior Labs.** The €1 billion is an investment commitment, not the
+  price [@sap2026priorlabs; @sap2026completion]. SAP’s third-quarter filing
+  puts the preliminary price at about €518 million, and Prior Labs’ revenue
+  since closing below €1 million [@sap2026q3]. TabPFN-4 is API-only so far
+  [@priorlabs2026models].
+- **NVIDIA and Kumo.** Fortune reported the deal on June 3, 2026. The
+  Information, citing one person, put the price above \$400 million
+  [@fortune2026kumo; @information2026kumo]. I found no NVIDIA announcement of
+  either, though Kumo’s website now redirects to NVIDIA’s documentation.
+- **Stable AI.** In October 2026 the TabArena maintainers flagged LimiX-2: test
+  data was proven to have leaked into its training on two datasets. Its authors
+  retrained without them, and that version now ranks third on TabArena
+  [@tabarena-leaderboard].
+- **Fundamental.** NEXUS is on neither board, so there is no number to
+  compare.
+
+The maintainers caught that leak, yet they write that for tabular foundation
+models “we currently have no way of detecting contamination”
+[@erickson2025tabarena]. A public rank is a reason to test a model on your
+data, not a result on it.
+
+::: {.callout-tip title="Read the license before the rank"}
+Seven of the ten highest-rated TabArena entries on December 23, 2026 are
+marked as not licensed for commercial use. Running one in production means a
+commercial license or the vendor’s API. `Kumo-Tabular`, `TabICLv2` and
+`Mitra-v2` are cleared for commercial use.
+:::
+
+Three smaller companies publish models too. Lexsi Labs, an Aurionpro lab in
+Mumbai, Paris and London, has the Orion models [@bouadi2025orion]. Synthefy in
+San Francisco has Nori, for regression [@synthefy2026]. The Forecasting Company
+in Paris has $t_0$, which forecasts time series and does not score table rows
+[@tfc2026].
+
+### Academic and big tech research labs
+
+- **Inria SODA team, Paris-Saclay.** `TabICL` and `TabICLv2`, under
+  BSD-3-Clause, by Jingang Qu, David Holzmüller, Gaël Varoquaux and Marine Le
+  Morvan [@qu2025tabicl; @qu2026tabiclv2].
+- **University of Freiburg Machine Learning Lab.** Frank Hutter’s group
+  produced TabPFN and co-authored TabArena with researchers at AWS, Mannheim
+  and Inria. Do-PFN, built with Prior Labs, Cambridge and others, extends the
+  idea to causal effects [@robertson2025dopfn].
+- **Google Research.** `TabFM`, with open code and non-commercial weights.
+  Commercial use runs through BigQuery’s `AI.PREDICT`, which is in preview
+  [@kong2026tabfm; @google2026aipredict].
+- **Amazon and the AutoGluon team.** `Mitra` and `Mitra-v2`, both Apache-2.0
+  [@zhang2025mitra; @tao2026mitrav2].
+- **SAP.** `sap-rpt-1-oss`, formerly ConTextTab: Apache-2.0 code, with
+  checkpoints that SAP says are intended for research
+  [@spinaci2025contexttab].
+
+Also worth a look: Layer 6 AI’s `TabDPT`, pretrained on real tables
+[@ma2025tabdpt]; Stanford’s `iLTM` [@bonet2026iltm]; Carnegie Mellon’s
+`FoMo-0D` for outlier detection [@shen2025fomo0d]; LMU Munich’s
+`CausalFM-toolkit` for causal inference [@ma2025causalfm]; and NYU’s
+`ExplainerPFN` for feature importance [@fonseca2026explainerpfn]. Huawei’s
+`Mantis` classifies time series, so it belongs with $t_0$
+[@feofanov2026mantis].
+
+## What this means for your production ML stack
+
+::: {.table-scroll tabindex="0" role="region" aria-label="When to pilot a tabular foundation model and when to keep tuned trees"}
+| If your data looks like this | Start here | Why |
+| --- | --- | --- |
+| Up to about 100,000 training rows, and production rows resemble them | **Pilot a TFM** beside your current model | The regime where TFMs lead clearly, with no tuning |
+| Only a few hundred labeled rows that resemble production | **Pilot a TFM** | They lead on the smallest tables too. Below 100 rows the benchmark has no data. |
+| You need a credible baseline this week | **Run a default TFM first** | It sets the bar a tuned pipeline has to clear |
+| More than 100,000 training rows | **Keep tuned, ensembled GBDTs or MLPs** | TFMs fell behind here in the paper, and a tuned MLP still tops this slice |
+| A strict latency SLA or a high scoring volume | **Keep GBDTs** | Above 100,000 training rows, tuned CatBoost scores 1,000 rows in 0.08 seconds on a CPU, or 0.44 ensembled. Kumo-Tabular takes 1.6 on a GPU. |
+| Production scores new customers, patients or devices | **Keep tuned GBDTs or MLPs**, and test with a grouped split | No model leads clearly on grouped splits |
+| The process drifts from month to month | **Keep the tuned model** until a time-ordered test says otherwise | No model leads clearly on temporal splits either |
+:::
+
+### The failure I’d check first
+
+The wrong model costs you some accuracy. The wrong evaluation costs you the
+decision. Three failures do it: a leaked column, a probability nobody
+calibrated, and an IID split on data that has customers and months in it.
+
+I simulated the third: 600 customers with 12 monthly invoices each. Late payment
+depends on the invoice amount, on the customer’s payment habit, which no column
+records, and on a slow drift that makes it rarer every month. **Every number is
+simulated. Nothing here measures a TFM or any real model.** Two fixed models
+compete.
+
+- **Model A** memorizes each customer’s own late rate. Any flexible model
+  handed a customer ID, or columns that work like one, can learn this lookup.
+- **Model B** is a logistic regression on the invoice amount.
+
+Both are scored with **log loss**. Each test invoice $i$ is charged
+
+::: {.equation}
+$$
+\ell_i = -\,y_i \log p_i - (1-y_i)\log(1-p_i)
+$$
+:::
+
+where $y_i$ is 1 if the invoice was paid late and 0 if not, and $p_i$ is the
+model’s forecast probability of late payment. Log loss averages $\ell_i$ over the
+$n$ test invoices. Lower is better. It is a *strictly proper* scoring rule: a
+model minimizes its expected value only by reporting the true probability
+[@gneiting2007].
+
+Predict the winner before you pick a test set.
+
+```{=html}
+<figure class="lab split-lab" id="split-lab">
+  <figcaption>Simulated invoices · Two models · Four test sets</figcaption>
+  <div class="controls" hidden>
+    <fieldset>
+      <legend>Customers in the test set</legend>
+      <div class="choices">
+        <label><input type="radio" name="who" value="seen" checked>Seen in training</label>
+        <label><input type="radio" name="who" value="new">New to the model</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Months in the test set</legend>
+      <div class="choices">
+        <label><input type="radio" name="when" value="same" checked>Same months</label>
+        <label><input type="radio" name="when" value="later">Later months</label>
+      </div>
+    </fieldset>
+    <div class="split-map">
+      <p class="axis">16 of the 600 customers, one per row. Months 1 to 12 run left to right.</p>
+      <div class="cells" role="img" aria-label="Which invoices are held out for testing"></div>
+      <p class="legend"><span><i class="train"></i>Train</span><span><i class="test"></i>Test</span><span><i class="unused"></i>Unused</span></p>
+    </div>
+    <div role="status" aria-atomic="true">
+      <p class="outcome"><strong id="split-name"></strong> <span id="split-rows"></span></p>
+      <p id="split-reading"></p>
+    </div>
+  </div>
+  <p class="fallback">A random split favors Model A. Hold out new customers and Model B
+  wins, because Model A gives every invoice the same forecast. Hold out later months
+  and both models forecast about 36% of invoices late when 29.1% were.</p>
+  <table>
+    <caption>Log loss on each test set. Lower is better. Gaps are computed before rounding.</caption>
+    <thead>
+      <tr><th scope="col">Test set</th><th scope="col">Model A</th><th scope="col">Model B</th><th scope="col">B minus A <span>95% interval</span></th></tr>
+    </thead>
+    <tbody>
+      <tr data-split="random rows"><th scope="row">Random rows <span>1,779 invoices</span></th><td><strong>0.525</strong></td><td>0.622</td><td>+0.097 <span>+0.066 to +0.127</span></td></tr>
+      <tr data-split="new customers"><th scope="row">New customers <span>1,824 invoices</span></th><td>0.663</td><td><strong>0.626</strong></td><td>−0.036 <span>−0.050 to −0.023</span></td></tr>
+      <tr data-split="later months"><th scope="row">Later months <span>1,800 invoices</span></th><td><strong>0.478</strong></td><td>0.589</td><td>+0.110 <span>+0.084 to +0.137</span></td></tr>
+      <tr data-split="new customers, later months"><th scope="row">New customers, later months <span>456 invoices</span></th><td>0.631</td><td><strong>0.614</strong></td><td>−0.017 <span>−0.042 to +0.009</span></td></tr>
+    </tbody>
+  </table>
+</figure>
+<script src="widget.js" defer></script>
+```
+
+**The split picks the winner.** On random rows Model A leads by 0.097 and the
+interval excludes zero. Hold out new customers and the ranking reverses: Model
+A has nothing to look up, gives every invoice the same forecast, and its AUC
+falls to 0.50. Production decides which answer is right, and the split is where
+you say so. BeyondArena saw the same on real data: random splits on two grouped
+datasets made one task trivial and distorted the model ranking on both
+[@purucker2026beyondiid].
+
+**A ranking metric cannot see a wrong average.** Hold out later months and
+both AUCs hold, at 0.82 and 0.65, because AUC reads only the order of the
+scores. The models forecast 36.1% and 36.2% of invoices late, and 29.1% were. A
+credit limit that reads that probability is wrong by seven points. TabArena and
+BeyondArena both score binary tasks by AUC, so a high rank there says nothing
+about whether a churn or default probability is right.
+
+**Check calibration on its own.** A proper score registers that error only
+faintly. The best single shift of Model A’s forecasts, on the log-odds scale,
+cuts its loss from 0.478 to 0.465, an eighth of the gap between the models. Its
+loss even looks better than the 0.525 on random rows, because a 29% event is
+less uncertain than a 37% one.
+
+**Calibrate both models before you compare,** on rows outside the test set.
+When BeyondArena’s authors added that step on multiclass tasks, tree models
+improved significantly and the ranking moved [@purucker2026beyondiid]. A TFM
+that beats your raw GBDT on log loss may only be beating a missing step.
+
+**The faithful test costs data.** A launch to new customers next quarter
+needs both holdouts. That leaves 456 test invoices from 152 customers. The gap
+halves, and its interval nearly doubles and now includes zero. The intervals
+resample whole customers because invoices from one customer are not independent.
+
+Run it from the
+[repository root](https://github.com/project-delphi/genial-labs-site).
+
+```python
+from experiments.split_demo import compare
+
+for name, cell in compare().items():
+    a, b = cell["models"]["history"], cell["models"]["amount"]
+    print(f"{name:<28} A {a['log_loss']:.3f}  B {b['log_loss']:.3f}  "
+          f"forecast {a['predicted']:.1%}  late {cell['observed']:.1%}")
+```
+
+```text
+random rows                  A 0.525  B 0.622  forecast 35.2%  late 36.5%
+new customers                A 0.663  B 0.626  forecast 33.4%  late 37.1%
+later months                 A 0.478  B 0.589  forecast 36.1%  late 29.1%
+new customers, later months  A 0.631  B 0.614  forecast 35.2%  late 32.2%
+```
+
+So before the vendor meeting, write down who and when production will score.
+Build the test set to match. Score probabilities with a proper rule, and
+check calibration on the most recent data you have. Switch only if the TFM beats
+your tuned, calibrated model there, the interval excludes zero and the gain pays
+for the inference.
+
+::: {.consulting}
+Genial Labs US LLC takes on three kinds of work here. Out-of-sample evaluation
+and leakage audits replace a broken IID split with temporal and grouped tests
+that match production. Side-by-side TFM and GBDT benchmarks on your own data
+report log loss, Brier score and calibration alongside latency and cost per
+prediction. The winning pipeline then goes into production without tying you
+to one vendor. The first step is an
+[evaluation and calibration audit](https://genial-labs.com/services/#evaluation),
+which takes two to three weeks at a fixed scope.
+[Tell me about the decision](https://genial-labs.com/contact/) and I’ll say
+whether I’m the right person for it.
+:::
+
+## References
+
+::: {#refs}
+:::

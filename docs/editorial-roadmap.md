@@ -13,11 +13,17 @@ Use [the authoring guide](../CLAUDE.md) and [post template](post-template.qmd).
 | 1 | [How to Evaluate an AI Agent Reliably](../blog/posts/evaluate-ai-agents/index.qmd) · live January 1, 2027 | Compare first, any and every run on the four scripted tasks. Confirm the example, widget and fallback all agree. |
 | 2 | [Building an LLM Evaluation Harness in Python](../blog/posts/python-evaluation-harness/index.qmd) · scheduled for January 5, 2027 | Reproduce the three false passes and inspect the proposed write restrictions. |
 | 3 | [Measuring RAG Quality: Retrieval, Grounding, and Failure Modes](../blog/posts/measuring-rag-quality/index.qmd) · scheduled for January 8, 2027 | Hold six scripted replies fixed and swap the evidence. Reproduce the outdated-policy result. Check the cases with missing denominators separately. |
+| – | [Tabular Foundation Models vs. Gradient-Boosted Trees: The 2027 Landscape](../blog/posts/tabular-ai-landscape-2027/index.qmd) · scheduled for January 15, 2027 | Change only the test set and watch the better of two fixed models change. Recheck every leaderboard, license and company fact against its source before release. |
 
 Articles 1–4 form the launch batch. On January 1, 2027 Ravi approved a
 staggered release, one article every three or four days. Each is `draft: false`
 with its release date, and the daily Pages build publishes it on that day. To
 hold one back, set `draft: true` or move its date and merge before then.
+
+Ravi assigned the tabular landscape separately, at up to 3,000 words. On
+January 1, 2027 he approved it for release on January 15. Its leaderboard
+figures come from the public boards of December 23, 2026, and its company facts
+were checked on January 1, 2027.
 
 Reproduce the exercises using the [offline guide](../experiments/README.md).
 Article 3 separates source recall, claim support, correctness and the decision

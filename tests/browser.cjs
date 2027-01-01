@@ -9,6 +9,7 @@ const article = "/blog/posts/evaluate-ai-agents/";
 const harness = "/blog/posts/python-evaluation-harness/";
 const retrieval = "/blog/posts/measuring-rag-quality/";
 const dataset = "/blog/posts/agent-evaluation-dataset/";
+const landscape = "/blog/posts/tabular-ai-landscape-2027/";
 
 async function checkGrader(page, exhaustive) {
     const lab = page.locator("#grader-lab");
@@ -60,6 +61,32 @@ async function checkRetrieval(page, exhaustive) {
     }
 }
 
+async function checkSplits(page) {
+    const lab = page.locator("#split-lab");
+    const { cells } = require("../blog/posts/tabular-ai-landscape-2027/data.json");
+    const shows = async name => {
+        const cell = cells[name];
+        const reading = await lab.locator("#split-reading").textContent();
+        const leader = cell.better === "history" ? "Model A" : "Model B";
+        assert(reading.includes(leader + " has the lower log loss by " + Math.abs(cell.gap).toFixed(3)), reading);
+        assert.equal(reading.includes("includes zero"), cell.gap_interval[0] < 0 && cell.gap_interval[1] > 0);
+        assert.deepEqual(await lab.locator("tr[data-current]").evaluateAll(rows =>
+            rows.map(row => row.dataset.split)), [name]);
+        const kinds = { train: "T", test: "X", unused: "-" };
+        const drawn = await lab.locator(".cells span").evaluateAll(boxes => boxes.map(box => box.className));
+        assert.equal(drawn.map(kind => kinds[kind]).join(""), cell.grid.join(""), name);
+    };
+    await shows("random rows");
+    // Arrow keys choose within a group and Tab moves to the next one.
+    await lab.getByRole("radio", { name: "Seen in training" }).press("ArrowRight");
+    await shows("new customers");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowRight");
+    await shows("new customers, later months");
+    await lab.getByRole("radio", { name: "New to the model" }).press("ArrowLeft");
+    await shows("later months");
+}
+
 async function checkCases(page) {
     // The caption names the table. Every row and column keeps a header cell.
     const table = page.getByRole("table", { name: /^Four scripted support cases/ });
@@ -101,7 +128,7 @@ async function check(browser) {
     await page.waitForURL(origin + "/blog/", { waitUntil: "load" });
     const posts = await page.locator(".article-list a").evaluateAll(items =>
         items.map(item => new URL(item.href).pathname));
-    for (const route of [article, harness, retrieval, dataset]) assert(posts.includes(route), route);
+    for (const route of [article, harness, retrieval, dataset, landscape]) assert(posts.includes(route), route);
     const others = posts.filter(route => route !== article);
     await page.locator('.article-list a[href$="posts/evaluate-ai-agents/"]').click();
     await page.waitForURL(url => url.href.replace(/index\.html$/, "") === origin + article,
@@ -135,7 +162,8 @@ async function check(browser) {
         assert.equal(await entryPoint(), "services");
     }
     for (const [route, topic] of [[article, "evaluation"], [harness, "evaluation"],
-                                  [retrieval, "agents"], [dataset, "evaluation"]]) {
+                                  [retrieval, "agents"], [landscape, "evaluation"],
+                                  [dataset, "evaluation"]]) {
         await open(route);
         await page.locator(".consulting a[href^='/contact/']").click();
         await page.waitForURL(/\/contact\/\?/);
@@ -152,7 +180,9 @@ async function check(browser) {
         for (const route of ["/", "/services/", "/contact/", "/writing/", "/blog/", ...others, article]) {
             await open(route);
             if (route === article) await page.locator("#attempts").waitFor();
-            if (route === harness || route === retrieval) await page.locator(".lab .controls").waitFor();
+            if ([harness, retrieval, landscape].includes(route)) await page.locator(".lab .controls").waitFor();
+            // Open the chart's table, so the overflow and accessibility checks cover it.
+            if (route === landscape) await page.locator(".regimes details").evaluate(box => { box.open = true; });
             const layout = await page.evaluate(() => ({
                 overflow: document.documentElement.scrollWidth > innerWidth,
                 background: getComputedStyle(document.body).backgroundColor,
@@ -185,6 +215,7 @@ async function check(browser) {
             if (route === harness) await checkGrader(page, width === 1440);
             if (route === retrieval) await checkRetrieval(page, width === 1440);
             if (route === dataset) await checkCases(page);
+            if (route === landscape) await checkSplits(page);
         }
         const slider = page.getByRole("slider");
         const scores = page.locator(".scores dd");
@@ -206,7 +237,7 @@ async function check(browser) {
     assert(await plain.locator(".fallback").isVisible());
     assert(await plain.getByRole("slider").count() === 0);
     assert(await plain.locator("#refs").isVisible());
-    for (const route of [harness, retrieval]) {
+    for (const route of [harness, retrieval, landscape]) {
         await plain.goto(origin + route);
         assert(await plain.locator(".lab .fallback").isVisible());
         assert(await plain.locator(".lab .controls").isHidden());

@@ -12,13 +12,19 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    # Five waiting connections is the default. A busy machine overflows it, and the
+    # page then loses a script or stylesheet that the site does serve.
+    request_queue_size = 128
+
+
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     preview = root / "_preview"
     if not (preview / "blog/index.html").is_file():
         raise SystemExit("Run python3 scripts/build_site.py --drafts first.")
     handler = partial(QuietHandler, directory=str(preview))
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+    with Server(("127.0.0.1", 0), handler) as server:
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:

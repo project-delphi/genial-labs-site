@@ -36,6 +36,8 @@ Python 3.9 or newer. It uses `sys.executable` for Quarto's Python selection.
 1. `scripts/check_posts.py` reads each article through Quarto's Pandoc. The
    metadata must include a title, description, date, category list and explicit
    Boolean `draft`. It reports the prose count and rejects more than 1,000 words.
+   A flagship that Ravi assigns at a longer length states its own higher limit as
+   `word-limit` in its front matter, where a review can see it.
    It lists each article as draft, scheduled or included. It rejects an approved
    article that links to one released later.
 2. `scripts/build_site.py` copies the seven pages, domain files, stylesheet and
@@ -94,6 +96,9 @@ reviewed Python examples from each article, including the three consecutive
 blocks in article 2. They compare the printed output with the values displayed
 beside each call and the article 4 table with the scripted runs. Review changes
 to these snippets before running tests on a machine with access to private data.
+The [landscape tests](../tests/test_tabular_landscape.py) hold that article’s
+simulation, tables, prose and chart to the same numbers. They cannot tell
+whether a quoted leaderboard figure is still current.
 
 ### Optional browser tests
 
@@ -110,8 +115,8 @@ tests/node_modules/.bin/playwright install chromium
 The browser script starts a temporary server on the loopback interface and
 closes it on exit. It tests 320, 390, 768 and 1440 pixel widths, checks the
 header, legacy campaign redirects, newsletter and booking paths, keyboard
-navigation, all three no-JavaScript fallbacks and the article 4 table. At
-desktop width it checks all 40 support grading combinations and all 18
+navigation, all four no-JavaScript fallbacks, the article 4 table and the four
+test sets in the landscape article. At desktop width it checks all 40 support grading combinations and all 18
 retrieval cases against their fixtures. It runs axe at the narrowest and
 widest sizes. Set `QA_SCREENSHOTS=.quarto/qa` for local screenshots.
 Manually inspect long equations, narrow screens, focus order and screen reader
