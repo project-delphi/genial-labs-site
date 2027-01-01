@@ -41,8 +41,9 @@ runs:
         python3 -m experiments.genial_evals fixtures
         python3 -m unittest discover -s tests -v
 
-    # Only articles marked draft: false enter _site/. With none, _site/ holds the
-    # seven pages and no blog. The script checks the result before replacing _site/.
+    # An article enters _site/ when it is marked draft: false and its date has
+    # arrived in UTC. With none, _site/ holds the seven pages and no blog. The
+    # script checks the result before replacing _site/.
     - name: Assemble the release site
       shell: bash
       run: python3 scripts/build_site.py

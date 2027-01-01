@@ -1,5 +1,6 @@
 """Check an author's source using the Pandoc bundled with Quarto."""
 
+import argparse
 import datetime
 import json
 import os
@@ -21,6 +22,27 @@ class Post:
     date: str
     draft: bool
     words: int
+    links: tuple = ()
+
+    def live(self, today):
+        """Approved, and its date has arrived. ISO dates sort as text."""
+        return not self.draft and self.date <= today
+
+
+def utc_today():
+    """The release date. The Pages workflow runs on UTC, so every build uses it."""
+    return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+def iso_date(text):
+    """Dates are compared as text, so accept only the one spelling that sorts."""
+    try:
+        canonical = datetime.date.fromisoformat(text).isoformat() == text
+    except ValueError:
+        canonical = False
+    if not canonical:
+        raise ValueError(f"write the date as YYYY-MM-DD, not {text!r}")
+    return text
 
 
 def prose(node):
@@ -41,6 +63,17 @@ def prose(node):
     return prose(content) + (" " if tag in ("Header", "Para", "Plain") else "")
 
 
+def targets(node):
+    """Every Markdown link target, in document order."""
+    if isinstance(node, list):
+        for child in node:
+            yield from targets(child)
+    elif isinstance(node, dict):
+        if node.get("t") == "Link":
+            yield node["c"][2][0]
+        yield from targets(node.get("c"))
+
+
 def read_post(source):
     slug = source.parent.name
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
@@ -57,8 +90,10 @@ def read_post(source):
         raise ValueError(f"{source}: specify draft: true or draft: false explicitly")
     if meta["categories"]["t"] != "MetaList":
         raise ValueError(f"{source}: categories must be a list")
-    date = prose(meta["date"])
-    datetime.date.fromisoformat(date)
+    try:
+        date = iso_date(prose(meta["date"]))
+    except ValueError as error:
+        raise ValueError(f"{source}: {error}") from None
     body = []
     for block in doc["blocks"]:
         if block["t"] == "Header" and prose(block).strip().lower() == "references":
@@ -67,20 +102,40 @@ def read_post(source):
     count = len(re.findall(r"\b[\w]+(?:[’'-]\w+)*\b", prose(body)))
     if count > 1000:
         raise ValueError(f"{source}: {count} prose words exceeds the 1,000-word limit")
-    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count)
+    siblings = (re.fullmatch(r"\.\./([^/#]+)/(?:index\.qmd)?(?:#.*)?", link)
+                for link in targets(doc["blocks"]))
+    linked = tuple(dict.fromkeys(match[1] for match in siblings if match))
+    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count, linked)
 
 
-def read_posts(blog=BLOG):
+def read_posts(blog=BLOG, today=None):
+    """Read every article and say whether the release as of `today` includes it."""
+    today = today or utc_today()
     posts = []
     for source in sorted(blog.glob("posts/*/index.qmd")):
         if source.parent.is_symlink() or source.is_symlink():
             raise ValueError(f"Unexpected symlink in article path: {source}")
         post = read_post(source)
+        status = ("draft" if post.draft else "included" if post.live(today)
+                  else f"scheduled for {post.date}")
         note = "" if 600 <= post.words <= 900 else " (target 600–900)"
-        print(f"{post.slug} · {'draft' if post.draft else 'included'} · {post.words} words{note}", flush=True)
+        print(f"{post.slug} · {status} · {post.words} words{note}", flush=True)
         posts.append(post)
+    # An approved article goes live on its own date. Everything it links to
+    # must be live by then, or that day's release would hold a broken link.
+    by_slug = {post.slug: post for post in posts}
+    for post in posts:
+        for slug in post.links:
+            target = by_slug.get(slug)
+            if target is None:
+                raise ValueError(f"{post.slug}: links to a missing article, {slug}")
+            if not post.draft and (target.draft or target.date > post.date):
+                raise ValueError(f"{post.slug}: links to {slug}, which is not released by {post.date}")
     return posts
 
 
 if __name__ == "__main__":
-    read_posts()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--today", metavar="YYYY-MM-DD", type=iso_date,
+                        help="Show the release as of this date (default: today in UTC)")
+    read_posts(today=parser.parse_args().today)

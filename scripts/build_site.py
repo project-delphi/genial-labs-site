@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from check_posts import BLOG, QUARTO_ENV, ROOT, read_posts
+from check_posts import BLOG, QUARTO_ENV, ROOT, iso_date, read_posts, utc_today
 from check_site import BASE, PAGES, check_site
 
 QUARTO_VERSION = "1.10.20"
@@ -56,7 +56,16 @@ def replace_once(text, marker, replacement):
     return text.replace(marker, replacement, 1)
 
 
-def frame(page, header, footer, post, drafts):
+def analytics(home):
+    """Copy the homepage's analytics snippet, so the blog changes with the seven pages."""
+    found = re.findall(r'<script async src="https://plausible\.io/[^"]+"></script>\s*'
+                       r"<script>.*?</script>", home, re.S)
+    if len(found) != int("plausible.io" in home):
+        raise ValueError("Expected one analytics snippet. Check the homepage or analytics().")
+    return "".join(found)
+
+
+def frame(page, header, footer, tracking, post, drafts):
     """Apply the shared site shell after Quarto has resolved blog-relative paths."""
     text = page.read_text()
     url = BASE + "/blog/" + (f"posts/{post.slug}/" if post else "")
@@ -94,6 +103,8 @@ def frame(page, header, footer, post, drafts):
                         '<meta charset="utf-8">\n' + "\n".join(extra))
     back = '<a class="back-link" href="/blog/">← Genial Labs Blog</a>' if post else ""
     opening = f'{header}\n<main id="main" class="blog {"post" if post else "blog-index"}">{back}'
+    if tracking:
+        text = replace_once(text, "</head>", tracking + "\n</head>")
     text = replace_once(text, "<body>", "<body>\n" + opening)
     text = replace_once(text, "</body>", "</main>\n" + footer + "\n</body>")
     page.write_text(text)
@@ -105,9 +116,10 @@ def integrate(dest, rendered, posts, drafts):
     home = (dest / "index.html").read_text()
     header = home[home.index('<a class="skip-link"'):home.index('<main id="main">')].strip()
     footer = home[home.index('<footer class="site-footer">'):home.index("</footer>") + len("</footer>")]
-    frame(blog / "index.html", header, footer, None, drafts)
+    tracking = analytics(home)
+    frame(blog / "index.html", header, footer, tracking, None, drafts)
     for post in posts:
-        frame(blog / "posts" / post.slug / "index.html", header, footer, post, drafts)
+        frame(blog / "posts" / post.slug / "index.html", header, footer, tracking, post, drafts)
 
     # Generated sitemap entries end in index.html, unlike canonical and RSS URLs.
     sitemap = ET.parse(blog / "sitemap.xml")
@@ -132,11 +144,13 @@ def integrate(dest, rendered, posts, drafts):
                 in AI reliability, or <a href="/blog/index.xml">subscribe via RSS</a>.</p>"""))
 
 
-def build(drafts=False):
+def build(drafts=False, today=None):
     version = subprocess.check_output(["quarto", "--version"], text=True, env=QUARTO_ENV).strip()
     if version != QUARTO_VERSION:
         raise ValueError(f"Expected Quarto {QUARTO_VERSION}, found {version}")
-    posts = [p for p in read_posts() if drafts or not p.draft]
+    # The release holds the articles marked draft: false whose date has arrived.
+    today = today or utc_today()
+    posts = [p for p in read_posts(today=today) if drafts or p.live(today)]
     target = ROOT / ("_preview" if drafts else "_site")
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
         dest = Path(temp) / "site"
@@ -161,5 +175,9 @@ def build(drafts=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--drafts", action="store_true", help="Include drafts in _preview/ only")
-    build(parser.parse_args().drafts)
+    parser.add_argument("--drafts", action="store_true",
+                        help="Include drafts and scheduled articles in _preview/ only")
+    parser.add_argument("--today", metavar="YYYY-MM-DD", type=iso_date,
+                        help="Rehearse the release as of this date (default: today in UTC)")
+    args = parser.parse_args()
+    build(args.drafts, args.today)

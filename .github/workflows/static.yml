@@ -6,6 +6,12 @@ on:
   push:
     branches: ["main"]
 
+  # Rebuilds every day, so an article marked draft: false goes live on its date.
+  # GitHub runs schedules in UTC. 14:17 is 9:17 am in New York in winter and
+  # 10:17 am in summer. A run that GitHub delays or drops is made up the next day.
+  schedule:
+    - cron: "17 14 * * *"
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -35,10 +41,10 @@ jobs:
           persist-credentials: false
 
       # Publish only the assembled site. The build copies the seven pages, the
-      # stylesheet, the domain files and the images into _site/ and adds the blog
-      # when an article is marked draft: false. Uploading the repository root
-      # would also serve README.md, NOTES.md and unpublished drafts at
-      # genial-labs.com/<path>.
+      # stylesheet, the domain files and the images into _site/ and adds the
+      # articles marked draft: false whose date has arrived. Uploading the
+      # repository root would also serve README.md, NOTES.md and unpublished
+      # articles at genial-labs.com/<path>.
       - name: Assemble site
         uses: ./.github/actions/build-site
 

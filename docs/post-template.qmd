@@ -6,6 +6,9 @@ categories: [Agents, Evaluation]
 draft: true
 ---
 
+<!-- Keep draft: true while writing. When Ravi approves the article, set its
+release date and draft: false. It goes live on that date. -->
+
 <!-- Open with a concrete decision. Introduce the example before the terminology. -->
 
 ## What can go wrong?

@@ -1,5 +1,8 @@
 """Run real Quarto builds in a disposable copy. The author's files stay untouched."""
 
+from contextlib import redirect_stdout
+from dataclasses import replace
+import io
 from pathlib import Path
 import re
 import shutil
@@ -12,7 +15,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_site import QUARTO_VERSION, copy_static
-from check_posts import read_post
+from check_posts import Post, read_post, read_posts
 from check_site import PAGES, check_site
 
 
@@ -34,11 +37,11 @@ class IntegrationTests(unittest.TestCase):
         (self.draft / "data.json").write_text('["DRAFT_PAYLOAD"]')
 
     @staticmethod
-    def sample(title, draft):
+    def sample(title, draft, date="2026-12-30"):
         return f"""---
 title: "{title}"
 description: "A disposable integration test."
-date: "2026-12-30"
+date: "{date}"
 categories: [Testing]
 draft: {str(draft).lower()}
 resources: [data.json]
@@ -86,10 +89,83 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         old_html = (blog / "posts/approved-example/index.html").read_text()
         self.assertIn('"datePublished": "2026-12-30"', old_html)
         self.assertIn('href="/services/#evaluation"', old_html)
+        # Blog pages count visits with the same script as the seven pages.
+        tag = re.search(r'<script async src="https://plausible\.io/[^"]+"></script>',
+                        (ROOT / "index.html").read_text())[0]
+        for page in (old_html, (blog / "index.html").read_text()):
+            self.assertEqual(page.count(tag), 1)
+            self.assertEqual(page.count("plausible.init()"), 1)
         source.write_text(source.read_text() + "\n[Broken](https://genial-labs.com/contact/#missing)\n")
         result = self.build(succeeds=False)
         self.assertIn("Broken fragment", result.stderr)
         self.assertEqual((blog / "posts/approved-example/index.html").read_text(), old_html)
+
+    def test_approved_article_waits_for_its_date(self):
+        article = self.draft.parent / "scheduled-example"
+        article.mkdir()
+        (article / "index.qmd").write_text(self.sample("Scheduled fixture", False, "2027-03-05"))
+        (article / "data.json").write_text('["SCHEDULED_PAYLOAD"]')
+        result = self.build("--today", "2027-03-04")
+        self.assertIn("scheduled-example · scheduled for 2027-03-05", result.stdout)
+        self.assertIn("Built _site/ with 0 article(s).", result.stdout)
+        site = self.root / "_site"
+        self.assertFalse((site / "blog").exists())
+        for file in site.rglob("*"):
+            if file.is_file():
+                for marker in (b"scheduled-example", b"Scheduled fixture", b"SCHEDULED_PAYLOAD"):
+                    self.assertNotIn(marker, file.read_bytes(), file)
+        # The review build shows it before its date. The release adds it on the day.
+        self.build("--drafts", "--today", "2027-03-04")
+        self.assertIn("Scheduled fixture", (self.root / "_preview/blog/index.xml").read_text())
+        result = self.build("--today", "2027-03-05")
+        self.assertIn("scheduled-example · included", result.stdout)
+        page = (site / "blog/posts/scheduled-example/index.html").read_text()
+        self.assertIn('"datePublished": "2027-03-05"', page)
+        self.assertNotIn("noindex", page)
+        self.assertFalse((site / "blog/posts/hidden-example").exists())
+        self.build("--today", "5 March 2027", succeeds=False)
+
+    def test_release_date_and_link_order(self):
+        post = Post("example", "Example", "2027-03-05", False, 700)
+        self.assertEqual([post.live(day) for day in ("2027-03-04", "2027-03-05", "2027-03-06")],
+                         [False, True, True])
+        self.assertFalse(replace(post, draft=True).live("2027-03-06"))
+
+        def read(today="2027-03-10"):
+            with redirect_stdout(io.StringIO()) as printed:
+                posts = read_posts(self.root / "blog", today)
+            return posts, printed.getvalue()
+
+        earlier, later = (self.draft.parent / name for name in ("earlier-example", "later-example"))
+        for folder, date in ((earlier, "2027-03-01"), (later, "2027-03-05")):
+            folder.mkdir()
+            (folder / "index.qmd").write_text(self.sample(folder.name, False, date))
+        link = "\nSee [the other article](../{}/index.qmd#notes).\n"
+        (later / "index.qmd").write_text((later / "index.qmd").read_text() + link.format("earlier-example"))
+        posts, printed = read("2027-03-02")
+        self.assertEqual({p.slug: p.links for p in posts}["later-example"], ("earlier-example",))
+        self.assertIn("earlier-example · included", printed)
+        self.assertIn("later-example · scheduled for 2027-03-05", printed)
+        self.assertIn("hidden-example · draft", printed)
+        # A link to an article released later would be broken on the day between them.
+        source = earlier / "index.qmd"
+        plain = source.read_text()
+        source.write_text(plain + link.format("later-example"))
+        with self.assertRaisesRegex(ValueError, "links to later-example, which is not released by 2027-03-01"):
+            read()
+        source.write_text(plain + link.format("hidden-example"))
+        with self.assertRaisesRegex(ValueError, "links to hidden-example, which is not released"):
+            read()
+        source.write_text(plain + link.format("missing-example"))
+        with self.assertRaisesRegex(ValueError, "links to a missing article, missing-example"):
+            read()
+        # A draft may link anywhere that exists. It is checked again when approved.
+        source.write_text(plain.replace("draft: false", "draft: true") + link.format("hidden-example"))
+        (later / "index.qmd").write_text(self.sample("later-example", False, "2027-03-05"))
+        read()
+        source.write_text(plain.replace('"2027-03-01"', '"March 1, 2027"'))
+        with self.assertRaisesRegex(ValueError, "index.qmd: write the date as YYYY-MM-DD, not 'March 1, 2027'"):
+            read()
 
     def test_bad_citation_fails_review(self):
         source = self.draft / "index.qmd"
@@ -140,6 +216,7 @@ class ReleaseWiring(unittest.TestCase):
             "actions/checkout@v4", "./.github/actions/build-site", "actions/configure-pages@v5",
             "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"])
         for setting in ('  push:\n    branches: ["main"]\n', "\n  workflow_dispatch:\n",
+                        '  schedule:\n    - cron: "17 14 * * *"\n',
                         "permissions:\n  contents: read\n  pages: write\n  id-token: write\n",
                         'concurrency:\n  group: "pages"\n  cancel-in-progress: false\n',
                         "environment:\n      name: github-pages\n",

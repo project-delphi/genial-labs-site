@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from check_posts import read_posts
+from check_posts import iso_date, read_posts, utc_today
 
 BASE = "https://genial-labs.com"
 PAGES = ["index.html"] + [f"{name}/index.html" for name in
@@ -141,6 +141,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
     parser.add_argument("--drafts", action="store_true")
+    parser.add_argument("--today", metavar="YYYY-MM-DD", type=iso_date, default=utc_today(),
+                        help="Check the release as of this date (default: today in UTC)")
     args = parser.parse_args()
-    selected = [post for post in read_posts() if args.drafts or not post.draft]
+    selected = [post for post in read_posts(today=args.today)
+                if args.drafts or post.live(args.today)]
     check_site(args.site, selected, args.drafts)
