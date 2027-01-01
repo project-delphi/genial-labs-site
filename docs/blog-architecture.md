@@ -4,8 +4,10 @@
 
 The local branch `feat/quarto-blog-prototype` starts at `df352f5`. That commit
 was the last verified deployment when the prototype began. The seven HTML
-files, root CSS, assets, domain, sitemap, crawler policy and Pages workflow
-remain unchanged in source. No deployment step runs during local assembly.
+files, root CSS, assets, domain, sitemap and crawler policy remain unchanged
+in source. The Pages workflow changes in one commit, described under
+[release wiring](#release-wiring-launch-and-rollback). No deployment step runs
+during local assembly.
 
 Keep the existing Synthetic Musings archive and feed at their current URLs.
 Moving that archive would require its own redirect, licensing and canonical URL
@@ -113,15 +115,47 @@ forms or prove appointment availability, newsletter delivery or analytics.
 The original Plausible script returned 404 during planning. Formspree delivery
 also needs owner verification. These are separate operational tasks.
 
-## Future launch and rollback
+## Release wiring, launch and rollback
 
-The existing `.github/workflows/static.yml` still copies its original allowlist.
-It does not build or deploy this blog. After explicit launch approval, review
-the publication date and `draft: false` change for each approved article. In a
-separate infrastructure change, install the pinned Quarto version in CI, run
-offline tests, call `python3 scripts/build_site.py` and upload only `_site/`.
-Keep pull-request checks read-only. Preserve the Pages environment, permissions,
-concurrency, production triggers, HTTPS and custom domain. No DNS change is needed.
+`.github/workflows/static.yml` keeps its triggers, the `github-pages`
+environment, its permissions and its concurrency group. Its assembly step now
+calls `.github/actions/build-site/action.yml` in place of the copy commands.
+That action downloads the Quarto 1.10.20 archive for the runner's processor,
+checks the SHA-256 published with the release and unpacks it. It then runs the
+fixture check, the offline tests and `python3 scripts/build_site.py`. The
+workflow uploads only `_site/`. `.github/workflows/checks.yml` runs the same
+action for a pull request with a read-only token. It never uploads or deploys.
+[The wiring tests](../tests/test_site.py) hold these settings in place.
+
+While every article is a draft, `_site/` matches the files the old copy step
+published, apart from the empty placeholder `assets/.gitkeep`. Approving an
+article adds `/blog/`, a link on the homepage and the Writing page, and the
+blog sitemap in the crawler policy. The other five pages, the stylesheet,
+the images and `CNAME` stay byte for byte the same. Both forms and the legacy
+redirect script are unchanged. No DNS change is needed.
+
+Rehearse a publication in a disposable clone. The draft flags in this
+checkout stay untouched.
+
+```sh
+git clone --quiet --no-hardlinks . /tmp/genial-rehearsal
+cd /tmp/genial-rehearsal
+sed -i.bak 's/^draft: true$/draft: false/' blog/posts/*/index.qmd
+python3 -m unittest discover -s tests -v
+python3 scripts/build_site.py
+python3 scripts/check_site.py _site
+```
+
+With Docker and [act](https://github.com/nektos/act), the pull request check
+runs the same steps on Linux. Give it no token or secret.
+
+```sh
+act pull_request -W .github/workflows/checks.yml
+```
+
+The wiring is local until Ravi pushes it. After explicit launch approval,
+review the publication date and the `draft: false` change for each approved
+article. An article that links to another can only ship with its target.
 
 Record the last successful deployment SHA before launch. If the blog causes a
 regression, revert the relevant integration or article commit through the normal

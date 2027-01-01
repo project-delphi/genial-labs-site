@@ -3,8 +3,9 @@
 Source for [genial-labs.com](https://genial-labs.com) — the consulting site for Ravi Kalia.
 
 The live site has seven hand-written HTML pages and one stylesheet. A separate
-Quarto project adds a blog to local builds on this branch. The Pages workflow
-continues to publish only the original site.
+Quarto project adds a blog. The Pages workflow builds both and publishes only
+the articles marked `draft: false`. Until one is approved, it publishes the
+seven pages with no blog.
 
 ```
 index.html            home: the short pitch, with a photo, the services and three pieces of work
@@ -66,11 +67,19 @@ Read [the architecture notes](docs/blog-architecture.md) for the test environmen
 ## Deployment
 
 The local build commands never publish. `.github/workflows/static.yml` runs on every
-push to `main` or by manual dispatch. It copies the site files
-into `_site/` and publishes that directory to GitHub Pages — deliberately **not** the
-repository root, so `README.md`, `NOTES.md` and `.gitignore` are never served. If you add
-a new top-level file or page folder, add it to the `Assemble site` step, or it will not be
-published. Add a new page to `sitemap.xml` as well, so that search engines find it.
+push to `main` or by manual dispatch. It installs the pinned Quarto release, runs the
+offline tests, runs `python3 scripts/build_site.py` and publishes only `_site/` to GitHub
+Pages — deliberately **not** the repository root, so `README.md`, `NOTES.md`, draft
+articles and `.gitignore` are never served. Those steps live in
+`.github/actions/build-site/action.yml`. `.github/workflows/checks.yml` runs the same
+steps on a pull request with a read-only token. It uploads and deploys nothing.
+
+An article is published only when its front matter says `draft: false`. If you add a
+new top-level file or page folder, add it to `copy_static` in `scripts/build_site.py` and
+to the inventory in `scripts/check_site.py`, or the build will reject or omit it. Add a
+new page to `sitemap.xml` as well, so that search engines find it. To change the Quarto
+version, update `QUARTO_VERSION` in `scripts/build_site.py` together with the version
+and checksums in the build action.
 
 ## External services
 
