@@ -120,10 +120,36 @@ async function check(browser) {
                  "https://buttondown.com/api/emails/embed-subscribe/kalia");
     await open("/contact/");
     assert.equal(await page.locator("form").getAttribute("action"), "https://formspree.io/f/xeajqklq");
+    const entryPoint = () => page.locator("form").evaluate(form => new FormData(form).get("entry_point"));
+    await open("/contact/?service=unknown&via=untrusted");
+    assert.equal(await entryPoint(), null);
+    assert.equal(await page.inputValue("#service"), "");
+    await open("/services/");
+    const topics = await page.locator(".capability").evaluateAll(cards => cards.map(card => card.id));
+    assert.equal(topics.length, 6);
+    for (const topic of topics) {
+        await page.goto(origin + "/services/#" + topic);
+        await page.locator("#" + topic + " .btn").click();
+        await page.waitForURL(/\/contact\/\?/);
+        assert.equal(await page.inputValue("#service"), topic);
+        assert.equal(await entryPoint(), "services");
+    }
+    for (const [route, topic] of [[article, "evaluation"], [harness, "evaluation"],
+                                  [retrieval, "agents"], [dataset, "evaluation"]]) {
+        await open(route);
+        await page.locator(".consulting a[href^='/contact/']").click();
+        await page.waitForURL(/\/contact\/\?/);
+        assert.equal(await page.inputValue("#service"), topic);
+        assert.equal(await entryPoint(), "blog");
+    }
+    await page.fill("#message", "Sample brief");
+    await page.selectOption("#service", "agents");
+    assert.match(await page.textContent("#brief"), /documents or tools/);
+    assert.equal(await page.inputValue("#message"), "Sample brief");
 
     for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const route of ["/", "/writing/", "/blog/", ...others, article]) {
+        for (const route of ["/", "/services/", "/contact/", "/writing/", "/blog/", ...others, article]) {
             await open(route);
             if (route === article) await page.locator("#attempts").waitFor();
             if (route === harness || route === retrieval) await page.locator(".lab .controls").waitFor();
@@ -188,6 +214,10 @@ async function check(browser) {
     await plain.goto(origin + dataset);
     assert(await plain.locator(".case-table caption").isVisible());
     assert(await plain.locator("#refs").isVisible());
+    await plain.goto(origin + "/contact/?service=agents");
+    await plain.selectOption("#service", "agents");
+    assert.equal(await plain.inputValue("#service"), "agents");
+    assert(await plain.locator("#brief").isVisible());
     await plain.close();
     assert.deepEqual(failures, []);
     console.log("No browser errors or automated WCAG violations on the blog. Text fallback verified.");

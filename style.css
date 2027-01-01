@@ -420,6 +420,14 @@ section > h1,
 .capability p { margin: 0 0 0.75rem; }
 .capability .card-meta { margin: 0 0 0.75rem; }
 .capability .links { margin-top: 0.5rem; }
+.capability .btn { margin-top: 0.5rem; }
+.capability .example {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--bg-raised);
+    font-size: 0.95rem;
+}
 
 /* The short version on the home page: a card for each service and each piece of
    work, with the heading as the link to the full entry. A service card says what
@@ -554,6 +562,7 @@ section > h1,
 }
 
 .field { margin-bottom: 1.1rem; }
+.field .hint { font-size: 0.925rem; margin: 0 0 0.6rem; }
 
 /* Formspree honeypot. Hidden from sighted users, screen readers (aria-hidden)
    and the tab order (tabindex="-1") — but still present in the DOM for bots

@@ -58,11 +58,11 @@
     <main id="main">
 
         <section>
-            <h1>Work together</h1>
+            <h1>Tell me about your project</h1>
             <p class="section-intro">
-                Two ways in, and neither is better than the other. Put half an hour in my calendar,
-                or write first and tell me what you are up against — the form goes straight to my
-                inbox.
+                I work remotely with teams through Genial Labs. On a first call we'll
+                discuss your decision, what evidence you have and whether a paid project
+                makes sense. If you'd prefer to write, the form goes straight to me.
             </p>
 
             <p class="cta-row">
@@ -74,8 +74,21 @@
                      are identifiable in the inbox; _gotcha is a honeypot — real people never see
                      it, bots fill it in, and Formspree silently discards those submissions. -->
                 <input type="hidden" name="_subject" value="New enquiry from genial-labs.com">
+                <input type="hidden" name="entry_point" id="entry-point" disabled>
                 <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+                <div class="field">
+                    <label for="service">What kind of help would you like?</label>
+                    <select id="service" name="service">
+                        <option value="">I'm still figuring it out</option>
+                        <option value="evaluation">Evaluation and calibration audit</option>
+                        <option value="agents">Agent and retrieval build</option>
+                        <option value="causal">Causal measurement</option>
+                        <option value="scientific">Applied ML for scientific data</option>
+                        <option value="fractional">Fractional ML lead</option>
+                        <option value="workshops">Team workshop</option>
+                    </select>
+                </div>
                 <div class="field">
                     <label for="name">Name</label>
                     <input type="text" id="name" name="name" autocomplete="name" required>
@@ -99,10 +112,45 @@
                 </div>
                 <div class="field">
                     <label for="message">What are you working on?</label>
-                    <textarea id="message" name="message" rows="5" required></textarea>
+                    <p class="hint" id="brief">A few sentences are enough. What decision are you
+                        facing, and what's getting in the way?</p>
+                    <textarea id="message" name="message" rows="5" required
+                        aria-describedby="brief privacy"></textarea>
+                    <p class="hint" id="privacy">Please leave out confidential information and customer data.</p>
                 </div>
-                <button class="btn" type="submit">Send</button>
+                <button class="btn" type="submit">Send enquiry</button>
             </form>
+            <script>
+                const params = new URLSearchParams(location.search);
+                const service = document.getElementById("service");
+                const brief = document.getElementById("brief");
+                const defaultBrief = brief.textContent;
+                const prompts = {
+                    evaluation: "What are you deciding whether to ship? Give one example of a mistake that would stop a release.",
+                    agents: "What should the system do, and which documents or tools would it need?",
+                    causal: "What changed, and which outcome do you want to measure?",
+                    scientific: "What decision should the model support, and how do you judge its predictions today?",
+                    fractional: "What is your team trying to ship, and where would senior support help?",
+                    workshops: "Who would attend, and what should they be able to do afterwards?"
+                };
+                function updateBrief() {
+                    brief.textContent = prompts[service.value] || defaultBrief;
+                }
+                const requested = params.get("service");
+                if (Array.from(service.options).some(option => option.value === requested)) {
+                    service.value = requested;
+                }
+                service.addEventListener("change", updateBrief);
+                updateBrief();
+
+                // Only pass a known channel to the form. Never copy arbitrary query text.
+                const via = params.get("via");
+                if (["blog", "services", "linkedin"].includes(via)) {
+                    const entry = document.getElementById("entry-point");
+                    entry.value = via;
+                    entry.disabled = false;
+                }
+            </script>
 
             <p class="fallback">
                 Or email me directly at
