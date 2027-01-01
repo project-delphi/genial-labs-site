@@ -341,10 +341,10 @@ notes below add what a row leaves out.
 | **Prior Labs** | TabPFN series (`TabPFN-2`, `3`, `3.5`, `4`) | Freiburg, Germany | **Acquired by SAP** (deal closed July 2026, with >€1B committed over four years to scale it). Spun out of the **University of Freiburg** Machine Learning Lab (led by Frank Hutter's group; *Nature* 2025 paper led by Noah Hollmann et al.). |
 | **Kumo AI** | KumoRFM / Kumo-Tabular | Mountain View, USA | **Reportedly acquired by NVIDIA** (June 2026, more than \$400M), which now publishes the Kumo models. Co-founded by **Jure Leskovec** (Stanford University); specializes in relational/multi-table foundation models (`RelBench`). |
 | **Nums AI** | Causilo (`1.0`, `1.5`) | Seoul, South Korea | On December 23, 2026 Causilo 1.5 ranked second on TabArena and first on BeyondArena, inside overlapping intervals. It is more than seven times the size of the compact Causilo 1.0, which has 36M–37M parameters [@cho2026causilo; @jeong2026causilo15]. |
-| **StableAI** (Wenzhun) | LimiX (`LimiX-2`) | Beijing, China | Spun out of **Tsinghua University**; builds high-capacity cell-attention TFMs (406M parameters). |
-| **NeuralkAI** | Seldon (and *TabBench*) | Paris, France | Enterprise-focused tabular AI startup focused on commerce, retail, and proprietary industry benchmarks. |
+| **Stable AI** (Wenzhun) | LimiX (`LimiX-2`) | Beijing, China | Spun out of **Tsinghua University**; builds high-capacity cell-attention TFMs (406M parameters). |
+| **Neuralk-AI** | Seldon (and *TabBench*) | Paris, France | Enterprise-focused tabular AI startup focused on commerce, retail, and proprietary industry benchmarks. |
 | **Fundamental** | NEXUS | San Francisco, USA | Closed-weight proprietary TFM targeted at large enterprise deployments on AWS. |
-| **H2O.ai** | tabH2O | Mountain View, USA | Longtime AutoML incumbent pivoting into commercial tabular foundation APIs. |
+| **H2O.ai** | TabH2O | Mountain View, USA | Longtime AutoML incumbent pivoting into commercial tabular foundation APIs. |
 :::
 
 - **SAP and Prior Labs.** The €1 billion is an investment commitment, not the
