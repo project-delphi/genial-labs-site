@@ -23,3 +23,8 @@ jobs:
 
       - name: Build and test the site
         uses: ./.github/actions/build-site
+
+      # The release leaves out scheduled articles. Build them here too, so that a broken link
+      # shows on the pull request and not on the day the article is due. Nothing is uploaded.
+      - name: Build the scheduled articles
+        run: python3 scripts/build_site.py --drafts

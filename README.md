@@ -22,7 +22,7 @@ linkedin/               landing page for LinkedIn, kept out of search
 404.html                shown for any address that does not exist
 shared/                 the head, header and footer of every page, the blog included
 style.css               hand-written stylesheet
-site.js                 campaign tags and conversion events
+site.js                 visit counts, campaign tags and conversion events
 assets/                 logo, favicon, photo, book cover and the social cards in assets/og/
 robots.txt sitemap.xml CNAME
 blog/                   Quarto sources for /blog/, and the links placed inside articles
@@ -81,7 +81,8 @@ Quarto release, runs the offline tests, runs `python3 scripts/build_site.py` and
 only `_site/` to GitHub Pages — deliberately **not** the repository root, so `README.md`,
 `NOTES.md`, unpublished articles and `.gitignore` are never served. Those steps live in
 `.github/actions/build-site/action.yml`. `.github/workflows/checks.yml` runs the same
-steps on a pull request with a read-only token. It uploads and deploys nothing.
+steps on a pull request with a read-only token, and builds the scheduled articles too. It
+uploads and deploys nothing.
 
 ### Scheduling an article
 
@@ -109,7 +110,8 @@ missing from either, or that repeats another page's title or description. Then r
 `scripts/check_site.py`.
 
 After changing a title, a description or the checklist, run `make_assets.py` again. The
-tests fail if a card or the PDF is older than its source.
+tests fail on a pull request if a card or the PDF is older than its source. A release skips
+that test, so an old picture can't hold up a scheduled article.
 
 To change the Quarto version, update `QUARTO_VERSION` in `scripts/build_site.py`
 together with the version and checksums in the build action.
@@ -121,7 +123,7 @@ together with the version and checksums in the build action.
 | Booking link | Google Calendar appointment schedule "Intro call — Genial Labs" |
 | Contact form | Formspree form `xeajqklq` → ravi@genial-labs.com |
 | Newsletter | [buttondown.com/kalia](https://buttondown.com/kalia) |
-| Analytics | Plausible, the general script with `data-domain="genial-labs.com"`, in `shared/head.html`. It records nothing until the site is added in Plausible again. See [the measurement guide](docs/measurement.md) |
+| Analytics | Plausible, the general script with `data-domain="genial-labs.com"`, loaded by `site.js`. It records nothing until the site is added in Plausible again. See [the measurement guide](docs/measurement.md) |
 
 The booking URL is in the shared header and in the body of most pages, with a `utm_content`
 value that names the spot, such as `nav`, `hero` or `evaluation-end`. If you rebuild the

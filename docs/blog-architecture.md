@@ -53,7 +53,9 @@ Python 3.9 or newer. It uses `sys.executable` for Quarto's Python selection.
    does it insert the shared shell, social tags, structured data and links into
    the services. Quarto would otherwise interpret some leading slashes relative
    to the blog. Its scripts are deferred, and its popup files are dropped from
-   pages without citations. A changed shell or unexpected Quarto template should
+   pages without citations. The blog's stylesheet and each article's own script and
+   styles carry a version in their address, because GitHub Pages lets a browser keep
+   a file for ten minutes. A changed shell or unexpected Quarto template should
    prompt a review of `frame`, `lighten` and `integrate`.
 5. `scripts/pages.py` assembles the hand-written pages. A part between
    `<!-- if:NAME -->` and `<!-- end -->` appears only when the build holds the
@@ -118,8 +120,8 @@ tests/node_modules/.bin/playwright install chromium
 The browser script starts a temporary server on the loopback interface and
 closes it on exit. It tests every page at 320, 390, 768 and 1440 pixels, checks the
 header, legacy campaign redirects, campaign tags, conversion events, newsletter
-and booking paths, keyboard navigation, the no-JavaScript fallbacks, the article
-4 table and the four test sets in the landscape article. It confirms that no
+and booking paths, keyboard navigation, citation popups, the no-JavaScript
+fallbacks, the article 4 table and the four test sets in the landscape article. It confirms that no
 cookie or stored value is left behind. At desktop width it checks all 40 support
 grading combinations and all 18 retrieval cases against their fixtures. It runs
 axe on every page at the narrowest and widest sizes. Set
@@ -142,8 +144,13 @@ permissions and its concurrency group. Its assembly step calls
 the release and unpacks it. It then runs the fixture check, the offline tests
 and `python3 scripts/build_site.py`. The workflow uploads only `_site/`.
 `.github/workflows/checks.yml` runs the same action for a pull request with a
-read-only token. It never uploads or deploys.
+read-only token. It then builds the scheduled articles too, so a link that would
+break on a release day shows on the pull request. It never uploads or deploys.
 [The wiring tests](../tests/test_site.py) hold these settings in place.
+
+Two tests run on a pull request and not before a release: one for an old social
+card or PDF, and one for an article without a link in the middle. Either is worth
+fixing. Neither is worth holding up a scheduled article.
 
 ### How an article goes live
 

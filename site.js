@@ -1,5 +1,6 @@
-// Campaign tags and conversion events. No cookies, no storage and no personal data: every
-// value comes from the address bar or from the link that was used. See docs/measurement.md.
+// Visit counts, campaign tags and conversion events. No cookies, no storage and no personal
+// data: every value comes from the address bar or from the link that was used. See
+// docs/measurement.md.
 (() => {
     // Plain words only. Anything else in an address is dropped and never repeated.
     const token = value => /^[A-Za-z0-9][\w.-]{0,59}$/.test(value || "") ? value : "";
@@ -22,6 +23,8 @@
     if (tags.length) {
         for (const link of document.querySelectorAll("a[href]")) {
             if (link.origin !== location.origin || link.pathname === location.pathname) continue;
+            // A feed reader keeps the address it is given, so files and feeds stay plain.
+            if (/\.\w+$/.test(link.pathname)) continue;
             const url = new URL(link.href);
             for (const [tag, value] of tags) url.searchParams.set(tag, value);
             link.href = url.pathname + url.search + url.hash;
@@ -32,10 +35,18 @@
         }
     }
 
-    // Plausible may load after this script. It reads the queue when it does.
+    // Events wait here until Plausible's script arrives and reads them.
     window.plausible = window.plausible || function () {
         (window.plausible.q = window.plausible.q || []).push(arguments);
     };
+    // It starts once the page has loaded, so it can't slow the first drawing. A visitor who
+    // leaves before that is not counted.
+    addEventListener("load", () => setTimeout(() => {
+        const script = document.createElement("script");
+        script.src = "https://plausible.io/js/script.js";
+        script.dataset.domain = "genial-labs.com";
+        document.head.append(script);
+    }));
     const count = (name, props) => window.plausible(name, { props });
 
     const followed = event => {
@@ -61,6 +72,17 @@
             count("Enquiry submit", { service: form.elements.service.value || "undecided" });
         } else if (form.action.startsWith("https://buttondown.com/")) {
             count("Newsletter submit", { page: location.pathname });
+        }
+    });
+
+    // Quarto shows a citation in a popup on hover and on focus. Escape puts it away.
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        for (const root of document.querySelectorAll("[data-tippy-root]")) {
+            const popup = root._tippy;
+            if (root.contains(document.activeElement)) popup.reference.focus();
+            popup.clearDelayTimeouts();
+            popup.hide();
         }
     });
 })();

@@ -138,7 +138,8 @@ if __name__ == "__main__":
         (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
     request = [{"path": str(ROOT / name), "html": html, "size": [512, 512] if name == LOGO else [1200, 630]}
                for name, html in old.items()]
-    subprocess.run(["node", ROOT / "scripts/render.cjs"], input=json.dumps(request), text=True, check=True)
+    if request:
+        subprocess.run(["node", ROOT / "scripts/render.cjs"], input=json.dumps(request), text=True, check=True)
     for name in set(recorded) - set(made):
         (ROOT / name).unlink(missing_ok=True)
     (ROOT / MANIFEST).write_text(json.dumps({name: digest(html) for name, html in sorted(made.items())},

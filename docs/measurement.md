@@ -11,8 +11,9 @@ promises to visitors, so change the two together.
 events for a site it doesn't know. This was found on December 25, 2026. Only the account
 owner can fix it.
 
-1. In Plausible, add the site `genial-labs.com`. The tag in `shared/head.html` needs no
-   change. Ignore the new snippet that Plausible offers, or swap it in there, once.
+1. In Plausible, add the site `genial-labs.com`. Nothing on the site needs to change.
+   `site.js` already loads Plausible's general script under that name, so skip the new
+   snippet that Plausible offers.
 2. Under **Goals**, add five custom events. The names must match exactly.
 
    | Goal | Counts | Property |
@@ -23,8 +24,12 @@ owner can fix it.
    | `Email click` | An email was started | `page` |
    | `Newsletter submit` | The sign-up form was sent | `page` |
 
+   Goals work on every Plausible plan. The properties need its
+   [Business plan](https://plausible.io/docs/custom-props/introduction). Without it, click a
+   goal and read the list of pages to see where it happened.
 3. Visit the site from a browser without an ad blocker, press a booking button and look for
-   it in the dashboard.
+   it in the dashboard. Plausible's own check may not find the script, because it starts
+   after the page has loaded. Your visit in the dashboard is the proof.
 4. Send one real message through the contact form and confirm that it arrives. Formspree
    asks the owner to confirm the first one.
 
@@ -66,7 +71,7 @@ the page `/linkedin/` to see them all.
 |---|---|
 | Is anyone getting in touch? | `Booking click` and `Enquiry submit`, next to real bookings and emails |
 | Which posts bring them? | Filter by goal, then look at campaigns |
-| Which page does the work? | `placement` on booking clicks, `entry_point` in the emails |
+| Which page does the work? | `placement` on booking clicks, or the list of pages on a smaller plan, and `entry_point` in the emails |
 | Is the checklist earning its place? | `Checklist download`, and enquiries with the source `checklist` |
 
 With a few visits a day these are counts to read one by one. A percentage of six visitors
@@ -74,6 +79,7 @@ means little, and an A/B test would need far more traffic than that.
 
 ## What it can't tell you
 
-- Ad blockers hide some visits and events. The counts are a floor.
+- Ad blockers hide some visits and events. So does leaving, or booking, before the page has
+  finished loading. The counts are a floor.
 - `Enquiry submit` and `Newsletter submit` count attempts. The emails are the proof.
 - Plausible keeps no profile of a person, so it can't join a visit today to one last week.

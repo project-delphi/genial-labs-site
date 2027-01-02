@@ -2,6 +2,7 @@
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -61,13 +62,16 @@ def date_sitemap(dest, posts):
 
 
 def read_calls(posts, blog=BLOG):
-    """Read the links placed inside articles. Check all of them, scheduled articles too."""
+    """Read the links placed inside articles, and check those of the articles given.
+
+    A build checks the articles it holds, so an edit to a later one can't hold up a release.
+    The tests check every article."""
     source = blog / "calls-to-action.json"
     calls = json.loads(source.read_text()) if source.exists() else {}
     sections = {post.slug: post.sections for post in posts}
-    for slug, entries in calls.items():
-        for call in entries:
-            if call["before"] not in sections.get(slug, ()):
+    for slug in calls.keys() & sections.keys():
+        for call in calls[slug]:
+            if call["before"] not in sections[slug]:
                 raise ValueError(f"{source.name}: {slug} has no section #{call['before']}")
     return calls
 
@@ -140,6 +144,17 @@ def lighten(text):
     return re.sub(r'(<script src="[^"]*site_libs/[^"]+")(></script>)', r"\1 defer\2", text)
 
 
+def name_versions(text, folder):
+    """Name the exact blog stylesheet, figure script and figure styles, as read_shell does.
+
+    Quarto's minified libraries change only with Quarto."""
+    def stamp(found):
+        digest = hashlib.sha256((folder / found[2]).read_bytes()).hexdigest()[:10]
+        return f'{found[1]}{found[2]}?v={digest}"'
+    return re.sub(r'(<(?:link|script)\b[^>]*?\b(?:href|src)=")((?!https?:|/)[^"?]*(?<!min)\.(?:css|js))"',
+                  stamp, text)
+
+
 def frame(page, shell, post, drafts, live, calls=()):
     """Apply the shared site shell after Quarto has resolved blog-relative paths."""
     text = page.read_text()
@@ -185,7 +200,7 @@ def frame(page, shell, post, drafts, live, calls=()):
     text = re.sub(r'<pre\b(?![^>]*\btabindex=)', '<pre tabindex="0"', text)
     # A reference whose link is a bare address reads better without "https colon slash slash".
     text = re.sub(r'(<a href="https?://[^"]+"[^>]*>)https?://([^<]+</a>)', r"\1\2", text)
-    text = lighten(text)
+    text = name_versions(lighten(text), page.parent)
     text = replace_once(text, '<meta charset="utf-8">',
                         '<meta charset="utf-8">\n' + "\n".join(extra))
     back = '<a class="back-link" href="/blog/">← Genial Labs Blog</a>' if post else ""
@@ -236,9 +251,8 @@ def build(drafts=False, today=None):
         raise ValueError(f"Expected Quarto {QUARTO_VERSION}, found {version}")
     # The release holds the articles marked draft: false whose date has arrived.
     today = today or utc_today()
-    every = read_posts(today=today)
-    calls = read_calls(every)
-    posts = [p for p in every if drafts or p.live(today)]
+    posts = [p for p in read_posts(today=today) if drafts or p.live(today)]
+    calls = read_calls(posts)
     shell = read_shell(ROOT)
     target = ROOT / ("_preview" if drafts else "_site")
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:

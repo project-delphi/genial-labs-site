@@ -159,3 +159,10 @@
     .lab dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
     .lab .choices label { flex: 1 1 100%; }
 }
+
+/* Quarto's citation popup is white. The site's link colour and focus ring need the dark one. */
+.tippy-box[data-theme~="light-border"] {
+    background: var(--bg-raised);
+    color: var(--text);
+    border-color: var(--border);
+}

@@ -18,12 +18,17 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
-from build_site import QUARTO_VERSION, add_calls, connect_service, lighten, read_calls
+from build_site import QUARTO_VERSION, add_calls, connect_service, lighten, name_versions, read_calls
 from check_posts import Post, read_post, read_posts
 from check_site import DOWNLOADS, PAGES, check_site
 from experiments import support_demo
 from make_assets import jobs, stale
 from pages import SERVICE_PAGES, assemble, json_ld, keep, mark_current, read_checklist, read_shell
+
+# The deployment runs these tests before every release, the daily one included.
+pull_request_only = unittest.skipIf(
+    os.environ.get("GITHUB_EVENT_NAME") in {"push", "schedule", "workflow_dispatch"},
+    "Checked on the pull request. It is not worth holding up a scheduled article.")
 
 
 class IntegrationTests(unittest.TestCase):
@@ -117,13 +122,11 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         self.build("--today", "2027-06-01")
         self.assertEqual({file.relative_to(blog): file.read_bytes()
                           for file in blog.rglob("*") if file.is_file()}, first)
-        # Every page counts visits with the same two scripts, and names the version it was built with.
-        tag = re.search(r'<script async data-domain="genial-labs\.com" src="https://plausible\.io/[^"]+"></script>',
-                        (ROOT / "shared/head.html").read_text())[0]
+        # Every page counts visits with the same script, and names the version it was built with.
         for page in (old_html, *((self.root / "_site" / name).read_text() for name in ("blog/index.html", *PAGES))):
-            self.assertEqual(page.count(tag), 1)
             self.assertEqual(len(re.findall(r'<script src="/site\.js\?v=[0-9a-f]{10}" defer></script>', page)), 1)
             self.assertEqual(len(re.findall(r'href="/style\.css\?v=[0-9a-f]{10}"', page)), 1)
+        self.assertEqual(len(re.findall(r'href="[./]+/styles/blog\.css\?v=[0-9a-f]{10}"', old_html)), 1)
         source.write_text(source.read_text() + "\n[Broken](https://genial-labs.com/contact/#missing)\n")
         result = self.build(succeeds=False)
         self.assertIn("Broken fragment", result.stderr)
@@ -204,6 +207,17 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         cited = lighten(page.format('<a role="doc-biblioref">Source</a>'))
         self.assertIn('popper.min.js" defer></script>', cited)
         self.assertIn('media="print" onload="this.media=\'all\'">', cited)
+
+    def test_an_article_names_the_version_of_its_own_files(self):
+        folder = self.draft
+        (folder / "widget.js").write_text("first")
+        text = ('<script src="widget.js" defer></script><script src="../site_libs/x.min.js"></script>'
+                '<script src="https://example.com/a.js"></script><link href="/style.css?v=1" rel="stylesheet">')
+        first = name_versions(text, folder)
+        self.assertRegex(first, r'^<script src="widget\.js\?v=[0-9a-f]{10}" defer></script>')
+        self.assertEqual(re.sub(r"(widget\.js)\?v=\w+", r"\1", first), text)
+        (folder / "widget.js").write_text("second")
+        self.assertNotEqual(name_versions(text, folder), first)
 
     def test_approved_article_waits_for_its_date(self):
         article = self.draft.parent / "scheduled-example"
@@ -418,12 +432,14 @@ class PageSources(unittest.TestCase):
                         read_shell(ROOT))
         self.assertEqual(page.count('<input type="checkbox"'), total)
 
+    @pull_request_only
     def test_cards_and_pdf_are_up_to_date(self):
         with redirect_stdout(io.StringIO()):
             posts = read_posts(today="2027-01-01")
         self.assertEqual(stale(jobs(posts)), [], "Run python3 scripts/make_assets.py")
         self.assertTrue((ROOT / DOWNLOADS[0]).read_bytes().startswith(b"%PDF-"))
 
+    @pull_request_only
     def test_every_article_offers_a_next_step(self):
         with redirect_stdout(io.StringIO()):
             posts = read_posts(today="2027-01-01")
@@ -485,5 +501,7 @@ class ReleaseWiring(unittest.TestCase):
         self.assertEqual(self.uses(self.checks), ["actions/checkout@v4", "./.github/actions/build-site"])
         self.assertIn("on:\n  pull_request:\n\n", self.checks)
         self.assertIn("permissions:\n  contents: read\n\n", self.checks)
-        for forbidden in ("pull_request_target", "secrets.", "write", "environment:", "run:"):
+        for forbidden in ("pull_request_target", "secrets.", "write", "environment:"):
             self.assertNotIn(forbidden, self.checks)
+        self.assertEqual(re.findall(r"^\s+run: (.+)$", self.checks, re.M),
+                         ["python3 scripts/build_site.py --drafts"])

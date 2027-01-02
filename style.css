@@ -615,7 +615,8 @@ section > h1,
 .questions p { margin: 0 0 1rem; }
 
 /* A small table of figures. */
-.data { margin: 1.5rem 0; max-width: 44rem; }
+/* It scrolls on its own if a reader's larger text makes it wider than the page. */
+.data { margin: 1.5rem 0; max-width: 44rem; overflow-x: auto; }
 .data table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .data caption, .data figcaption {
     color: var(--text-muted);
@@ -859,4 +860,11 @@ textarea { resize: vertical; }
 @media (max-width: 22rem) {
     .site-header { column-gap: 0.25rem; }
     .site-header nav a { font-size: 0.74rem; }
+}
+
+/* On a phone held sideways, or a laptop zoomed in, a header that stays in view would cover
+   too much of the page. */
+@media (max-height: 30rem) {
+    html { scroll-padding-top: 1rem; }
+    .site-header { position: static; }
 }

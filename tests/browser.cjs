@@ -123,6 +123,14 @@ async function checkMeasurement(page, open) {
     assert.deepEqual(Object.fromEntries(Object.keys(tags).map(tag => [tag, sent[tag]])), tags);
     assert.deepEqual([sent.service, sent.entry_point], ["evaluation", "evaluation"]);
 
+    // One script counts the visit, for the right site. Files keep their plain address.
+    await open("/evaluation-checklist/?" + new URLSearchParams(tags));
+    const counter = page.locator('script[src^="https://plausible.io/"]');
+    await counter.waitFor({ state: "attached" });
+    assert.deepEqual(await counter.evaluateAll(all => all.map(script => script.dataset.domain)), ["genial-labs.com"]);
+    assert.deepEqual(await page.locator('a[href*=".pdf"], a[href*=".md"], a[href*=".xml"]')
+        .evaluateAll(links => links.filter(link => link.origin === location.origin && link.search)), []);
+
     // The page knows its own source when a link has lost its tags. Nothing else is invented.
     await open("/linkedin/");
     await page.locator("main").getByRole("link", { name: "Write to me instead" }).click();
@@ -187,6 +195,20 @@ async function checkAccessibility(page, failures, details) {
         return result.violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
     });
     if (issues.length) failures.push({ ...details, issues });
+}
+
+// Quarto's popup for a citation: readable, and Escape puts it away without losing the place.
+async function checkCitations(page, failures) {
+    const citation = page.locator('a[role="doc-biblioref"]').first();
+    const popup = page.locator(".tippy-box");
+    await citation.focus();
+    await popup.waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector(".tippy-box")).opacity === "1");
+    await checkAccessibility(page, failures, { route: page.url(), popup: true });
+    await popup.locator("a").first().focus();
+    await page.keyboard.press("Escape");
+    await popup.waitFor({ state: "detached" });
+    assert(await citation.evaluate(link => link === document.activeElement), "Escape loses the reader's place");
 }
 
 async function check(browser) {
@@ -282,6 +304,11 @@ async function check(browser) {
         const height = await page.locator(".site-header").evaluate(header => header.offsetHeight);
         assert(height < (width > 640 ? 76 : 100), "The header wraps at " + width + "px: " + height + "px tall");
     }
+    // It stays in view, except in a window too short to spare the room.
+    for (const [height, position] of [[900, "sticky"], [400, "static"]]) {
+        await page.setViewportSize({ width: 640, height });
+        assert.equal(await page.locator(".site-header").evaluate(header => getComputedStyle(header).position), position);
+    }
 
     for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
@@ -331,6 +358,7 @@ async function check(browser) {
             assert.deepEqual(await scores.allTextContents(), [first, once, every].map(n => n + " / 4"));
             await slider.press("ArrowRight");
         }
+        if (width === 320 || width === 1440) await checkCitations(page, failures);
         await page.getByRole("button", { name: /Already off, run 2/ }).press("Enter");
         assert.match(await page.locator(".reason").textContent(), /second cancellation/);
         assert.equal(await page.locator("math[display=block]").count(), 2);
