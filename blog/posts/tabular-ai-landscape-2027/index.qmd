@@ -562,8 +562,8 @@ and leakage audits replace a broken IID split with temporal and grouped tests
 that match production. Side-by-side TFM and GBDT benchmarks on your own data
 report log loss, Brier score and calibration alongside latency and cost per
 prediction. The winning pipeline then goes into production without tying you
-to one vendor. The first step is an
-[evaluation and calibration audit](https://genial-labs.com/services/#evaluation),
+to one vendor. The first step is a
+[predictive model check](https://genial-labs.com/services/#calibration),
 which takes two to three weeks at a fixed scope.
 [Tell me about the decision](https://genial-labs.com/contact/) and I’ll say
 whether I’m the right person for it.

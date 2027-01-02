@@ -34,7 +34,7 @@ the same day, follows on January 15. No new article is assigned.
   share the repository. Start with `git status --short --branch`. Stay on the
   assigned local feature branch. No pushes, deployments, changes to GitHub settings or live form submissions.
 - Own one article directory at a time. Coordinate before modifying the shared
-  example, bibliography, listing, site shell, styles, scripts or another post.
+  example, bibliography, listing, `shared/`, styles, scripts or another post.
   Use an article-local `references.bib` with `bibliography: references.bib` when
   new sources would otherwise require simultaneous shared edits.
 - Keep `draft: true` until Ravi approves publication. On approval, set
@@ -87,10 +87,18 @@ The listing and RSS feed are automatic. There is no separate index to edit.
   `scripts/check_posts.py` refuses anything else. For consulting pages, use full
   `https://genial-labs.com/` URLs. Assembly makes those links local.
 - Close with one relevant service and a low-pressure invitation to
-  [contact Ravi](https://genial-labs.com/contact/). Use
-  [evaluation](https://genial-labs.com/services/#evaluation) for posts 1, 2
-  and 4 and [agents and retrieval](https://genial-labs.com/services/#agents)
-  for the third. Do not promise outcomes, claim client results or invent availability.
+  [contact Ravi](https://genial-labs.com/contact/). Use the
+  [LLM evaluation audit](https://genial-labs.com/services/#evaluation) for posts 1, 2
+  and 4, [agents and retrieval](https://genial-labs.com/services/#agents) for the third
+  and the [predictive model check](https://genial-labs.com/services/#calibration) for the
+  tabular article. Call each offer by the name its page uses. The build sends the link to the service’s own page where there is
+  one. Do not promise outcomes, claim client results or invent availability.
+- Add one link for the middle of the article to `blog/calls-to-action.json`. Name
+  the section it comes before, and offer the checklist, a service or a diagnostic
+  that fits what the reader has just seen. The tests ask for one per approved article.
+- Run `python3 scripts/make_assets.py` for the social card, and again if the title
+  or description changes. It needs Playwright. Without a card of its own, an article
+  is shared with the site’s general image.
 
 ## Check and hand back
 

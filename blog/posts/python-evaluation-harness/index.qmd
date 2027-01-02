@@ -183,7 +183,7 @@ state and the customer’s confirmed choice of plan before making any change.
 
 ::: {.consulting}
 If you’re deciding which actions to automate, an
-[evaluation and calibration audit](https://genial-labs.com/services/#evaluation)
+[LLM evaluation audit](https://genial-labs.com/services/#evaluation)
 takes two to three weeks at a fixed scope. You get an evaluation suite tied
 to that decision, calibration that shows how far to trust the model’s
 scores and a written recommendation you can act on.

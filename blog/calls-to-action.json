@@ -1,0 +1,48 @@
+{
+    "evaluate-ai-agents": [
+        {
+            "before": "decide-what-would-stop-a-release",
+            "text": "Planning a test like this for your own agent?",
+            "label": "Work through the free release checklist",
+            "href": "/evaluation-checklist/"
+        }
+    ],
+    "python-evaluation-harness": [
+        {
+            "before": "keep-the-evidence",
+            "text": "Want someone outside the team to choose the cases and grade the runs?",
+            "label": "See what an LLM evaluation audit covers",
+            "href": "/services/evaluation/"
+        }
+    ],
+    "measuring-rag-quality": [
+        {
+            "before": "reproduce-the-outdated-policy-result",
+            "text": "Not sure whether your assistant is answering from the current document?",
+            "label": "See what an LLM evaluation audit checks",
+            "href": "/services/evaluation/"
+        }
+    ],
+    "agent-evaluation-dataset": [
+        {
+            "before": "what-belongs-in-your-dataset",
+            "text": "Choosing cases for your own agent?",
+            "label": "The free release checklist has five checks for them",
+            "href": "/evaluation-checklist/"
+        }
+    ],
+    "tabular-ai-landscape-2027": [
+        {
+            "before": "why-a-benchmark-is-harder-to-build-than-a-model-and-who-pays",
+            "text": "Choosing between two models for your own table?",
+            "label": "Test them on your later data, at a fixed scope",
+            "href": "/diagnostics/#model-check"
+        },
+        {
+            "before": "what-this-means-for-your-production-ml-stack",
+            "text": "Acting on the model’s score, as well as on its ranking?",
+            "label": "Check that 90% means nine times in ten",
+            "href": "/services/calibration/"
+        }
+    ]
+}

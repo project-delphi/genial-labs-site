@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI agent evaluation checklist: 24 release checks | Genial Labs</title>
+    <meta name="description"
+        content="24 checks to make before an AI agent acts on a real account: the decision, test cases, grading, repeat runs, confidence and release. Free PDF, no sign-up.">
+    <!-- shared:head -->
+</head>
+
+<body>
+    <!-- shared:header -->
+
+    <main id="main">
+
+        <section>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-current="page">Release checklist for AI agents</span></nav>
+            <h1>Release checklist for AI agents</h1>
+            <p class="lead">
+                24 checks to make before an agent acts on a real account. Work through them with
+                the people who built the system and the person who will answer for it.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="/evaluation-checklist/llm-agent-release-checklist.pdf">Download the PDF</a>
+                <a class="btn btn-ghost" href="/evaluation-checklist/llm-agent-release-checklist.md" download>Get it in Markdown</a>
+            </p>
+            <p class="fallback">
+                Free, with no sign-up. The Markdown version pastes into an issue tracker as tick
+                boxes. You can also tick the boxes on this page. They are not saved or sent
+                anywhere.
+            </p>
+        </section>
+
+        <!-- The build fills this in from llm-agent-release-checklist.md, which is also the download. -->
+        <section class="checks">
+            <!-- checklist -->
+        </section>
+
+        <section>
+            <h2>Where these checks come from</h2>
+            <div class="prose">
+                <p>
+                    Some come from building the small
+                    <a href="https://github.com/project-delphi/genial-labs-site/tree/main/experiments">test harness behind my articles</a>,
+                    and from breaking it on purpose. The others rest on published work.
+                </p>
+                <ul>
+                    <li><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, Anthropic, 2026: tasks, graders, clean runs and checking model graders against people.</li>
+                    <li><a href="https://arxiv.org/abs/2406.12045">&tau;-bench</a>, Yao and others, 2024: checking the final state of the database, and passing every one of several runs.</li>
+                    <li><a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-judge</a>, Zheng and others, 2023: known biases of models used as graders.</li>
+                    <li><a href="https://arxiv.org/abs/1706.04599">On calibration of modern neural networks</a>, Guo and others, 2017: scores that don't match outcomes.</li>
+                </ul>
+            </div>
+            <!-- if:evaluate-ai-agents -->
+            <p class="example">See some of them at work<br><a href="/blog/posts/evaluate-ai-agents/">How to Evaluate an AI Agent Reliably</a></p>
+            <!-- end -->
+        </section>
+
+        <section class="mid-cta">
+            <h2>Found a gap you can't close before launch?</h2>
+            <p>
+                An <a href="/services/evaluation/">LLM evaluation audit</a> works through sections 1
+                to 5 on your system in 2&ndash;3 weeks. You get the failing cases, the tests your
+                team needs for section 6, and a written recommendation.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=checklist">Book an intro call</a>
+                <a class="btn btn-ghost" href="/contact/?service=evaluation&amp;via=checklist">Ask me about one of these</a>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- shared:footer -->
+</body>
+
+</html>

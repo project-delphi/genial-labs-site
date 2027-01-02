@@ -1,16 +1,19 @@
 """Validate the complete local artifact, including links across the /blog/ boundary."""
 
 import argparse
+import json
+import re
+import struct
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
 from check_posts import iso_date, read_posts, utc_today
+from pages import BASE, PAGES, UNLISTED
 
-BASE = "https://genial-labs.com"
-PAGES = ["index.html"] + [f"{name}/index.html" for name in
-                          ("about", "contact", "courses", "services", "work", "writing")]
+# The checklist in the two formats a reader can keep.
+DOWNLOADS = [f"evaluation-checklist/llm-agent-release-checklist.{kind}" for kind in ("pdf", "md")]
 
 
 def require(ok, message):
@@ -21,12 +24,15 @@ def require(ok, message):
 class Page(HTMLParser):
     def __init__(self, file):
         super().__init__()
+        self.text = file.read_text()
         self.ids = set()
         self.links = []
         self.canonicals = []
         self.meta = {}
         self.headings = 0
-        self.feed(file.read_text())
+        self.options = {}
+        self.select = None
+        self.feed(self.text)
         self.close()
 
     def handle_starttag(self, tag, attrs):
@@ -36,21 +42,42 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "h1":
             self.headings += 1
+        if tag == "img":
+            require("alt" in attrs, f"Image without alt text: {attrs.get('src')}")
         if tag == "link" and attrs.get("rel") == "canonical":
             self.canonicals.append(attrs["href"])
         if tag == "meta":
             self.meta[attrs.get("property", attrs.get("name"))] = attrs.get("content")
+        if tag == "select":
+            self.select = attrs.get("name")
+        if tag == "option":
+            self.options.setdefault(self.select, set()).add(attrs.get("value"))
         for key in ("href", "src", "action", "poster"):
             if key in attrs:
                 self.links.append(attrs[key])
+        for source in attrs.get("srcset", "").split(","):
+            if source.strip():
+                self.links.append(source.split()[0])
+
+    @property
+    def title(self):
+        return re.search(r"<title>(.*?)</title>", self.text, re.S)[1].strip()
+
+
+def png_size(file):
+    header = file.read_bytes()[:24]
+    require(header[:8] == b"\x89PNG\r\n\x1a\n", f"Not a PNG: {file.name}")
+    return struct.unpack(">II", header[16:24])
 
 
 def allowed_file(file, allowed_posts):
     name = file.as_posix()
-    if name in PAGES + ["CNAME", "style.css", "robots.txt", "sitemap.xml"]:
+    if name in PAGES + DOWNLOADS + ["CNAME", "style.css", "site.js", "robots.txt", "sitemap.xml"]:
         return True
-    if file.parent == Path("assets"):
+    if file.parent in (Path("assets"), Path("assets/og")):
         return file.suffix in {".png", ".webp"}
+    if file.parent == Path("assets/og/posts"):
+        return file.suffix == ".png" and Path("blog/posts") / file.stem in allowed_posts
     if name in ("blog/index.html", "blog/index.xml", "blog/sitemap.xml", "blog/styles/blog.css"):
         return True
     if file.parts[:2] == ("blog", "site_libs"):
@@ -62,17 +89,18 @@ def allowed_file(file, allowed_posts):
     return False
 
 
+def page_url(path):
+    return BASE + "/" + path.removesuffix("index.html")
+
+
 def check_links(files, pages):
     checked = 0
     for path, page in pages.items():
-        url = BASE + "/" + path.removesuffix("index.html")
-        require(page.canonicals == [url], f"Wrong canonical in {path}")
+        url = page_url(path)
+        # The error page answers for every wrong address, so it claims none.
+        require(page.canonicals == ([] if path == "404.html" else [url]), f"Wrong canonical in {path}")
         require(page.headings == 1 and "main" in page.ids, f"Missing heading or main in {path}")
-        if path.startswith("blog/"):
-            require(page.meta.get("og:url") == url and page.meta.get("description"),
-                    f"Missing social URL or description in {path}")
-            page.links.append(page.meta["og:image"])
-        for href in page.links:
+        for href in page.links + [page.meta["og:image"]]:
             link = urlsplit(urljoin(url, href))
             if link.hostname != "genial-labs.com":
                 continue
@@ -80,11 +108,51 @@ def check_links(files, pages):
             if link.path.endswith("/"):
                 target += "index.html"
             require(target in files, f"Broken link in {path}: {href}")
+            require(not link.path.endswith("index.html"), f"Link to a second address for a page in {path}: {href}")
             if link.fragment and target in pages:
                 require(unquote(link.fragment) in pages[target].ids,
                         f"Broken fragment in {path}: {href}")
             checked += 1
     return checked
+
+
+def check_metadata(dest, pages, drafts):
+    """Every page says what it is, to a search engine and to anyone who shares it."""
+    for path, page in pages.items():
+        meta = page.meta
+        for key in ("description", "og:title", "og:description", "og:image", "og:image:alt", "twitter:card"):
+            require(meta.get(key), f"Missing {key} in {path}")
+        require(meta.get("og:url") == page_url(path), f"Wrong social URL in {path}")
+        require(png_size(dest / urlsplit(meta["og:image"]).path.lstrip("/")) == (1200, 630),
+                f"The social image of {path} is not 1200 by 630")
+        hidden = "noindex" in (meta.get("robots") or "")
+        require(hidden == (path in UNLISTED or (drafts and path.startswith("blog/"))),
+                f"Unexpected indexing setting: {path}")
+        require(not re.search(r"<!-- (?:shared|if|end|example)\b", page.text), f"Unfilled marker in {path}")
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.text, re.S):
+            require(json.loads(block).get("@context") == "https://schema.org", f"Structured data in {path}")
+    for name in ("title", "description"):
+        seen = {}
+        for path, page in pages.items():
+            value = page.title if name == "title" else page.meta["description"]
+            require(value not in seen, f"{path} and {seen.get(value)} share a {name}")
+            seen[value] = path
+
+
+def check_enquiries(pages):
+    """A link to the contact form may only ask for a service and a channel the form knows."""
+    contact = pages["contact/index.html"]
+    channels = set(json.loads(re.search(r"const channels = (\[.*?\]);", contact.text, re.S)[1]))
+    for path, page in pages.items():
+        for href in page.links:
+            link = urlsplit(urljoin(BASE, href))
+            query = parse_qs(link.query, keep_blank_values=True)
+            if link.hostname == "calendar.app.google":
+                require(set(query) == {"utm_source", "utm_medium", "utm_content"}
+                        and re.fullmatch(r"[a-z-]+", query["utm_content"][0]), f"Booking link in {path}: {href}")
+            if link.netloc == urlsplit(BASE).netloc and link.path == "/contact/" and query:
+                require(query["service"][0] in contact.options["service"], f"Unknown service in {path}: {href}")
+                require(query["via"][0] in channels, f"Unknown channel in {path}: {href}")
 
 
 def check_site(dest, posts, drafts):
@@ -104,15 +172,17 @@ def check_site(dest, posts, drafts):
     pages = {path: Page(dest / path) for path in files if path.endswith(".html")}
     require(set(pages) == expected, f"Page inventory mismatch: {set(pages) ^ expected}")
     require((dest / "CNAME").read_text().strip() == "genial-labs.com", "CNAME changed")
+    check_metadata(dest, pages, drafts)
     checked = check_links(files, pages)
+    check_enquiries(pages)
 
     robots = (dest / "robots.txt").read_text().splitlines()
     for prefix in (["", "blog/"] if posts else [""]):
         name = prefix + "sitemap.xml"
         require(f"Sitemap: {BASE}/{name}" in robots, f"Missing {name} in robots.txt")
         locations = [loc.text for loc in ET.parse(dest / name).iterfind(".//{*}loc")]
-        urls = [page.canonicals[0] for path, page in pages.items()
-                if path.startswith("blog/") == bool(prefix)]
+        urls = [page_url(path) for path in pages
+                if path.startswith("blog/") == bool(prefix) and path not in UNLISTED]
         require(sorted(urls) == sorted(locations), f"Wrong URLs in {name}")
 
     if posts:
@@ -132,8 +202,6 @@ def check_site(dest, posts, drafts):
             flagged = page.meta.get("quarto:status") == "draft"
             require(flagged == post.draft and (drafts or not flagged), f"Draft mismatch: {post.slug}")
             require(page.meta.get("dcterms.date") == post.date, f"Date mismatch: {post.slug}")
-            require(("noindex" in page.meta.get("robots", "")) == drafts,
-                    f"Unexpected indexing setting: {post.slug}")
     print(f"Checked {len(pages)} pages and {checked} internal references, sitemap(s) and domain.")
 
 
