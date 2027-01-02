@@ -36,7 +36,7 @@
             "before": "why-a-benchmark-is-harder-to-build-than-a-model-and-who-pays",
             "text": "Choosing between two models for your own table?",
             "label": "Test them on your later data, at a fixed scope",
-            "href": "/diagnostics/"
+            "href": "/diagnostics/#model-check"
         },
         {
             "before": "what-this-means-for-your-production-ml-stack",

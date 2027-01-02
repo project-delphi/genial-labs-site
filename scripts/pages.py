@@ -29,7 +29,7 @@ CHECKLIST = "evaluation-checklist/llm-agent-release-checklist.md"
 # linked there from every article, and described in that page's structured data.
 SERVICE_PAGES = {
     "evaluation": ("/services/evaluation/", "LLM evaluation audit"),
-    "calibration": ("/services/calibration/", "Model calibration review"),
+    "calibration": ("/services/calibration/", "Predictive model check"),
     "causal": ("/services/causal-inference/", "Causal inference and measurement"),
 }
 

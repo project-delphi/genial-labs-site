@@ -128,6 +128,12 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
         result = self.build(succeeds=False)
         self.assertIn("Broken fragment", result.stderr)
         self.assertEqual((blog / "posts/approved-example/index.html").read_text(), old_html)
+        # Links between articles use the address in the sitemap, without Quarto's index.html.
+        source.write_text(self.sample("Approved fixture", False) + "\n[Itself](../approved-example/index.qmd#notes)\n"
+                          "\n## Notes\n\nA target.\n")
+        self.build()
+        self.assertRegex((blog / "posts/approved-example/index.html").read_text(),
+                         r'<a href="[./]*posts/approved-example/#notes"|<a href="#notes"')
 
     def test_service_examples_follow_release_and_keep_contact_context(self):
         for slug, date, draft in [("first", "2027-01-01", False), ("second", "2027-01-05", False),
@@ -153,6 +159,11 @@ A short test of the [services link](https://genial-labs.com/services/#evaluation
             # The block leads to the service's own page. The header keeps its plain links.
             self.assertIn('<a href="/services/evaluation/">Audit</a>', page)
             self.assertIn('<a href="/contact/">Contact</a>', page)
+            # A page that gains a link that day is dated that day. The others keep their date.
+            stated, built = (dict(re.findall(r"<loc>\S+?com/(\S*?)</loc>\s*<lastmod>([\d-]+)", text))
+                             for text in ((ROOT / "sitemap.xml").read_text(), (site / "sitemap.xml").read_text()))
+            stated["services/"] = max(stated["services/"], {"first": "2027-01-01", "second": "2027-01-05"}[slug])
+            self.assertEqual(built, stated)
 
     def test_ambiguous_consulting_block_leaves_contact_generic(self):
         block = ('<div class="consulting"><a href="/services/#agents">Build</a>'
@@ -332,7 +343,7 @@ class PageSources(unittest.TestCase):
         """Links that were public before the site was rearranged on 2027-01-02."""
         for name, ids in {
             "index.html": "main services work",
-            "services/index.html": "evaluation agents causal scientific fractional workshops",
+            "services/index.html": "evaluation calibration agents causal scientific fractional workshops",
             "work/index.html": "work-sofi work-gene-therapy work-clustering work-causal work-calibration "
                                "work-ingestion work-sql",
             "courses/index.html": "book courses",

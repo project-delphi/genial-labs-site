@@ -47,6 +47,19 @@ def write_pages(dest, shell, live=frozenset(), examples=None):
         target.write_text(assemble((ROOT / name).read_text(), name, shell, live, examples, ROOT))
 
 
+def date_sitemap(dest, posts):
+    """A page that gains a link on the day an article goes live has changed that day."""
+    dates = {post.slug: post.date for post in posts}
+
+    def newest(entry):
+        page = (dest / entry[2] / "index.html").read_text()
+        linked = re.findall(r'href="/blog/posts/([a-z0-9-]+)/"', page)
+        return entry[1] + max([entry[3], *(dates[slug] for slug in linked if slug in dates)])
+
+    file = dest / "sitemap.xml"
+    file.write_text(re.sub(rf"(<loc>{BASE}/(\S*?)</loc>\s*<lastmod>)([\d-]+)", newest, file.read_text()))
+
+
 def read_calls(posts, blog=BLOG):
     """Read the links placed inside articles. Check all of them, scheduled articles too."""
     source = blog / "calls-to-action.json"
@@ -154,7 +167,7 @@ def frame(page, shell, post, drafts, live, calls=()):
         data = {"@type": "BlogPosting", "headline": post.title, "description": description,
                 "url": url, "mainEntityOfPage": url, "image": BASE + image, "inLanguage": "en",
                 "keywords": list(post.categories), "author": PERSON, "isPartOf": blog,
-                "publisher": {**ORGANIZATION, "logo": BASE + "/assets/favicon.png"}}
+                "publisher": {**ORGANIZATION, "logo": BASE + "/assets/logo-512.png"}}
         if not post.draft:
             data["datePublished"] = post.date
     else:
@@ -167,7 +180,7 @@ def frame(page, shell, post, drafts, live, calls=()):
     if post:
         text, service = connect_service(text, post.slug)
         text = add_calls(text, calls)
-    text = re.sub(r'(<a href="(?:\./)?posts/[\w-]+/)index\.html"', r'\1"', text)
+    text = re.sub(r'(<a href="[./]*posts/[\w-]+/)index\.html(?=["#?])', r"\1", text)
     # Code can scroll horizontally on phones. Make that possible with a keyboard.
     text = re.sub(r'<pre\b(?![^>]*\btabindex=)', '<pre tabindex="0"', text)
     # A reference whose link is a bare address reads better without "https colon slash slash".
@@ -236,6 +249,7 @@ def build(drafts=False, today=None):
             rendered = render(Path(temp) / "blog", posts, drafts)
             live, examples = integrate(dest, rendered, posts, drafts, shell, calls)
         write_pages(dest, shell, live, examples)
+        date_sitemap(dest, posts)
         check_site(dest, posts, drafts)
         if target.is_symlink():
             raise ValueError(f"Refusing to replace a symlink: {target}")

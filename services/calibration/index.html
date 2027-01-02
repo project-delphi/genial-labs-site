@@ -16,8 +16,8 @@
     <main id="main">
 
         <section>
-            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <a href="/services/">Services</a> <span aria-current="page">Calibration</span></nav>
-            <h1>Calibration: can you trust the model's score?</h1>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <a href="/services/">Services</a> <span aria-current="page">Model calibration</span></nav>
+            <h1>Model calibration: can you trust the score?</h1>
             <p class="lead">
                 Your model says it is 90% sure, so you skip the human check, approve the claim or
                 send the crew. That only works if it is right about nine times in ten.
@@ -28,20 +28,22 @@
             </p>
 
             <dl class="terms">
-                <div><dt>Length</dt><dd>2&ndash;3 weeks, as an audit</dd></div>
+                <div><dt>Engagement</dt><dd><a href="/diagnostics/#model-check">Predictive model check</a></dd></div>
+                <div><dt>Length</dt><dd>2&ndash;3 weeks</dd></div>
                 <div><dt>Scope</dt><dd>Fixed: one model, one decision</dd></div>
+                <div><dt>Price</dt><dd>In writing, before you commit</dd></div>
                 <div><dt>Where</dt><dd>Remote</dd></div>
                 <div><dt>Who does it</dt><dd>Ravi Kalia, start to finish</dd></div>
             </dl>
 
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration">Book an intro call</a>
                 <a class="btn btn-ghost" href="/contact/?service=calibration&amp;via=calibration">Describe your model in writing</a>
             </p>
         </section>
 
         <section>
-            <h2>What calibration means</h2>
+            <h2>What model calibration means</h2>
             <div class="prose">
                 <p>
                     Take every case the model scored near 90% and count how many turned out right.
@@ -54,6 +56,7 @@
                     Accuracy won't show you that. It is a known fault in neural networks:
                     <a href="https://arxiv.org/abs/1706.04599">a widely cited 2017 study</a> found
                     the modern ones it tested to be poorly calibrated.
+                    <a href="https://arxiv.org/abs/2106.07998">Some newer designs</a> do better.
                 </p>
             </div>
         </section>
@@ -95,8 +98,9 @@
                     <li><strong>Scores against outcomes, band by band.</strong> Overall, and for the groups that matter to you: customer type, site, product or month.</li>
                     <li><strong>Later data.</strong> Scores that were honest last spring may not be now, so I test on cases from after the model was built.</li>
                     <li><strong>A simple baseline.</strong> Log loss and Brier score next to a plain forecast, so you can see what the model adds.</li>
+                    <li><strong>The ranking, if that is what you act on.</strong> How the cases at the top of the list turned out, compared with the rule you use today.</li>
                     <li><strong>An LLM's stated confidence.</strong> If an assistant decides for itself when to hand over, I check whether &ldquo;I'm sure&rdquo; means anything.</li>
-                    <li><strong>A model used as a judge.</strong> Against labels from your own people. An LLM judge can favour an answer for <a href="https://arxiv.org/abs/2306.05685">where it sits, how long it is or because it wrote it</a>.</li>
+                    <li><strong>A model used as a judge.</strong> Against labels from your own people. An LLM judge can favour an answer for <a href="https://arxiv.org/abs/2306.05685">where it sits or how long it is</a>, and some <a href="https://arxiv.org/abs/2404.13076">favour their own</a>.</li>
                     <li><strong>Whether the scores can be repaired.</strong> A correction is fitted on one set of cases and tested on another.</li>
                 </ul>
             </div>
@@ -132,18 +136,17 @@
             <p class="links">
                 <a href="/work/#work-calibration">The doctoral work</a>
                 <a href="https://project-delphi.github.io/ml-blog/series/calibrated-decisions/">Calibrated Decisions, a three-part series</a>
-                <a href="/services/evaluation/">The same audit for an LLM or agent</a>
+                <a href="/services/evaluation/">LLM evaluation audit</a>
             </p>
         </section>
 
         <section class="mid-cta">
             <h2>What would you do differently if you trusted the score?</h2>
             <p>
-                Bring that, and what a wrong call costs you. Half an hour is usually enough to tell
-                whether I can help, and I will say so either way.
+                Bring that, and what a wrong call costs you. It is enough to tell whether I can help.
             </p>
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration-end">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration-end">Book an intro call</a>
                 <a class="btn btn-ghost" href="/contact/?service=calibration&amp;via=calibration">Write to me instead</a>
             </p>
         </section>

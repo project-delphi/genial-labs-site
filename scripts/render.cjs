@@ -4,8 +4,9 @@ const { chromium } = require("playwright");
 (async () => {
     const jobs = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
     const browser = await chromium.launch();
-    const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-    for (const { path, html } of jobs) {
+    const page = await browser.newPage();
+    for (const { path, html, size: [width, height] } of jobs) {
+        await page.setViewportSize({ width, height });
         await page.setContent(html, { waitUntil: "load" });
         if (path.endsWith(".pdf")) {
             await page.pdf({
@@ -17,8 +18,8 @@ const { chromium } = require("playwright");
                     <span><span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
             });
         } else {
-            const clipped = await page.evaluate(() => document.documentElement.scrollHeight > 630
-                || [...document.querySelectorAll("h1, p")].some(box => box.scrollWidth > box.clientWidth));
+            const clipped = await page.evaluate(limit => document.documentElement.scrollHeight > limit
+                || [...document.querySelectorAll("h1, p")].some(box => box.scrollWidth > box.clientWidth), height);
             if (clipped) throw new Error("The text does not fit on " + path);
             await page.screenshot({ path });
         }

@@ -87,10 +87,11 @@ The listing and RSS feed are automatic. There is no separate index to edit.
   `scripts/check_posts.py` refuses anything else. For consulting pages, use full
   `https://genial-labs.com/` URLs. Assembly makes those links local.
 - Close with one relevant service and a low-pressure invitation to
-  [contact Ravi](https://genial-labs.com/contact/). Use
-  [evaluation](https://genial-labs.com/services/#evaluation) for posts 1, 2
-  and 4 and [agents and retrieval](https://genial-labs.com/services/#agents)
-  for the third. The build sends the link to the service’s own page where there is
+  [contact Ravi](https://genial-labs.com/contact/). Use the
+  [LLM evaluation audit](https://genial-labs.com/services/#evaluation) for posts 1, 2
+  and 4, [agents and retrieval](https://genial-labs.com/services/#agents) for the third
+  and the [predictive model check](https://genial-labs.com/services/#calibration) for the
+  tabular article. Call each offer by the name its page uses. The build sends the link to the service’s own page where there is
   one. Do not promise outcomes, claim client results or invent availability.
 - Add one link for the middle of the article to `blog/calls-to-action.json`. Name
   the section it comes before, and offer the checklist, a service or a diagnostic

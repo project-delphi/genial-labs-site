@@ -146,7 +146,7 @@ async function checkMeasurement(page, open) {
     await page.fill("#message", "Not sent");
     await page.selectOption("#service", "calibration");
     await page.getByRole("button", { name: "Send enquiry" }).click();
-    await page.locator("main").getByRole("link", { name: "Book a 30-minute call" }).click();
+    await page.locator("main").getByRole("link", { name: "Book an intro call" }).click();
     await page.locator("main").getByRole("link", { name: "ravi@genial-labs.com" }).click();
     assert.deepEqual(await events(), [["Enquiry submit", { service: "calibration" }],
         ["Booking click", { placement: "contact" }], ["Email click", { page: "/contact/" }]]);
@@ -246,7 +246,7 @@ async function check(browser) {
     assert.equal(await page.inputValue("#service"), "");
     await open("/services/");
     const topics = await page.locator(".capability").evaluateAll(cards => cards.map(card => card.id));
-    assert.equal(topics.length, 6);
+    assert.equal(topics.length, 7);
     for (const topic of topics) {
         await page.goto(origin + "/services/#" + topic);
         await page.locator("#" + topic + " .btn").click();
@@ -255,7 +255,7 @@ async function check(browser) {
         assert.equal(await entryPoint(), "services");
     }
     for (const [route, topic] of [[article, "evaluation"], [harness, "evaluation"],
-                                  [retrieval, "agents"], [landscape, "evaluation"],
+                                  [retrieval, "agents"], [landscape, "calibration"],
                                   [dataset, "evaluation"]]) {
         await open(route);
         await page.locator(".consulting a[href^='/contact/']").click();
@@ -301,7 +301,7 @@ async function check(browser) {
             assert.deepEqual(await links(), baseline);
             if (!route.startsWith("/blog/")) {
                 if (route.startsWith("/services/evaluation")) {
-                    assert.equal(await page.locator(".site-header [aria-current=page]").textContent(), "LLM audit");
+                    assert.equal(await page.locator(".site-header [aria-current=page]").textContent(), "LLM evals");
                 }
                 await page.locator("details").evaluateAll(all => all.forEach(box => { box.open = true; }));
                 if (width === 320 || width === 1440) await checkAccessibility(page, failures, { width, route });

@@ -32,12 +32,13 @@
             <dl class="terms">
                 <div><dt>Length</dt><dd>2&ndash;3 weeks</dd></div>
                 <div><dt>Scope</dt><dd>Fixed: one system, one decision</dd></div>
+                <div><dt>Price</dt><dd>In writing, before you commit</dd></div>
                 <div><dt>Where</dt><dd>Remote</dd></div>
                 <div><dt>Who does it</dt><dd>Ravi Kalia, start to finish</dd></div>
             </dl>
 
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=evaluation">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=evaluation">Book an intro call</a>
                 <a class="btn btn-ghost" href="/contact/?service=evaluation&amp;via=evaluation">Describe your system in writing</a>
             </p>
         </section>
@@ -48,7 +49,7 @@
                 <div>
                     <h3>A good fit if</h3>
                     <ul>
-                        <li>You have an agent, a retrieval system or an LLM feature that runs today.</li>
+                        <li>You have an agent, a RAG system or an LLM feature that runs today.</li>
                         <li>A decision is waiting: launch, wider access, a cheaper model, or taking a reviewer out.</li>
                         <li>Somebody on your side can say what a right outcome looks like.</li>
                     </ul>
@@ -70,7 +71,7 @@
                 <ul>
                     <li><strong>What changed, as well as what was said.</strong> A polite confirmation can hide a customer who is still being billed, so I check the account and the reply.</li>
                     <li><strong>Side effects.</strong> A repeated call can leave the account looking right and still send the customer a second email.</li>
-                    <li><strong>Evidence.</strong> If the system answers from documents, does the one it found support the answer, and is it the current one?</li>
+                    <li><strong>Evidence.</strong> If the system answers from documents (RAG), does the one it found support the answer, and is it the current one?</li>
                     <li><strong>When it should stop and ask.</strong> Unclear requests, missing policies and questions outside its job.</li>
                     <li><strong>Repeat runs.</strong> The same request can pass once and fail the next time. I report how often a case passes on the first try, and how many pass every time.</li>
                     <li><strong>The scores themselves.</strong> If a model grades the answers, or the system reports its own confidence, I check both against people. This is the <a href="/services/calibration/">calibration</a> part.</li>
@@ -121,8 +122,8 @@
             <h2>What a finding looks like</h2>
             <div class="prose">
                 <p>
-                    This one comes from the fictional support agent in my articles. A real report
-                    has the same parts.
+                    This one comes from the fictional support agent in my articles. Your report
+                    will have the same parts.
                 </p>
             </div>
             <div class="data">
@@ -140,6 +141,7 @@
             <p class="links">
                 <a href="https://github.com/project-delphi/genial-labs-site/tree/main/experiments">Run the example yourself</a>
                 <!-- if:python-evaluation-harness --><a href="/blog/posts/python-evaluation-harness/">How the test harness works</a><!-- end -->
+                <!-- if:measuring-rag-quality --><a href="/blog/posts/measuring-rag-quality/">How to measure RAG quality</a><!-- end -->
                 <!-- if:agent-evaluation-dataset --><a href="/blog/posts/agent-evaluation-dataset/">How to choose the cases</a><!-- end -->
             </p>
         </section>
@@ -149,8 +151,8 @@
             <div class="prose">
                 <ul>
                     <li>My Oxford doctorate tested whether predicted probabilities were good enough to bet on. <a href="/work/#work-calibration">The thesis is public.</a></li>
-                    <li>In 2025 I built LLM applications for <a href="/work/#work-sofi">regulatory work at SoFi</a>, where a wrong answer that looks finished is worse than a crash.</li>
-                    <li>I report what goes against the result. <a href="/work/#work-clustering">My clustering study</a> lists the three datasets where the simpler method lost, and the check that is still open.</li>
+                    <li>In 2025 I built LLM applications for <a href="/work/#work-sofi">regulatory work at SoFi</a>, where a wrong answer that looks finished can do more damage than a crash.</li>
+                    <li>I report what goes against the result. <a href="/work/#work-clustering">My clustering study</a> lists the three datasets where k&#8209;means won, the 17 where an established method did better still, and the check that is still open.</li>
                 </ul>
             </div>
         </section>
@@ -160,6 +162,10 @@
             <details>
                 <summary>What does it cost?</summary>
                 <p>It depends on the system and how many cases the decision needs. You get the scope, the price and the dates in writing before you commit to anything.</p>
+            </details>
+            <details>
+                <summary>Can we see how you work before we decide?</summary>
+                <p>Yes. The sample finding above comes from code you can run yourself, and the <a href="/evaluation-checklist/">release checklist</a> is the list I start from.</p>
             </details>
             <details>
                 <summary>Do you need our production data?</summary>
@@ -182,11 +188,11 @@
         <section class="mid-cta">
             <h2>What are you deciding whether to ship?</h2>
             <p>
-                Bring the decision and one mistake that would stop the release. Half an hour is
-                usually enough to tell whether an audit would help, and I will say so either way.
+                Bring the decision and one mistake that would stop the release. If an audit isn't
+                what you need, I will say so on the call.
             </p>
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=evaluation-end">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=evaluation-end">Book an intro call</a>
                 <a class="btn btn-ghost" href="/contact/?service=evaluation&amp;via=evaluation">Write to me instead</a>
             </p>
         </section>

@@ -1,4 +1,5 @@
-"""Make the social cards and the checklist PDF. Run this after changing a title or the checklist.
+"""Make the social cards, the square logo and the checklist PDF. Run this after changing a
+title, a description or the checklist. Only files that are out of date are drawn again.
 
 Each file is drawn from HTML built here. assets/generated.json records a hash of that HTML, so
 --check can tell that a card or the PDF is out of date without opening a browser.
@@ -18,6 +19,7 @@ from pages import CHECKLIST, PAGES, card_key, read_checklist
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "assets/generated.json"
+LOGO = "assets/logo-512.png"
 FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 
 
@@ -34,8 +36,16 @@ h1 {{ margin: auto 0 26px; color: #eef3f5; font-size: {size}px; line-height: 1.1
     text-wrap: balance; }}
 p {{ margin: 0; font-size: 30px; line-height: 1.42; text-wrap: pretty; }}
 footer {{ margin-top: auto; color: #4fd6a8; font-size: 26px; font-weight: 600; }}
-</style><div class="brand"><img src="data:image/png;base64,{logo}" alt="" width="52" height="52">{escape(label)}</div>
+</style><div class="brand"><img src="data:image/png;base64,{logo}" alt="" width="75" height="52">{escape(label)}</div>
 <h1>{escape(title)}</h1><p>{escape(text)}</p><footer>genial-labs.com</footer></html>"""
+
+
+def mark(logo):
+    """The logo file is wider than it is tall. Search engines want a square of 112px or more."""
+    return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Genial Labs</title><style>
+body {{ margin: 0; height: 512px; display: grid; place-items: center; background: rgb(0 23 39); }}
+img {{ display: block; }}
+</style><img src="data:image/png;base64,{logo}" alt="" width="379" height="262"></html>"""
 
 
 def inline(text):
@@ -88,6 +98,7 @@ def jobs(posts):
     made = {f"assets/og/{card_key(name)}.png": card(*head(name), "Genial Labs", logo)
             for name in PAGES if name != "404.html"}
     source = (ROOT / "blog/index.qmd").read_text()
+    made[LOGO] = mark(logo)
     made["assets/og/blog.png"] = card("Genial Labs Blog", re.search(r'^description: "(.+)"$', source, re.M)[1],
                                       "Genial Labs", logo)
     for post in posts:
@@ -120,13 +131,16 @@ if __name__ == "__main__":
     if args.check:
         old = stale(made)
         raise SystemExit("Out of date: " + ", ".join(old) if old else None)
-    request = [{"path": str(ROOT / name), "html": html} for name, html in made.items()]
-    for item in request:
-        Path(item["path"]).parent.mkdir(parents=True, exist_ok=True)
+    recorded = json.loads((ROOT / MANIFEST).read_text()) if (ROOT / MANIFEST).exists() else {}
+    old = {name: html for name, html in made.items()
+           if recorded.get(name) != digest(html) or not (ROOT / name).is_file()}
+    for name in old:
+        (ROOT / name).parent.mkdir(parents=True, exist_ok=True)
+    request = [{"path": str(ROOT / name), "html": html, "size": [512, 512] if name == LOGO else [1200, 630]}
+               for name, html in old.items()]
     subprocess.run(["node", ROOT / "scripts/render.cjs"], input=json.dumps(request), text=True, check=True)
-    for name in stale(made):
-        if name not in made:
-            (ROOT / name).unlink(missing_ok=True)
+    for name in set(recorded) - set(made):
+        (ROOT / name).unlink(missing_ok=True)
     (ROOT / MANIFEST).write_text(json.dumps({name: digest(html) for name, html in sorted(made.items())},
                                             indent=4) + "\n")
-    print(f"Made {len(made)} files.")
+    print(f"Made {len(old)} of {len(made)} files.")

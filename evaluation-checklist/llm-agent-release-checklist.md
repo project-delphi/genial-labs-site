@@ -50,7 +50,7 @@ The latest version is at https://genial-labs.com/evaluation-checklist/
 
 ## If you would rather have it done for you
 
-I run this list on your system as a fixed-scope audit, in 2–3 weeks. You get the failing cases, tests your team can rerun and a written recommendation. [What the audit covers](https://genial-labs.com/services/evaluation/?utm_source=checklist&utm_medium=download&utm_campaign=agent-release-checklist&utm_content=md)
+I work through sections 1 to 5 on your system as a fixed-scope audit, in 2–3 weeks. You get the failing cases, the tests your team needs for section 6, and a written recommendation. [What the audit covers](https://genial-labs.com/services/evaluation/?utm_source=checklist&utm_medium=download&utm_campaign=agent-release-checklist&utm_content=md)
 
 ## Sources
 

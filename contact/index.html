@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Contact Ravi Kalia: book a call or write | Genial Labs</title>
     <meta name="description"
-        content="Book a half-hour call with Ravi Kalia, or write first. Enquiries about LLM evaluation audits, model calibration, causal inference, agents and workshops.">
+        content="Book an intro call with Ravi Kalia, or write first. Enquiries about LLM evaluation audits, predictive models, causal inference, agents and team workshops.">
     <!-- shared:head -->
 </head>
 
@@ -20,11 +20,11 @@
             <p class="section-intro">
                 Genial Labs is my independent practice, and I work remotely. On a first call
                 we'll discuss your decision, what evidence you have and whether a paid project
-                makes sense. If you'd prefer to write, the form goes straight to me.
+                makes sense. If you'd prefer to write, use the form below.
             </p>
 
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=contact">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=contact">Book an intro call</a>
             </p>
 
             <form class="contact-form" action="https://formspree.io/f/xeajqklq" method="POST">
@@ -39,8 +39,8 @@
                     <label for="service">What kind of help would you like?</label>
                     <select id="service" name="service">
                         <option value="">I'm still figuring it out</option>
-                        <option value="evaluation">LLM or agent evaluation audit</option>
-                        <option value="calibration">Model calibration check</option>
+                        <option value="evaluation">LLM evaluation audit</option>
+                        <option value="calibration">Predictive model check (ranking or scores)</option>
                         <option value="causal">Causal inference and measurement</option>
                         <option value="agents">Agent and retrieval build</option>
                         <option value="scientific">Applied ML for scientific data</option>
@@ -86,7 +86,7 @@
                 const defaultBrief = brief.textContent;
                 const prompts = {
                     evaluation: "What are you deciding whether to ship? Give one example of a mistake that would stop a release.",
-                    calibration: "What does the model score, and what would you do differently if you trusted the score?",
+                    calibration: "What does the model predict, and what would you do differently if you trusted it?",
                     agents: "What should the system do, and which documents or tools would it need?",
                     causal: "What changed, and which outcome do you want to measure?",
                     scientific: "What decision should the model support, and how do you judge its predictions today?",
@@ -105,7 +105,7 @@
 
                 // Say which page led here, so the enquiry can be read in context. Only a known
                 // channel and an article's slug are passed on. Other query text is ignored.
-                const channels = ["ai-startups", "biotech", "blog", "calibration", "causal", "checklist",
+                const channels = ["ai-startups", "biotech", "blog", "calibration", "causal", "checklist", "courses",
                     "diagnostics", "evaluation", "industrial", "linkedin", "services"];
                 const via = params.get("via");
                 if (channels.includes(via)) {
@@ -128,7 +128,7 @@
             <div class="prose">
                 <ol>
                     <li><strong>I read it myself</strong> and answer by email. If I am not the right person for it, I will say so.</li>
-                    <li><strong>We talk for half an hour</strong> about the decision, the evidence you have and what a wrong call would cost you.</li>
+                    <li><strong>We talk</strong> about the decision, the evidence you have and what a wrong call would cost you.</li>
                     <li><strong>You get the scope, the price and the dates in writing.</strong> Nothing starts, and you owe nothing, until you agree to them.</li>
                 </ol>
             </div>

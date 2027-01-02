@@ -43,8 +43,12 @@ repeats the audit page.
 | A post about the checklist | `https://genial-labs.com/evaluation-checklist/?utm_source=linkedin&utm_medium=social&utm_campaign=checklist` |
 
 Give each post its own `utm_campaign`, for example the date and a word. Use letters,
-numbers, dots, hyphens and underscores, up to 60 characters. Anything else is dropped. A
-visit to `/linkedin/` without tags counts as `linkedin`, `social`, `linkedin-page`.
+numbers, dots, hyphens and underscores, up to 60 characters. Anything else is dropped.
+
+If a visit to `/linkedin/` arrives without tags, an enquiry that follows is still marked
+`linkedin`, `social`, `linkedin-page`. Plausible only sees the address, so it lists the visit
+under LinkedIn if the browser says where it came from, and as direct traffic if not. Filter by
+the page `/linkedin/` to see them all.
 
 ## How a source reaches an enquiry
 

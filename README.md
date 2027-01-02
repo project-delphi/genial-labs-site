@@ -9,7 +9,7 @@ live when it is marked `draft: false` and its date has arrived.
 
 ```
 index.html              home: the LLM evaluation audit first, then the other services and the work
-services/               the six engagements in full
+services/               the seven engagements in full
   evaluation/           the lead offer: LLM evaluation audit
   calibration/          can you trust the model's score?
   causal-inference/     did it work?

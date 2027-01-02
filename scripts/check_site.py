@@ -108,6 +108,7 @@ def check_links(files, pages):
             if link.path.endswith("/"):
                 target += "index.html"
             require(target in files, f"Broken link in {path}: {href}")
+            require(not link.path.endswith("index.html"), f"Link to a second address for a page in {path}: {href}")
             if link.fragment and target in pages:
                 require(unquote(link.fragment) in pages[target].ids,
                         f"Broken fragment in {path}: {href}")
