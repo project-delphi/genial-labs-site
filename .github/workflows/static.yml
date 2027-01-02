@@ -40,7 +40,7 @@ jobs:
           # The build needs no Git credentials after the checkout.
           persist-credentials: false
 
-      # Publish only the assembled site. The build copies the seven pages, the
+      # Publish only the assembled site. The build assembles the pages, the
       # stylesheet, the domain files and the images into _site/ and adds the
       # articles marked draft: false whose date has arrived. Uploading the
       # repository root would also serve README.md, NOTES.md and unpublished

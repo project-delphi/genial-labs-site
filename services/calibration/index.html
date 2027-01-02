@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model calibration: can you trust the score? | Genial Labs</title>
+    <meta name="description"
+        content="When a model says 90%, is it right nine times in ten? A fixed-scope review of your model's scores, with thresholds set from what each mistake costs you.">
+    <!-- shared:head -->
+</head>
+
+<body>
+    <!-- shared:header -->
+
+    <main id="main">
+
+        <section>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <a href="/services/">Services</a> <span aria-current="page">Calibration</span></nav>
+            <h1>Calibration: can you trust the model's score?</h1>
+            <p class="lead">
+                Your model says it is 90% sure, so you skip the human check, approve the claim or
+                send the crew. That only works if it is right about nine times in ten.
+            </p>
+            <p>
+                I find out whether it is. You learn where the scores can be taken at face value,
+                where they can't, and where to draw the line between acting and asking a person.
+            </p>
+
+            <dl class="terms">
+                <div><dt>Length</dt><dd>2&ndash;3 weeks, as an audit</dd></div>
+                <div><dt>Scope</dt><dd>Fixed: one model, one decision</dd></div>
+                <div><dt>Where</dt><dd>Remote</dd></div>
+                <div><dt>Who does it</dt><dd>Ravi Kalia, start to finish</dd></div>
+            </dl>
+
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=calibration&amp;via=calibration">Describe your model in writing</a>
+            </p>
+        </section>
+
+        <section>
+            <h2>What calibration means</h2>
+            <div class="prose">
+                <p>
+                    Take every case the model scored near 90% and count how many turned out right.
+                    If about nine in ten did, the score means what it says. If seven in ten did, a
+                    rule that skips review at 90% lets three wrong answers in every ten straight
+                    through.
+                </p>
+                <p>
+                    A model can be good at sorting cases and still be wrong about its own odds.
+                    Accuracy won't show you that. It is a known fault in neural networks:
+                    <a href="https://arxiv.org/abs/1706.04599">a widely cited 2017 study</a> found
+                    the modern ones it tested to be poorly calibrated.
+                </p>
+            </div>
+        </section>
+
+        <!-- The thresholds are 1 / (1 + ratio). tests/test_site.py recomputes them. -->
+        <section>
+            <h2>Why it decides where you draw the line</h2>
+            <div class="prose">
+                <p>
+                    Say a missed fault costs you twenty times as much as a wasted visit. Then it
+                    pays to send someone whenever the chance of a fault is above about 5%.
+                </p>
+            </div>
+            <div class="data">
+                <table>
+                    <caption>When to act, treating a correct alarm as free</caption>
+                    <thead>
+                        <tr><th scope="col">A miss costs, compared with a false alarm</th><th scope="col">Act when the chance is above</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">The same</th><td data-ratio="1">50%</td></tr>
+                        <tr><th scope="row">5 times as much</th><td data-ratio="5">17%</td></tr>
+                        <tr><th scope="row">20 times as much</th><td data-ratio="20">5%</td></tr>
+                        <tr><th scope="row">100 times as much</th><td data-ratio="100">1%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="prose">
+                <p>
+                    The sum is simple. It fails quietly when the model's 5% is really 2%, or 15%.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>What I check</h2>
+            <div class="prose">
+                <ul>
+                    <li><strong>Scores against outcomes, band by band.</strong> Overall, and for the groups that matter to you: customer type, site, product or month.</li>
+                    <li><strong>Later data.</strong> Scores that were honest last spring may not be now, so I test on cases from after the model was built.</li>
+                    <li><strong>A simple baseline.</strong> Log loss and Brier score next to a plain forecast, so you can see what the model adds.</li>
+                    <li><strong>An LLM's stated confidence.</strong> If an assistant decides for itself when to hand over, I check whether &ldquo;I'm sure&rdquo; means anything.</li>
+                    <li><strong>A model used as a judge.</strong> Against labels from your own people. An LLM judge can favour an answer for <a href="https://arxiv.org/abs/2306.05685">where it sits, how long it is or because it wrote it</a>.</li>
+                    <li><strong>Whether the scores can be repaired.</strong> A correction is fitted on one set of cases and tested on another.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>What you get</h2>
+            <div class="prose">
+                <ul>
+                    <li>A plain account of where the scores can be trusted, band by band and group by group.</li>
+                    <li>A threshold for acting, and one for asking a person, worked out from the costs you give me.</li>
+                    <li>How many cases each choice would send to your reviewers.</li>
+                    <li>A correction for the scores, if testing shows that it helps.</li>
+                    <li>The code, so you can repeat the check when the data changes.</li>
+                </ul>
+                <p>
+                    Calibration won't make a weak model better at telling cases apart. If that is
+                    the real problem, I will say so.
+                </p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Why me</h2>
+            <div class="prose">
+                <p>
+                    In my doctorate at Oxford, supervised by Brian Ripley, I forecast football
+                    results and compared models by what a betting strategy built on their
+                    probabilities would have won or lost. That is a hard test of whether a
+                    probability means anything.
+                </p>
+            </div>
+            <p class="links">
+                <a href="/work/#work-calibration">The doctoral work</a>
+                <a href="https://project-delphi.github.io/ml-blog/series/calibrated-decisions/">Calibrated Decisions, a three-part series</a>
+                <a href="/services/evaluation/">The same audit for an LLM or agent</a>
+            </p>
+        </section>
+
+        <section class="mid-cta">
+            <h2>What would you do differently if you trusted the score?</h2>
+            <p>
+                Bring that, and what a wrong call costs you. Half an hour is usually enough to tell
+                whether I can help, and I will say so either way.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=calibration-end">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=calibration&amp;via=calibration">Write to me instead</a>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- shared:footer -->
+</body>
+
+</html>

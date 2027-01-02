@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Causal inference consulting: did it work? | Genial Labs</title>
+    <meta name="description"
+        content="Did the campaign, price change or new process cause the result? You get the size of the effect, how uncertain it is and what would make the answer wrong.">
+    <!-- shared:head -->
+</head>
+
+<body>
+    <!-- shared:header -->
+
+    <main id="main">
+
+        <section>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <a href="/services/">Services</a> <span aria-current="page">Causal inference</span></nav>
+            <h1>Causal inference: did it work?</h1>
+            <p class="lead">
+                Sales rose after the campaign. Scrap fell after the new setting. Either might have
+                happened anyway, and next year's budget depends on which it was.
+            </p>
+            <p>
+                I estimate what the change itself did. You get the size of the effect, how
+                uncertain it is, and what would have to be true for the answer to be wrong.
+                Marketing teams call this incrementality.
+            </p>
+
+            <dl class="terms">
+                <div><dt>Length</dt><dd>Depends on the question</dd></div>
+                <div><dt>First step</dt><dd><a href="/diagnostics/#measurement-design">Measurement design check</a></dd></div>
+                <div><dt>Where</dt><dd>Remote</dd></div>
+                <div><dt>Who does it</dt><dd>Ravi Kalia, start to finish</dd></div>
+            </dl>
+
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=causal">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=causal&amp;via=causal">Describe what changed</a>
+            </p>
+        </section>
+
+        <!-- Counts from Julious and Mullee (1994), as quoted in the linked post. -->
+        <section>
+            <h2>How a comparison can point the wrong way</h2>
+            <div class="prose">
+                <p>
+                    A well-known comparison of two kidney-stone treatments covers 700 patients.
+                    Keyhole surgery had the better success rate. Split the patients by the size of
+                    the stone, and open surgery was better for both groups.
+                </p>
+            </div>
+            <div class="data">
+                <table>
+                    <caption>Successful treatments, out of patients treated</caption>
+                    <thead>
+                        <tr><th scope="col">Patients</th><th scope="col">Open surgery</th><th scope="col">Keyhole</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Small stones</th><td class="best">93% (81 of 87)</td><td>87% (234 of 270)</td></tr>
+                        <tr><th scope="row">Large stones</th><td class="best">73% (192 of 263)</td><td>69% (55 of 80)</td></tr>
+                        <tr><th scope="row">Everyone</th><td>78% (273 of 350)</td><td class="best">83% (289 of 350)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="prose">
+                <p>
+                    Open surgery had been given the harder cases. The same thing happens when a
+                    campaign goes to your keenest customers, or a new setting is tried first on your
+                    best line.
+                </p>
+            </div>
+            <p class="links">
+                <a href="https://project-delphi.github.io/ml-blog/posts/kidney-stones-causal-inference/">The full example, with sources</a>
+            </p>
+        </section>
+
+        <section>
+            <h2>How I work it out</h2>
+            <div class="prose">
+                <ul>
+                    <li><strong>If you can run an experiment, I design it.</strong> Who gets the change, how many, for how long, and how big an effect it could detect. We settle how the result will be read before it arrives.</li>
+                    <li><strong>If you can't, I look for a fair comparison in the data you have.</strong> Depending on how the change was rolled out, that might be difference-in-differences, synthetic control or an instrumental variable. I choose the one whose assumptions you can defend.</li>
+                    <li><strong>Either way, I try to break the answer.</strong> I run checks that should find no effect, and I write down what would have to be true for the result to be wrong.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>What you get</h2>
+            <div class="pair">
+                <div>
+                    <h3>The answer</h3>
+                    <ul>
+                        <li>The size of the effect, as a range, in the units you plan in.</li>
+                        <li>The assumptions it rests on, in words you can put to your own team.</li>
+                        <li>A recommendation: keep it, stop it, or run a proper test first.</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Questions it suits</h3>
+                    <ul>
+                        <li>Did the campaign bring in sales we would not have had?</li>
+                        <li>Did the price or onboarding change keep more customers?</li>
+                        <li>Did the new process cut scrap, or did the material change?</li>
+                        <li>Did the treatment help, or were those patients less ill?</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- example:causal -->
+        </section>
+
+        <section>
+            <h2>What you can check before we speak</h2>
+            <p class="section-intro">
+                The methods are public. Judge them before you book.
+            </p>
+            <ul class="post-list also-list">
+                <li>
+                    <strong><a href="https://project-delphi.github.io/inferencia-causal/index.en.html">Causal inference, classical and Bayesian</a></strong>
+                    <span>An interactive deck made with Jhonier Rangel, in English and Spanish, with live simulations and code in R and Python.</span>
+                </li>
+                <li>
+                    <strong><a href="https://project-delphi.github.io/ml-for-growth-marketing/day-3.html">Did the marketing cause the sale?</a></strong>
+                    <span>Day three of my growth marketing course.</span>
+                </li>
+                <li>
+                    <strong><a href="https://project-delphi.github.io/ml-blog/posts/practical-causal-inference/">Practical causal inference: the models that matter</a></strong>
+                    <span>A short list of designs, and how to match one to the assumption you can defend.</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="mid-cta">
+            <h2>What changed, and what moved afterwards?</h2>
+            <p>
+                Half an hour is usually enough to tell whether your data can answer the question,
+                and I will say so either way.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=causal-end">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=causal&amp;via=causal">Write to me instead</a>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- shared:footer -->
+</body>
+
+</html>

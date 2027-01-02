@@ -68,6 +68,17 @@
     margin: 1.5rem 0;
     font-size: 1.15em;
 }
+/* A link placed between sections by blog/calls-to-action.json. */
+.post .next-step {
+    margin: 2rem 0 0;
+    max-width: none;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    font-size: 0.98rem;
+}
+.post .next-step a { font-weight: 600; }
 .post .consulting {
     margin-top: 2.4rem;
     padding-inline-start: 1.2rem;

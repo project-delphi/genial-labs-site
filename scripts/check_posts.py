@@ -27,6 +27,9 @@ class Post:
     words: int
     links: tuple = ()
     limit: int = WORD_LIMIT
+    categories: tuple = ()
+    sections: tuple = ()
+    description: str = ""
 
     def live(self, today):
         """Approved, and its date has arrived. ISO dates sort as text."""
@@ -115,7 +118,11 @@ def read_post(source):
     siblings = (re.fullmatch(r"\.\./([^/#]+)/(?:index\.qmd)?(?:#.*)?", link)
                 for link in targets(doc["blocks"]))
     linked = tuple(dict.fromkeys(match[1] for match in siblings if match))
-    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count, linked, limit)
+    sections = tuple(block["c"][1][0] for block in doc["blocks"]
+                     if block["t"] == "Header" and block["c"][0] == 2)
+    categories = tuple(prose(item).strip() for item in meta["categories"]["c"])
+    return Post(slug, prose(meta["title"]), date, meta["draft"]["c"], count, linked, limit,
+                categories, sections, " ".join(prose(meta["description"]).split()))
 
 
 def read_posts(blog=BLOG, today=None):

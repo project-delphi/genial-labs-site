@@ -42,7 +42,7 @@ runs:
         python3 -m unittest discover -s tests -v
 
     # An article enters _site/ when it is marked draft: false and its date has
-    # arrived in UTC. With none, _site/ holds the seven pages and no blog. The
+    # arrived in UTC. With none, _site/ holds the consulting pages and no blog. The
     # script checks the result before replacing _site/.
     - name: Assemble the release site
       shell: bash

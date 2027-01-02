@@ -11,7 +11,9 @@ These are the slots the site is currently missing. Everything else has shipped.
 
 ### 1. Detail for the SoFi card
 
-An outcome with a number and the stack would strengthen it.
+An outcome with a number and the stack would strengthen it. The card used to say that
+feedback was positive. That line went in January 2027, because a reader can't check it. If
+SoFi will let you quote someone or state a result, it goes back with their words.
 
 ### 2. Testimonials
 
@@ -33,13 +35,22 @@ title — the profile has no experience entry for Ritual. Send the real title.
 
 ### 5. Do the offer names match how you sell?
 
-`services/index.html` names six engagements, with a card for each on the home page: evaluation & calibration audit, agent & retrieval
-build, causal measurement, applied ML for scientific data, fractional ML lead, team
-workshops. Causal measurement and workshops were added in December 2026 and confirmed
-by Ravi. Since January 2027 each home-page card leads with the buyer's question, with the
-engagement's name and length beneath it. Durations are
-stated, prices are not. If you pitch these differently on calls, the page should match
-the pitch rather than the other way round.
+`services/index.html` names six engagements, with a card for each on the home page:
+evaluation & calibration audit, agent & retrieval build, causal measurement, applied ML for
+scientific data, fractional ML lead, team workshops. Causal measurement and workshops were
+added in December 2026 and confirmed by Ravi.
+
+The **LLM evaluation audit leads the site** since January 2, 2027, at Ravi's request. It is
+the home page's promise, a header link, the LinkedIn page's only offer and the first
+diagnostic. Three things on the new pages are drafted, not confirmed:
+
+- The **calibration check** runs for 2–3 weeks "on the same terms as the audit". The
+  **measurement design check** states no length.
+- Every diagnostic promises **scope, price and dates in writing** before the buyer commits.
+- The contact page says that you read each message yourself and **answer by email**.
+
+Durations are stated, prices are not. If you pitch these differently on calls, the page
+should match the pitch rather than the other way round.
 
 ### 6. Years of experience
 
@@ -52,9 +63,9 @@ there is detection performance, or it was used operationally, it earns a card ba
 
 ### 8. Results the offer cards cannot state yet
 
-Since January 2027 every offer says what the buyer gets and every case study leads with
-what came of it. Where the site has no result on record, the card says less than it
-could. Each of these would let one say more.
+Every offer says what the buyer gets. Every case study leads with what came of it and ends
+with what a reader can check. Where the site has no result on record, the card says less
+than it could. Each of these would let one say more.
 
 - **Kriya.** Did the models change what the lab tested? Candidates screened against
   candidates assayed, how the model's picks did, and which parts were Ravi's.
@@ -68,6 +79,8 @@ could. Each of these would let one say more.
   typical range, or a fixed fee for the audit.
 - **Workshops.** How many teams or people taught, and any teaching credential that is
   not yet on the site.
+- **Industrial work.** The industrial page says that none of the published work comes from
+  a plant. One project there, even anonymised, would replace that paragraph.
 
 ---
 
@@ -89,6 +102,15 @@ could. Each of these would let one say more.
 ---
 
 ## Verified, do not re-litigate
+
+- **The gene therapy paper is called a published review.** The journal's
+  [policy page](https://www.insights.bio/Page/157) says that research, review and
+  perspective articles are always peer reviewed. It does not list Expert Insight, which is
+  this paper's type. If the PDF says it was peer reviewed, the card can say so again.
+- **Docker Captain** is on the About page with its dates and without a link. The old link
+  was dead and no public Docker page names Ravi now.
+- **The thesis was submitted in autumn 2010**, by its own README. It forecasts football
+  results and judges models by betting strategies, so the site says that.
 
 - **Open-source scope.** The site claims three merged commits to PyTorch Geometric and
   one to einops, because that is what is verifiable. The GitHub profile also shows forks
@@ -112,18 +134,16 @@ could. Each of these would let one say more.
   first submission on a new form before it starts delivering. Submit the live form once,
   confirm the email, and this line can go. The `mailto:` fallback works regardless.
   Every article now ends by sending readers to that form.
-- **Analytics are not recording (found 2026-12-25).** The per-site script in `index.html`,
-  `https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js`, returns 404 (still so on
-  2027-01-01), so nothing is being counted, the blog launch included. Check in Plausible
-  whether the trial or subscription lapsed or the site was
-  removed. If it issues a new script URL, replace the one in all seven pages and the README.
-  The blog build copies the snippet from `index.html`, so the blog follows.
-  Then switch on outbound-link tracking in the site settings and mark the booking link as a
-  goal.
+- **Analytics are not recording (found 2026-12-25).** The site is not registered in
+  Plausible, so nothing is being counted, the blog launch included. Check whether the trial
+  or subscription lapsed. Since January 2, 2027 the pages use Plausible's general script,
+  which starts counting as soon as the site is added there. The steps and the names of the
+  five goals are in [the measurement guide](docs/measurement.md).
 - **The clustering card depends on a check that is still open.** The research site says some
   classification models will be refitted, and that a verdict could change. When that is done,
   recheck "17 of the 22, tied on 2 and lost on 3" and the kernel-method sentence in
-  `work/index.html`, and the short version on the home page.
+  `work/index.html`, the short version on the home page, and the mentions on the evaluation
+  and industrial pages.
 - **Course readiness.** The growth marketing, NLP and RL course sites say they are not yet
   ready to teach. Ravi confirmed they stay listed. The page says some labs are still being tested; remove that line when all
   three are cleared.
@@ -135,4 +155,8 @@ could. Each of these would let one say more.
   redirect, licensing and canonical URL plan.
 - **Favicon** is re-exported square at 96×96 from `assets/brain_logo.png`:
   `sips -z 96 96 ./assets/brain_logo.png --out ./assets/favicon.png` (lowercase `-z`
-  takes height then width).
+  takes height then width). That file is then reduced to a small palette, 2.5 KB instead of
+  12 KB. `assets/logo.webp` is the same picture for the header.
+- **Nothing links here from the old blog.** None of its 250+ posts mentions genial-labs.com.
+  A line in its sidebar or footer would bring its readers to the offers, and costs far less
+  than moving the archive.

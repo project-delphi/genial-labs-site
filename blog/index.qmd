@@ -20,12 +20,13 @@ listing:
 How do you know when an AI feature is ready to ship?
 :::
 
-I’m Ravi Kalia. I work remotely with startup teams on AI reliability, retrieval
-and statistical machine learning. Here I share small experiments you can run
+I’m Ravi Kalia, an independent consultant in AI reliability, retrieval and
+statistical machine learning. Here I share small experiments you can run
 yourself, including the ones that change my mind.
 
 ::: {.links}
 [RSS feed](index.xml) [Notes by email](https://genial-labs.com/writing/#newsletter)
+[Release checklist for AI agents](https://genial-labs.com/evaluation-checklist/)
 :::
 
 ## Articles

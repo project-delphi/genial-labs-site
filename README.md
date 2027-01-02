@@ -3,33 +3,39 @@
 Source for [genial-labs.com](https://genial-labs.com) — the consulting site for Ravi Kalia.
 Here for the code from a blog article? Start with [the experiment guide](experiments/README.md).
 
-The live site has seven hand-written HTML pages, one stylesheet and a blog built
-from a separate Quarto project. The Pages workflow builds both. An article goes
+The live site has hand-written HTML pages, one stylesheet, one small script and a blog
+built from a separate Quarto project. The Pages workflow builds it all. An article goes
 live when it is marked `draft: false` and its date has arrived.
 
 ```
-index.html            home: the short pitch, with a photo, the services and three pieces of work
-services/index.html   the six engagements in full
-work/index.html       case studies
-courses/index.html    free book, courses and team workshops
-writing/index.html    selected posts, talks, open source, newsletter form
-about/index.html      background and work history
-contact/index.html    booking link and contact form
-style.css             hand-written stylesheet
-assets/               logo, favicon, photo, Open Graph card, book cover
-robots.txt            crawler policy
-sitemap.xml           one entry per page
-CNAME                 genial-labs.com
-blog/                 Quarto sources for /blog/
-experiments/          offline examples and their source data
-scripts/              local assembly and checks
-tests/                integration, example and browser tests
-NOTES.md              working notes — not deployed
+index.html              home: the LLM evaluation audit first, then the other services and the work
+services/               the six engagements in full
+  evaluation/           the lead offer: LLM evaluation audit
+  calibration/          can you trust the model's score?
+  causal-inference/     did it work?
+diagnostics/            three fixed-scope first steps
+ai-startups/ biotech/ industrial/    where each kind of buyer should start
+evaluation-checklist/   24 checks as a page, a PDF and Markdown
+work/                   case studies, each with what a reader can check
+courses/ writing/ about/ contact/ privacy/
+linkedin/               landing page for LinkedIn, kept out of search
+404.html                shown for any address that does not exist
+shared/                 the head, header and footer of every page, the blog included
+style.css               hand-written stylesheet
+site.js                 campaign tags and conversion events
+assets/                 logo, favicon, photo, book cover and the social cards in assets/og/
+robots.txt sitemap.xml CNAME
+blog/                   Quarto sources for /blog/, and the links placed inside articles
+experiments/            offline examples and their source data
+scripts/                local assembly, checks and the card and PDF maker
+tests/                  integration, example and browser tests
+NOTES.md                working notes — not deployed
 ```
 
-The seven consulting pages repeat the `<head>`, header and footer. Change one,
-change all seven. The assembled blog takes its navigation and footer from the
-homepage. Links and assets start with `/`, so preview through a local server.
+Each page holds its own title, description and content. The build adds the shared parts,
+the canonical URL, the social tags and the structured data, and drops the comments.
+`scripts/pages.py` explains the markers that a page may use. Links and assets start with
+`/`, so preview through a local server.
 
 The site was one page until December 2026. A short script in `index.html` sends old links
 such as `/#contact` on to the page that now holds that section.
@@ -57,10 +63,12 @@ python3 scripts/check_site.py _preview --drafts
 python3 -m experiments.genial_evals fixtures    # verify the three scripted examples
 python3 -m unittest discover -s tests -v
 python3 scripts/check_browser.py                # optional, needs Playwright and axe-core
+python3 scripts/make_assets.py                  # needs Playwright: redraw the cards and the PDF
 ```
 
-With no article live, `_site/` contains the seven pages and no blog.
-Read [the architecture notes](docs/blog-architecture.md) for the test environment,
+With no article live, `_site/` contains the hand-written pages and no blog.
+Read [the measurement guide](docs/measurement.md) for campaign links and goals,
+[the architecture notes](docs/blog-architecture.md) for the test environment,
 [the experiment guide](experiments/README.md) to reproduce the examples,
 [Claude's authoring guide](CLAUDE.md) to start a post, and
 [the editorial roadmap](docs/editorial-roadmap.md) to choose a topic.
@@ -94,10 +102,16 @@ and the sitemap. Nothing else needs doing.
 
 ### Adding pages and changing Quarto
 
-If you add a new top-level file or page folder, add it to `copy_static` in
-`scripts/build_site.py` and to the inventory in `scripts/check_site.py`, or the build
-will reject or omit it. Add a new page to `sitemap.xml` as well, so that search engines
-find it. To change the Quarto version, update `QUARTO_VERSION` in `scripts/build_site.py`
+Copy an existing page, keep its three `shared:` markers, and add its name to `PAGES` in
+`scripts/pages.py` and its address to `sitemap.xml`. The build refuses a page that is
+missing from either, or that repeats another page's title or description. Then run
+`python3 scripts/make_assets.py` for its social card. A new download goes in `DOWNLOADS` in
+`scripts/check_site.py`.
+
+After changing a title, a description or the checklist, run `make_assets.py` again. The
+tests fail if a card or the PDF is older than its source.
+
+To change the Quarto version, update `QUARTO_VERSION` in `scripts/build_site.py`
 together with the version and checksums in the build action.
 
 ## External services
@@ -107,12 +121,11 @@ together with the version and checksums in the build action.
 | Booking link | Google Calendar appointment schedule "Intro call — Genial Labs" |
 | Contact form | Formspree form `xeajqklq` → ravi@genial-labs.com |
 | Newsletter | [buttondown.com/kalia](https://buttondown.com/kalia) |
-| Analytics | Plausible, per-site script `/js/pa-r79QP5jHw7O4InoilgaQ0.js` (no `data-domain` — the domain is baked into the file). The blog build copies the snippet from `index.html` |
+| Analytics | Plausible, the general script with `data-domain="genial-labs.com"`, in `shared/head.html`. It records nothing until the site is added in Plausible again. See [the measurement guide](docs/measurement.md) |
 
-The booking URL is in the header of every page and once in the body, or three times on
-the home page, with a `utm_content` value that names the spot: `nav`, `hero`, `offers`,
-`midpage`, `services`, `work`, `workshops`, `writing`, `about`, `contact`. If you rebuild the appointment schedule in Google Calendar
-the short link changes. `grep -rn calendar.app.google --include=index.html .` lists every
-copy.
+The booking URL is in the shared header and in the body of most pages, with a `utm_content`
+value that names the spot, such as `nav`, `hero` or `evaluation-end`. If you rebuild the
+appointment schedule in Google Calendar the short link changes.
+`grep -rn calendar.app.google --include='*.html' .` lists every copy.
 
 See `NOTES.md` for outstanding content work.

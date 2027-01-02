@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine learning model evaluation for biotech | Genial Labs</title>
+    <meta name="description"
+        content="Your model ranks the candidates and the lab can test a few. Find out whether the ranking holds on sequences, targets and batches the model has never seen.">
+    <!-- shared:head -->
+</head>
+
+<body>
+    <!-- shared:header -->
+
+    <main id="main">
+
+        <section>
+            <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-current="page">Biotech</span></nav>
+            <h1>For biotech: will the model's picks hold up in the lab?</h1>
+            <p class="lead">
+                The model ranks thousands of candidates and the lab can test a handful. A good
+                score on last year's data won't tell you how it does on a family it has never seen.
+            </p>
+            <p>
+                I test the model the way you plan to use it, and tell you in writing whether to
+                follow its ranking, where to be careful and what to test next.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=biotech">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=scientific&amp;via=biotech">Describe the decision</a>
+            </p>
+        </section>
+
+        <section>
+            <h2>How a good score can mislead</h2>
+            <div class="prose">
+                <ul>
+                    <li>
+                        <strong>Near-copies in the test set.</strong> Split related sequences or
+                        repeat measurements at random and the model is marked on what it has
+                        already seen. This is a form of data leakage, which
+                        <a href="https://arxiv.org/abs/2207.07048">one survey</a> found in papers
+                        from 17 fields.
+                    </li>
+                    <li>
+                        <strong>The wrong number.</strong> Average accuracy over every candidate
+                        says little about the top twenty, which are the only ones the lab will see.
+                    </li>
+                    <li>
+                        <strong>Learning the assay.</strong> Plates, runs and operators leave marks
+                        in the data. So does the way earlier candidates were chosen. A model can
+                        pick up either one and look clever.
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>What I check</h2>
+            <div class="prose">
+                <ul>
+                    <li>Results on held-out families, projects or dates, whichever matches what you will ask of it next.</li>
+                    <li>The top of the ranking, against a simple rule and against picking at random.</li>
+                    <li>Whether its scores are <a href="/services/calibration/">calibrated</a> well enough to trade a likely hit against a cheaper test.</li>
+                    <li>Whether the result survives when each batch is left out in turn.</li>
+                </ul>
+            </div>
+            <!-- if:tabular-ai-landscape-2027 -->
+            <p class="example">Related reading<br><a href="/blog/posts/tabular-ai-landscape-2027/">How the choice of test set reverses the answer</a></p>
+            <!-- end -->
+        </section>
+
+        <section>
+            <h2>Where are you now?</h2>
+            <ul class="situations">
+                <li>
+                    <strong>You have a model and a list of candidates.</strong>
+                    <p>An evaluation audit of the model takes <a href="/diagnostics/">2&ndash;3 weeks at a fixed scope</a>, and finishes before you commit the lab time.</p>
+                </li>
+                <li>
+                    <strong>You have assay data and no model you trust.</strong>
+                    <p><a href="/services/#scientific">Applied ML for scientific data</a>: a model built to decide what to test next. Length depends on the data.</p>
+                </li>
+                <li>
+                    <strong>An LLM reads your papers, protocols or filings.</strong>
+                    <p>An <a href="/services/evaluation/">LLM evaluation audit</a> checks whether its answers match the source, and whether it stops when the source is silent.</p>
+                </li>
+                <li>
+                    <strong>You have patient or field data and no trial.</strong>
+                    <p>Start with a <a href="/diagnostics/#measurement-design">measurement design check</a>. It tells you whether the data can answer the question at all.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>What you can check before we speak</h2>
+            <div class="prose">
+                <p>
+                    I was Senior Machine Learning Scientist at Kriya Therapeutics from 2021 to 2023,
+                    working on generative models for designing AAV vectors. The models and lab data
+                    from that work are not public. These are.
+                </p>
+            </div>
+            <ul class="post-list also-list">
+                <li>
+                    <strong><a href="https://doi.org/10.18609/cgti.2023.099">Fine tuning AAV: machine learning the capsid</a></strong>
+                    <span>A review written with Joseph Rabinowitz, in Cell &amp; Gene Therapy Insights, 2023.</span>
+                </li>
+                <li>
+                    <strong><a href="https://project-delphi.github.io/gene-therapy-talk/">Machine learning in gene therapy</a></strong>
+                    <span>A talk on engineering AAV capsids, promoters and ITRs when there are too many sequences to try.</span>
+                </li>
+                <li>
+                    <strong><a href="https://github.com/project-delphi/feature-selection">Feature selection on a drug-discovery dataset</a></strong>
+                    <span>Experiments on DOROTHEA, from the 2003 NeurIPS feature selection challenge.</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="mid-cta">
+            <h2>Which candidates are you about to commit to?</h2>
+            <p>
+                Half an hour is usually enough to tell whether I am the right person for it, and I
+                will say so either way. Please leave out anything confidential until we have an
+                agreement in place.
+            </p>
+            <p class="cta-row">
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=biotech-end">Book a 30-minute call</a>
+                <a class="btn btn-ghost" href="/contact/?service=scientific&amp;via=biotech">Write to me instead</a>
+            </p>
+        </section>
+
+    </main>
+
+    <!-- shared:footer -->
+</body>
+
+</html>

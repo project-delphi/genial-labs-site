@@ -4,69 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Contact Ravi Kalia: book a call or write | Genial Labs</title>
     <meta name="description"
-        content="Book a half-hour call with Ravi Kalia, or write first. Enquiries about machine learning consulting, model evaluation, LLM agents and workshops.">
-    <link rel="canonical" href="https://genial-labs.com/contact/">
-    <meta name="theme-color" content="#011d2b">
-
-    <meta property="og:title" content="Contact Ravi Kalia: book a call or write | Genial Labs">
-    <meta property="og:description"
-        content="Book a 30-minute call, or write first and say what you are working on.">
-    <meta property="og:image" content="https://genial-labs.com/assets/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Genial Labs — machine learning consulting by Ravi Kalia">
-    <meta property="og:url" content="https://genial-labs.com/contact/">
-    <meta property="og:site_name" content="Genial Labs">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <link rel="icon" type="image/png" href="/assets/favicon.png">
-    <link rel="stylesheet" href="/style.css">
-
-    <!-- Plausible: no cookies, no personal data, so no consent banner is required.
-         Outbound-link tracking (the booking link) is toggled on in the Plausible
-         site settings rather than in the script URL. -->
-    <script async src="https://plausible.io/js/pa-r79QP5jHw7O4InoilgaQ0.js"></script>
-    <script>
-        window.plausible = window.plausible || function () { (plausible.q = plausible.q || []).push(arguments) }, plausible.init = plausible.init || function (i) { plausible.o = i || {} };
-        plausible.init()
-    </script>
+        content="Book a half-hour call with Ravi Kalia, or write first. Enquiries about LLM evaluation audits, model calibration, causal inference, agents and workshops.">
+    <!-- shared:head -->
 </head>
 
 <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <header class="site-header">
-        <a class="wordmark" href="/">
-            <img src="/assets/favicon.png" alt="" width="36" height="36">
-            <span>Genial&nbsp;Labs</span>
-        </a>
-        <nav aria-label="Primary">
-            <a href="/services/">Services</a>
-            <a href="/work/">Work</a>
-            <a href="/courses/">Courses</a>
-            <a href="/writing/">Writing</a>
-            <a href="/about/">About</a>
-            <a href="/contact/" aria-current="page">Contact</a>
-            <a class="btn btn-small" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=nav">Book a call</a>
-        </nav>
-    </header>
+    <!-- shared:header -->
 
     <main id="main">
 
         <section>
             <h1>Tell me about your project</h1>
             <p class="section-intro">
-                I work remotely with teams through Genial Labs. On a first call we'll
-                discuss your decision, what evidence you have and whether a paid project
+                Genial Labs is my independent practice, and I work remotely. On a first call
+                we'll discuss your decision, what evidence you have and whether a paid project
                 makes sense. If you'd prefer to write, the form goes straight to me.
             </p>
 
             <p class="cta-row">
-                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&utm_medium=web&utm_content=contact">Book a 30-minute call</a>
+                <a class="btn" href="https://calendar.app.google/dGPzDkEEuXYKe1zj6?utm_source=genial-labs.com&amp;utm_medium=web&amp;utm_content=contact">Book a 30-minute call</a>
             </p>
 
             <form class="contact-form" action="https://formspree.io/f/xeajqklq" method="POST">
@@ -81,9 +39,10 @@
                     <label for="service">What kind of help would you like?</label>
                     <select id="service" name="service">
                         <option value="">I'm still figuring it out</option>
-                        <option value="evaluation">Evaluation and calibration audit</option>
+                        <option value="evaluation">LLM or agent evaluation audit</option>
+                        <option value="calibration">Model calibration check</option>
+                        <option value="causal">Causal inference and measurement</option>
                         <option value="agents">Agent and retrieval build</option>
-                        <option value="causal">Causal measurement</option>
                         <option value="scientific">Applied ML for scientific data</option>
                         <option value="fractional">Fractional ML lead</option>
                         <option value="workshops">Team workshop</option>
@@ -127,6 +86,7 @@
                 const defaultBrief = brief.textContent;
                 const prompts = {
                     evaluation: "What are you deciding whether to ship? Give one example of a mistake that would stop a release.",
+                    calibration: "What does the model score, and what would you do differently if you trusted the score?",
                     agents: "What should the system do, and which documents or tools would it need?",
                     causal: "What changed, and which outcome do you want to measure?",
                     scientific: "What decision should the model support, and how do you judge its predictions today?",
@@ -143,36 +103,45 @@
                 service.addEventListener("change", updateBrief);
                 updateBrief();
 
-                // Only pass a known channel to the form. Never copy arbitrary query text.
+                // Say which page led here, so the enquiry can be read in context. Only a known
+                // channel and an article's slug are passed on. Other query text is ignored.
+                const channels = ["ai-startups", "biotech", "blog", "calibration", "causal", "checklist",
+                    "diagnostics", "evaluation", "industrial", "linkedin", "services"];
                 const via = params.get("via");
-                if (["blog", "services", "linkedin"].includes(via)) {
+                if (channels.includes(via)) {
+                    const article = params.get("article") || "";
                     const entry = document.getElementById("entry-point");
-                    entry.value = via;
+                    entry.value = /^[a-z0-9]+(-[a-z0-9]+){0,11}$/.test(article) ? `${via}/${article}` : via;
                     entry.disabled = false;
                 }
             </script>
 
             <p class="fallback">
                 Or email me directly at
-                <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>.
+                <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>. The
+                <a href="/privacy/">privacy page</a> says what happens to a message you send.
+            </p>
+        </section>
+
+        <section>
+            <h2>What happens next</h2>
+            <div class="prose">
+                <ol>
+                    <li><strong>I read it myself</strong> and answer by email. If I am not the right person for it, I will say so.</li>
+                    <li><strong>We talk for half an hour</strong> about the decision, the evidence you have and what a wrong call would cost you.</li>
+                    <li><strong>You get the scope, the price and the dates in writing.</strong> Nothing starts, and you owe nothing, until you agree to them.</li>
+                </ol>
+            </div>
+            <p class="links">
+                <a href="/services/">All services</a>
+                <a href="/diagnostics/">Fixed-scope diagnostics</a>
+                <a href="/evaluation-checklist/">Try the free checklist first</a>
             </p>
         </section>
 
     </main>
 
-    <footer class="site-footer">
-        <p>
-            <strong>Genial Labs</strong> &mdash; machine learning consulting by Ravi Kalia.
-        </p>
-        <p class="links">
-            <a href="/contact/">Contact</a>
-            <a href="mailto:ravi@genial-labs.com">ravi@genial-labs.com</a>
-            <a href="/writing/#newsletter">Notes by email</a>
-            <a href="https://github.com/project-delphi">GitHub</a>
-            <a href="https://www.linkedin.com/in/ravi-kalia-phd">LinkedIn</a>
-        </p>
-    </footer>
-
+    <!-- shared:footer -->
 </body>
 
 </html>

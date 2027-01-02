@@ -1,5 +1,5 @@
 // Run through scripts/check_browser.py. External requests, including analytics,
-// never leave the browser. No forms are submitted.
+// never leave the browser. No form is sent: the page cancels each submission first.
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { chromium } = require("playwright");
@@ -10,6 +10,10 @@ const harness = "/blog/posts/python-evaluation-harness/";
 const retrieval = "/blog/posts/measuring-rag-quality/";
 const dataset = "/blog/posts/agent-evaluation-dataset/";
 const landscape = "/blog/posts/tabular-ai-landscape-2027/";
+const consulting = ["/", "/services/", "/services/evaluation/", "/services/calibration/",
+    "/services/causal-inference/", "/diagnostics/", "/ai-startups/", "/biotech/", "/industrial/",
+    "/evaluation-checklist/", "/work/", "/courses/", "/writing/", "/about/", "/contact/", "/privacy/",
+    "/linkedin/", "/404.html"];
 
 async function checkGrader(page, exhaustive) {
     const lab = page.locator("#grader-lab");
@@ -99,6 +103,92 @@ async function checkCases(page) {
     assert(await card.evaluate(box => box.scrollWidth <= box.clientWidth), "The case table is clipped");
 }
 
+// What a visit leaves behind: the tags that reach an enquiry, and the events that are counted.
+async function checkMeasurement(page, open) {
+    const enquiry = () => page.locator("form").evaluate(form => Object.fromEntries(new FormData(form)));
+    const events = () => page.evaluate(() => (window.plausible.q || []).map(([name, {props}]) => [name, props]));
+    const stay = () => page.evaluate(() => {
+        addEventListener("click", event => { if (event.target.closest("a")) event.preventDefault(); });
+        addEventListener("submit", event => event.preventDefault());
+    });
+
+    // A LinkedIn link keeps its tags on the way to the form, through an ordinary page as well.
+    const tags = { utm_source: "linkedin", utm_medium: "social", utm_campaign: "post-2027-01-05" };
+    await open("/linkedin/?" + new URLSearchParams(tags));
+    await page.locator("main").getByRole("link", { name: "Everything the audit covers" }).click();
+    await page.waitForURL(/\/services\/evaluation\/\?/);
+    await page.locator("main").getByRole("link", { name: "Describe your system in writing" }).click();
+    await page.waitForURL(/\/contact\/\?/);
+    const sent = await enquiry();
+    assert.deepEqual(Object.fromEntries(Object.keys(tags).map(tag => [tag, sent[tag]])), tags);
+    assert.deepEqual([sent.service, sent.entry_point], ["evaluation", "evaluation"]);
+
+    // The page knows its own source when a link has lost its tags. Nothing else is invented.
+    await open("/linkedin/");
+    await page.locator("main").getByRole("link", { name: "Write to me instead" }).click();
+    await page.waitForURL(/\/contact\/\?/);
+    const untagged = await enquiry();
+    assert.deepEqual([untagged.utm_source, untagged.utm_medium, untagged.utm_campaign, untagged.entry_point],
+                     ["linkedin", "social", "linkedin-page", "linkedin"]);
+    await open("/contact/");
+    assert(!Object.keys(await enquiry()).some(name => name.startsWith("utm_")));
+
+    // Text that is not a plain tag never reaches a link or the form.
+    await open("/contact/?utm_source=%3Cb%3Ehello&utm_campaign=" + "x".repeat(61) + "&via=blog&article=Not%20a%20slug");
+    const hostile = await enquiry();
+    assert(!("utm_source" in hostile) && !("utm_campaign" in hostile));
+    assert.equal(hostile.entry_point, "blog");
+    assert.equal(await page.locator('a[href*="utm_source=%3C"]').count(), 0);
+
+    await stay();
+    await page.fill("#name", "Test");
+    await page.fill("#email", "test@example.com");
+    await page.fill("#message", "Not sent");
+    await page.selectOption("#service", "calibration");
+    await page.getByRole("button", { name: "Send enquiry" }).click();
+    await page.locator("main").getByRole("link", { name: "Book a 30-minute call" }).click();
+    await page.locator("main").getByRole("link", { name: "ravi@genial-labs.com" }).click();
+    assert.deepEqual(await events(), [["Enquiry submit", { service: "calibration" }],
+        ["Booking click", { placement: "contact" }], ["Email click", { page: "/contact/" }]]);
+
+    await open("/evaluation-checklist/");
+    const boxes = page.locator(".checklist input");
+    assert.equal(await boxes.count(), 24);
+    await boxes.first().press("Space");
+    assert(await boxes.first().isChecked());
+    await page.reload();
+    assert(!await boxes.first().isChecked(), "The page says that ticks are not kept");
+    await stay();
+    for (const name of ["Download the PDF", "Get it in Markdown"]) {
+        const link = page.getByRole("link", { name });
+        const response = await page.request.get(origin + new URL(await link.evaluate(a => a.href)).pathname);
+        assert(response.ok() && (await response.body()).length > 3000, name);
+        await link.click();
+    }
+    assert.deepEqual(await events(), [["Checklist download", { format: "pdf" }], ["Checklist download", { format: "md" }]]);
+
+    await open("/writing/");
+    await stay();
+    await page.fill("#bd-email", "test@example.com");
+    await page.getByRole("button", { name: "Subscribe" }).click();
+    assert.deepEqual(await events(), [["Newsletter submit", { page: "/writing/" }]]);
+
+    // The privacy page promises this.
+    assert.deepEqual(await page.context().cookies(), []);
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+}
+
+async function checkAccessibility(page, failures, details) {
+    await page.addScriptTag({ path: axe });
+    const issues = await page.evaluate(async () => {
+        const result = await window.axe.run({
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }
+        });
+        return result.violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
+    });
+    if (issues.length) failures.push({ ...details, issues });
+}
+
 async function check(browser) {
     const failures = [];
     const context = await browser.newContext({ reducedMotion: "reduce" });
@@ -121,7 +211,9 @@ async function check(browser) {
     };
     await open("/");
     const nav = page.locator(".site-header nav a");
-    const links = () => nav.evaluateAll(items => items.map(a => [a.textContent, a.getAttribute("href")]));
+    // The LinkedIn page adds its own campaign tags to these links.
+    const links = () => nav.evaluateAll(items =>
+        items.map(a => [a.textContent, a.getAttribute("href").replace(/^(\/[^?]*)\?utm_.*/, "$1")]));
     const baseline = await links();
     assert.equal(baseline.length, 7);
     await page.locator('main a[href="/blog/"]').click();
@@ -141,6 +233,7 @@ async function check(browser) {
         await page.goto(origin + "/?utm_source=qa#" + old, { waitUntil: "commit" });
         await page.waitForURL(origin + target.replace(/(#|$)/, "?utm_source=qa$1"));
     }
+    await checkMeasurement(page, open);
     await open("/writing/");
     assert.equal(await page.locator('main a[href="/blog/"]').count(), 1);
     assert.equal(await page.locator("#newsletter form").getAttribute("action"),
@@ -168,16 +261,31 @@ async function check(browser) {
         await page.locator(".consulting a[href^='/contact/']").click();
         await page.waitForURL(/\/contact\/\?/);
         assert.equal(await page.inputValue("#service"), topic);
-        assert.equal(await entryPoint(), "blog");
+        assert.equal(await entryPoint(), "blog/" + route.split("/").at(-2));
+        // Each article also offers one step in the middle, in the site's own voice.
+        await open(route);
+        const step = page.locator(".next-step a").first();
+        const target = await step.getAttribute("href");
+        await step.click();
+        await page.waitForURL(origin + target);
     }
+    await open("/contact/?service=agents&via=blog");
     await page.fill("#message", "Sample brief");
     await page.selectOption("#service", "agents");
     assert.match(await page.textContent("#brief"), /documents or tools/);
     assert.equal(await page.inputValue("#message"), "Sample brief");
 
+    // The header stays at two rows on any phone and one row above that.
+    for (const width of [320, 340, 353, 360, 375, 412, 640, 641, 660, 834, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        await open("/");
+        const height = await page.locator(".site-header").evaluate(header => header.offsetHeight);
+        assert(height < (width > 640 ? 76 : 100), "The header wraps at " + width + "px: " + height + "px tall");
+    }
+
     for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const route of ["/", "/services/", "/contact/", "/writing/", "/blog/", ...others, article]) {
+        for (const route of [...consulting, "/blog/", ...others, article]) {
             await open(route);
             if (route === article) await page.locator("#attempts").waitFor();
             if ([harness, retrieval, landscape].includes(route)) await page.locator(".lab .controls").waitFor();
@@ -191,7 +299,14 @@ async function check(browser) {
             assert.deepEqual(layout, { overflow: false, background: "rgb(1, 29, 43)", main: 1 },
                              route + " at " + width + "px " + JSON.stringify(layout));
             assert.deepEqual(await links(), baseline);
-            if (!route.startsWith("/blog/")) continue;
+            if (!route.startsWith("/blog/")) {
+                if (route.startsWith("/services/evaluation")) {
+                    assert.equal(await page.locator(".site-header [aria-current=page]").textContent(), "LLM audit");
+                }
+                await page.locator("details").evaluateAll(all => all.forEach(box => { box.open = true; }));
+                if (width === 320 || width === 1440) await checkAccessibility(page, failures, { width, route });
+                continue;
+            }
             await page.keyboard.press("Tab");
             assert.equal(await page.locator(".skip-link:focus").count(), 1);
             await page.keyboard.press("Enter");
@@ -202,16 +317,7 @@ async function check(browser) {
                 await page.screenshot({ path: path.join(process.env.QA_SCREENSHOTS, name + width + ".png"),
                                         fullPage: route !== "/blog/" });
             }
-            if (width === 320 || width === 1440) {
-                await page.addScriptTag({ path: axe });
-                const issues = await page.evaluate(async () => {
-                    const result = await window.axe.run({
-                        runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }
-                    });
-                    return result.violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
-                });
-                if (issues.length) failures.push({ width, route, issues });
-            }
+            if (width === 320 || width === 1440) await checkAccessibility(page, failures, { width, route });
             if (route === harness) await checkGrader(page, width === 1440);
             if (route === retrieval) await checkRetrieval(page, width === 1440);
             if (route === dataset) await checkCases(page);
@@ -245,13 +351,19 @@ async function check(browser) {
     await plain.goto(origin + dataset);
     assert(await plain.locator(".case-table caption").isVisible());
     assert(await plain.locator("#refs").isVisible());
+    for (const route of consulting) {
+        await plain.goto(origin + route);
+        assert(await plain.locator("h1").isVisible(), route);
+        assert.equal(await plain.locator('main a[href*="calendar.app.google"], main a[href^="/"]').first().isVisible(), true, route);
+    }
     await plain.goto(origin + "/contact/?service=agents");
     await plain.selectOption("#service", "agents");
     assert.equal(await plain.inputValue("#service"), "agents");
     assert(await plain.locator("#brief").isVisible());
     await plain.close();
     assert.deepEqual(failures, []);
-    console.log("No browser errors or automated WCAG violations on the blog. Text fallback verified.");
+    console.log("No browser errors or automated WCAG violations on " + (consulting.length + others.length + 2)
+        + " pages. Campaign tags, events and text fallbacks verified.");
 }
 
 (async () => {
